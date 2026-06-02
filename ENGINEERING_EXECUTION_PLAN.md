@@ -58,6 +58,70 @@ flowchart LR
 
 **Mock-first:** repository interfaces in `domain`; `data` provides fake remote sources + fixtures until APIs exist; swap implementations without changing presentation.
 
+### 3.1) Mock-first data, DI, and real API migration
+
+**Goal:** Build UI against fakes now; swap to a hosted API later without rewriting screens or ViewModels.
+
+#### Where fake data lives (industry-aligned)
+
+| Location | Use |
+| --- | --- |
+| `feature/<name>/data/fixtures/` | Static sample lists/objects (Kotlin or `assets/*.json`) |
+| `feature/<name>/data/fake/` | Fake data sources + `Fake*Repository` implementing domain interfaces |
+| `feature/<name>/data/repository/` | Repository impls (fake now; `Api*` later) |
+| `core-testing` | Shared test fakes/fixtures/rules used by **2+ features** or JVM/UI tests |
+| `core-auth` | Session/token fakes tied to login flow |
+
+**Do not** put runtime business data in Composables, screens, or ViewModels. **`@Preview` only** may use small inline or fixture samples.
+
+**Do not** use one app-wide `MockData.kt` for all features — keep mocks **per feature** unless truly cross-cutting (same rule as promoting UI to `core-ui`).
+
+#### Data flow (mock phase)
+
+```mermaid
+flowchart TB
+  Screen[Compose screen] --> VM[ViewModel]
+  VM --> UC[Use case optional]
+  UC --> RepoI[Repository interface in domain]
+  RepoI --> FakeRepo[FakeRepository in data]
+  FakeRepo --> Fixtures[fixtures/ or fake datasource]
+```
+
+#### Dependency injection (Hilt)
+
+| Piece | Where |
+| --- | --- |
+| `@HiltAndroidApp` | `app` — `L2BVendorApplication` |
+| `@AndroidEntryPoint` | `MainActivity` |
+| `@HiltViewModel` | Feature `presentation/viewmodel/` |
+| `@Module` + `@InstallIn` | Feature `data/di/` and `core-*` modules |
+| `@Binds` | Domain interface → `Fake*Repository` (now) → `Api*Repository` (later) |
+
+ViewModels depend on **repository/use-case interfaces**, never Retrofit APIs directly.
+
+#### When a hosted API is available (Phase 6 — not a rewrite)
+
+**Stays the same:** presentation, ViewModels (mostly), domain interfaces, navigation, SSOT rules.
+
+**Changes per feature (data layer only):**
+
+1. `core-network` — base URL (staging/prod), auth interceptor, HTTP error mapping.
+2. `data/remote/*Api.kt` — Retrofit interfaces.
+3. `data/dto/` + `data/mapper/` — API JSON → domain models.
+4. `data/repository/*RepositoryImpl.kt` — real implementation.
+5. Hilt — bind interface to real impl (or use debug/release flavor: fake vs prod).
+
+**Keep** `data/fake/` and fixtures for unit tests and optional debug builds.
+
+**Effort:** routine if boundaries were respected; painful only if UI/ViewModels were coupled to hardcoded lists or DTO field names.
+
+#### Anti-patterns (avoid during mock phase)
+
+- Hardcoded lists in screen/ViewModel files.
+- Skipping `domain/repository` interfaces.
+- UI models mirroring raw API JSON.
+- Business rules living only inside fake repos (duplicate when API arrives).
+
 ---
 
 ## 4) Reusable Components
@@ -148,7 +212,7 @@ Each feature module uses the same internal layout:
 feature/<name>/src/main/java/.../
 ├─ presentation/   # screens, ViewModels, UI state
 ├─ domain/         # use cases, models, repository interfaces
-└─ data/           # repository impl, remote/local, dto, mappers
+└─ data/           # fake/, fixtures/, di/, repository, remote, local, dto, mappers
 ```
 
 ### App shell (`app/`)
@@ -232,6 +296,9 @@ Android/
 │  │     │  ├─ usecase/
 │  │     │  └─ repository/
 │  │     └─ data/
+│  │        ├─ fake/
+│  │        ├─ fixtures/
+│  │        ├─ di/
 │  │        ├─ remote/
 │  │        ├─ local/
 │  │        ├─ mapper/
@@ -254,6 +321,9 @@ Android/
 │  │     │  ├─ rule/
 │  │     │  └─ repository/
 │  │     └─ data/
+│  │        ├─ fake/
+│  │        ├─ fixtures/
+│  │        ├─ di/
 │  │        ├─ remote/
 │  │        ├─ local/
 │  │        ├─ mapper/
@@ -276,6 +346,9 @@ Android/
 │  │     │  ├─ rule/
 │  │     │  └─ repository/
 │  │     └─ data/
+│  │        ├─ fake/
+│  │        ├─ fixtures/
+│  │        ├─ di/
 │  │        ├─ remote/
 │  │        ├─ local/
 │  │        ├─ mapper/
@@ -298,6 +371,9 @@ Android/
 │  │     │  ├─ rule/
 │  │     │  └─ repository/
 │  │     └─ data/
+│  │        ├─ fake/
+│  │        ├─ fixtures/
+│  │        ├─ di/
 │  │        ├─ remote/
 │  │        ├─ local/
 │  │        ├─ mapper/
