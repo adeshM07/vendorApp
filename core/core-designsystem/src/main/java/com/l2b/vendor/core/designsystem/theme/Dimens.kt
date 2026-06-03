@@ -1,0 +1,22 @@
+package com.l2b.vendor.core.designsystem.theme
+
+import androidx.compose.ui.unit.dp
+
+object L2BDimens {
+    val touchMin = 48.dp
+    val buttonHeight = 48.dp
+    val buttonHeightSmall = 36.dp
+    val iconSize = 24.dp
+    val iconSizeSmall = 20.dp
+    val cardPadding = 16.dp
+    val screenPadding = 16.dp
+    val bottomNavHeight = 64.dp
+    val topBarHeight = 56.dp
+    val pillTabHeight = 36.dp
+    val searchFieldHeight = 44.dp
+    val spacingXs = 4.dp
+    val spacingSm = 8.dp
+    val spacingMd = 12.dp
+    val spacingLg = 16.dp
+    val spacingXl = 24.dp
+}

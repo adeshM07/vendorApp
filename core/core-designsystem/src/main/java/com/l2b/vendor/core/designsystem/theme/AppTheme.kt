@@ -47,6 +47,7 @@ fun AppTheme(content: @Composable () -> Unit) {
         MaterialTheme(
             colorScheme = L2BLightColorScheme,
             typography = l2bMaterialTypography(L2BExtendedTypographyDefault),
+            shapes = L2BMaterialShapes,
             content = content,
         )
     }

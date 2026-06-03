@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.l2b.vendor.core.designsystem.previews.ColorCatalog
 import com.l2b.vendor.core.designsystem.previews.TypographyCatalog
+import com.l2b.vendor.core.ui.catalog.ComponentCatalog
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
 import com.l2b.vendor.core.navigation.routes.AppRoutes
 
@@ -50,6 +51,11 @@ fun AppNavHost() {
                 ) {
                     Text("Design system typography")
                 }
+                TextButton(
+                    onClick = { navController.navigate(AppRoutes.DESIGN_COMPONENTS) },
+                ) {
+                    Text("Component catalog")
+                }
             }
         }
         composable(AppRoutes.DESIGN_COLORS) {
@@ -57,6 +63,9 @@ fun AppNavHost() {
         }
         composable(AppRoutes.DESIGN_TYPOGRAPHY) {
             TypographyCatalog()
+        }
+        composable(AppRoutes.DESIGN_COMPONENTS) {
+            ComponentCatalog()
         }
     }
 }
