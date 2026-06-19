@@ -1,19 +1,20 @@
 package com.l2b.vendor.feature.rental.presentation.screen.home
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,15 +29,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.LocalShipping
 import androidx.compose.material.icons.filled.NotificationsNone
@@ -45,52 +43,64 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.boundsInWindow
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.l2b.vendor.app.R
 import com.l2b.vendor.core.designsystem.components.button.L2BAcceptDeclineRow
 import com.l2b.vendor.core.designsystem.components.navigation.L2BBottomNavBar
 import com.l2b.vendor.core.designsystem.components.navigation.L2BBottomNavEntry
+import com.l2b.vendor.core.designsystem.icons.L2BInfoIcon
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.ui.layout.SectionHeader
+import com.l2b.vendor.feature.rental.presentation.screen.schedule.RentalVendorScheduleScreen
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeBookingOrder
+import com.l2b.vendor.feature.rental.presentation.state.RentalHomeFleetItem
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeKpiCard
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomePeriodFilter
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeUpcomingBooking
 import com.l2b.vendor.feature.rental.presentation.state.RentalVendorHomeUiState
 import com.l2b.vendor.feature.rental.presentation.viewmodel.RentalVendorHomeViewModel
-import androidx.compose.ui.unit.IntOffset
 
 private object HomeLayout {
     val screenPadding = 16.dp
@@ -104,12 +114,27 @@ private object HomeLayout {
     )
     /** KPI cards overlap the bottom of the gradient header per mock. */
     val kpiHeaderOverlap = 56.dp
+    /** Min space between earning amount and KPI cards (Figma 10px). */
+    val earningToKpiMinGap = 10.dp
     val avatarSize = 40.dp
     val kpiGridGap = 12.dp
-    val kpiCardHeight = 120.dp
-    val kpiInfoIconSize = 16.dp
+    /** Min card height — width is responsive (50% of row minus gap). */
+    val kpiCardHeight = 78.dp
+    val kpiCardPadding = 8.dp
     val fleetThumbSize = 28.dp
-    val upcomingCardWidth = 300.dp
+    val activeFleetThumbSize = 32.dp
+    val activeFleetProgressStroke = 2.dp
+    val activeFleetImageSize = 26.dp
+    /**
+     * M3 carousel-style width: ~85% of viewport so the next card peeks (see
+     * [androidx.compose.foundation.lazy.LazyItemScope.fillParentMaxWidth]).
+     */
+    val upcomingCardWidthFraction = 0.85f
+    val upcomingCardPadding = 12.dp
+    val upcomingMachineThumbSize = 40.dp
+    val upcomingSectionGap = 8.dp
+    val upcomingTitleToCardsGap = 4.dp
+    val upcomingLocationIconSize = 20.dp
     val machineThumbSize = 72.dp
     val sectionGap = 24.dp
     val routeDotSize = 10.dp
@@ -117,6 +142,15 @@ private object HomeLayout {
     val periodMenuWidth = 120.dp
     val periodMenuGap = 4.dp
     val periodMenuCorner = 12.dp
+}
+
+/** Overlaps content above while collapsing layout height (avoids phantom gap from [Modifier.offset]). */
+private fun Modifier.overlapPrevious(overlap: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    val overlapPx = overlap.roundToPx()
+    layout(placeable.width, (placeable.height - overlapPx).coerceAtLeast(0)) {
+        placeable.placeRelative(0, -overlapPx)
+    }
 }
 
 private object HomeTypography {
@@ -141,14 +175,14 @@ private object HomeTypography {
     val earningAmount = TextStyle(
         fontFamily = ExoFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 28.sp,
-        lineHeight = 32.sp,
+        fontSize = 24.sp,
+        lineHeight = 28.sp,
     )
     val kpiLabel = TextStyle(
         fontFamily = ExoFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
     )
     val kpiValue = TextStyle(
         fontFamily = ExoFontFamily,
@@ -167,6 +201,18 @@ private object HomeTypography {
         fontWeight = FontWeight.Medium,
         fontSize = 10.sp,
         lineHeight = 12.sp,
+    )
+    val activeFleetCount = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+    )
+    val activeFleetTotal = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
     )
     val cardTitle = TextStyle(
         fontFamily = ExoFontFamily,
@@ -187,6 +233,12 @@ private object HomeTypography {
         lineHeight = 16.sp,
     )
     val location = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+    )
+    val upcomingBookingFor = TextStyle(
         fontFamily = ExoFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 11.sp,
@@ -240,10 +292,49 @@ private fun RentalVendorHomeContent(
             }
         },
     ) { innerPadding ->
+        when (uiState.selectedBottomNavIndex) {
+            0 -> RentalVendorScheduleScreen(
+                modifier = Modifier.padding(innerPadding),
+                onBackClick = { onBottomNavSelected(1) },
+            )
+            1 -> RentalVendorHomeDashboard(
+                uiState = uiState,
+                onPeriodFilterSelected = onPeriodFilterSelected,
+                modifier = Modifier.padding(innerPadding),
+            )
+            else -> RentalVendorTabPlaceholder(
+                label = bottomNavItems[uiState.selectedBottomNavIndex].label,
+                modifier = Modifier.padding(innerPadding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RentalVendorTabPlaceholder(
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "$label — coming soon",
+            style = HomeTypography.cardSubtitle,
+            color = L2BColors.Neutral3,
+        )
+    }
+}
+
+@Composable
+private fun RentalVendorHomeDashboard(
+    uiState: RentalVendorHomeUiState,
+    onPeriodFilterSelected: (RentalHomePeriodFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
+            modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = HomeLayout.sectionGap),
         ) {
             item {
@@ -255,17 +346,14 @@ private fun RentalVendorHomeContent(
                     notificationCount = uiState.notificationCount,
                     currentEarning = uiState.currentEarning,
                 )
+                    Spacer(modifier = Modifier.height(HomeLayout.earningToKpiMinGap))
                     KpiGrid(
                         cards = uiState.kpiCards,
                         modifier = Modifier
-                            .offset(y = -HomeLayout.kpiHeaderOverlap)
+                            .overlapPrevious(HomeLayout.kpiHeaderOverlap)
                             .padding(horizontal = HomeLayout.screenPadding),
                     )
-                    Spacer(
-                        modifier = Modifier.height(
-                            (HomeLayout.sectionGap - HomeLayout.kpiHeaderOverlap).coerceAtLeast(0.dp),
-                        ),
-                    )
+                    Spacer(modifier = Modifier.height(HomeLayout.upcomingSectionGap))
                 }
             }
             item {
@@ -277,21 +365,17 @@ private fun RentalVendorHomeContent(
                 )
             }
             item {
-                Row(
+                LazyRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(
-                            start = HomeLayout.screenPadding,
-                            top = HomeLayout.kpiGridGap,
-                            end = HomeLayout.screenPadding,
-                        ),
+                        .padding(top = HomeLayout.upcomingTitleToCardsGap),
+                    contentPadding = PaddingValues(horizontal = HomeLayout.screenPadding),
                     horizontalArrangement = Arrangement.spacedBy(HomeLayout.kpiGridGap),
                 ) {
-                    uiState.upcomingBookings.forEach { booking ->
+                    items(uiState.upcomingBookings, key = { it.id }) { booking ->
                         UpcomingBookingCard(
                             booking = booking,
-                            modifier = Modifier.width(HomeLayout.upcomingCardWidth),
+                            modifier = Modifier.fillParentMaxWidth(HomeLayout.upcomingCardWidthFraction),
                         )
                     }
                 }
@@ -318,7 +402,6 @@ private fun RentalVendorHomeContent(
                 )
             }
         }
-    }
 }
 
 @Composable
@@ -332,23 +415,30 @@ private fun HomeHeaderSection(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(HomeLayout.headerHeight)
-            .clip(HomeLayout.headerBottomShape)
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(L2BColors.Primary1, HomeLayout.headerGradientEnd),
-                ),
-                shape = HomeLayout.headerBottomShape,
-            )
-            .statusBarsPadding()
-            .padding(
-                start = HomeLayout.screenPadding,
-                end = HomeLayout.screenPadding,
-                top = HomeLayout.screenPadding,
-                bottom = HomeLayout.screenPadding,
-            ),
+            .height(HomeLayout.headerHeight),
     ) {
-        Column {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clip(HomeLayout.headerBottomShape)
+                .background(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(L2BColors.Primary1, HomeLayout.headerGradientEnd),
+                    ),
+                    shape = HomeLayout.headerBottomShape,
+                ),
+        )
+        Column(
+            modifier = Modifier
+                .matchParentSize()
+                .statusBarsPadding()
+                .padding(
+                    start = HomeLayout.screenPadding,
+                    end = HomeLayout.screenPadding,
+                    top = HomeLayout.screenPadding,
+                    bottom = HomeLayout.screenPadding,
+                ),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -399,54 +489,37 @@ private fun HomeHeaderSection(
     }
 }
 
-private object PeriodFilterMenuAnimation {
-    const val enterDurationMs = 280
-    const val exitDurationMs = 240
-    const val fadeDurationMs = 200
+private object PeriodFilterMenuMotion {
+    /** Align chevron with M3 menu FastSpatial / FastEffects (~120ms). */
+    const val durationMs = 120
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PeriodFilterChip(
     selectedFilter: RentalHomePeriodFilter,
     onOptionSelected: (RentalHomePeriodFilter) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var showPopup by remember { mutableStateOf(false) }
-    var popupOffset by remember { mutableStateOf(IntOffset.Zero) }
-    var anchorWidth by remember { mutableIntStateOf(0) }
-    val menuVisibility = remember { MutableTransitionState(false) }
-    val density = LocalDensity.current
-    val menuGapPx = with(density) { HomeLayout.periodMenuGap.roundToPx() }
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(
+            durationMillis = PeriodFilterMenuMotion.durationMs,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "periodFilterChevron",
+    )
 
-    LaunchedEffect(expanded) {
-        if (expanded) {
-            showPopup = true
-        }
-        menuVisibility.targetState = expanded
-    }
-
-    LaunchedEffect(menuVisibility.isIdle, menuVisibility.currentState) {
-        if (menuVisibility.isIdle && !menuVisibility.currentState) {
-            showPopup = false
-        }
-    }
-
-    Box {
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+        modifier = Modifier.zIndex(1f),
+    ) {
         Row(
             modifier = Modifier
-                .onGloballyPositioned { coordinates ->
-                    anchorWidth = coordinates.size.width
-                    val bounds = coordinates.boundsInWindow()
-                    popupOffset = IntOffset(
-                        x = bounds.left.toInt() + anchorWidth - with(density) {
-                            HomeLayout.periodMenuWidth.roundToPx()
-                        },
-                        y = bounds.bottom.toInt() + menuGapPx,
-                    )
-                }
+                .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
                 .clip(RoundedCornerShape(20.dp))
                 .background(L2BColors.Primary4)
-                .clickable { expanded = !expanded }
                 .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -459,85 +532,51 @@ private fun PeriodFilterChip(
                 imageVector = Icons.Default.KeyboardArrowDown,
                 contentDescription = "Select period",
                 tint = L2BColors.Neutral1,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier
+                    .size(16.dp)
+                    .rotate(chevronRotation),
             )
         }
-
-        if (showPopup) {
-            Popup(
-                offset = popupOffset,
-                onDismissRequest = { expanded = false },
-                properties = PopupProperties(focusable = true),
-            ) {
-                AnimatedVisibility(
-                    visibleState = menuVisibility,
-                    enter = slideInVertically(
-                        initialOffsetY = { fullHeight -> -fullHeight },
-                        animationSpec = tween(
-                            durationMillis = PeriodFilterMenuAnimation.enterDurationMs,
-                            easing = FastOutSlowInEasing,
-                        ),
-                    ) + fadeIn(
-                        animationSpec = tween(durationMillis = PeriodFilterMenuAnimation.fadeDurationMs),
-                    ),
-                    exit = slideOutVertically(
-                        targetOffsetY = { fullHeight -> -fullHeight },
-                        animationSpec = tween(
-                            durationMillis = PeriodFilterMenuAnimation.exitDurationMs,
-                            easing = FastOutSlowInEasing,
-                        ),
-                    ) + fadeOut(
-                        animationSpec = tween(durationMillis = PeriodFilterMenuAnimation.fadeDurationMs),
-                    ),
-                ) {
-                    PeriodFilterDropdownList(
-                        selectedFilter = selectedFilter,
-                        onOptionSelected = { option ->
-                            onOptionSelected(option)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PeriodFilterDropdownList(
-    selectedFilter: RentalHomePeriodFilter,
-    onOptionSelected: (RentalHomePeriodFilter) -> Unit,
-) {
-    Surface(
-        modifier = Modifier.width(HomeLayout.periodMenuWidth),
-        shape = RoundedCornerShape(HomeLayout.periodMenuCorner),
-        color = L2BColors.White,
-        shadowElevation = 4.dp,
-    ) {
-        Column {
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier
+                .width(HomeLayout.periodMenuWidth)
+                .offset(y = HomeLayout.periodMenuGap),
+            containerColor = L2BColors.White,
+            tonalElevation = 0.dp,
+            shadowElevation = 4.dp,
+            shape = RoundedCornerShape(HomeLayout.periodMenuCorner),
+        ) {
             RentalHomePeriodFilter.entries.forEach { option ->
                 val isSelected = option == selectedFilter
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOptionSelected(option) }
-                        .background(
-                            if (isSelected) L2BColors.Neutral7 else Color.Transparent,
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = option.label,
+                            style = HomeTypography.periodFilter,
+                            color = L2BColors.Neutral1,
+                            fontWeight = if (isSelected) {
+                                FontWeight.SemiBold
+                            } else {
+                                FontWeight.Medium
+                            },
                         )
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = option.label,
-                        style = HomeTypography.periodFilter,
-                        color = L2BColors.Neutral1,
-                        fontWeight = if (isSelected) {
-                            FontWeight.SemiBold
-                        } else {
-                            FontWeight.Medium
-                        },
-                    )
-                }
+                    },
+                    onClick = {
+                        onOptionSelected(option)
+                        expanded = false
+                    },
+                    colors = MenuDefaults.itemColors(
+                        textColor = L2BColors.Neutral1,
+                        leadingIconColor = L2BColors.Neutral1,
+                        trailingIconColor = L2BColors.Neutral1,
+                    ),
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    modifier = Modifier.background(
+                        if (isSelected) L2BColors.Neutral7 else Color.Transparent,
+                    ),
+                )
             }
         }
     }
@@ -610,6 +649,11 @@ private fun KpiCard(
     card: RentalHomeKpiCard,
     modifier: Modifier = Modifier,
 ) {
+    if (card.label == "Active Fleet") {
+        ActiveFleetKpiCard(card = card, modifier = modifier)
+        return
+    }
+
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(L2BDimens.spacingMd),
@@ -619,76 +663,266 @@ private fun KpiCard(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(L2BDimens.spacingMd),
+                .padding(HomeLayout.kpiCardPadding),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = card.label,
                     style = HomeTypography.kpiLabel,
-                    color = L2BColors.Neutral3,
+                    color = L2BColors.Neutral1,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = null,
-                    tint = L2BColors.Neutral4,
-                    modifier = Modifier.size(HomeLayout.kpiInfoIconSize),
-                )
+                L2BInfoIcon(modifier = Modifier.padding(start = 4.dp))
             }
-            Text(
-                text = card.value,
-                style = HomeTypography.kpiValue,
-                color = L2BColors.Neutral1,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            if (card.label == "Active Fleet") {
-                Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    repeat(3) {
-                        Box(
-                            modifier = Modifier
-                                .size(HomeLayout.fleetThumbSize)
-                                .clip(CircleShape)
-                                .background(L2BColors.Neutral6),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.LocalShipping,
-                                contentDescription = null,
-                                tint = L2BColors.Neutral3,
-                                modifier = Modifier.size(14.dp),
-                            )
-                        }
-                    }
+            Column {
+                Text(
+                    text = card.value,
+                    style = HomeTypography.kpiValue,
+                    color = L2BColors.Neutral1,
+                )
+                card.trendLabel?.let { trend ->
+                    Text(
+                        text = trend,
+                        style = HomeTypography.kpiTrend,
+                        color = if (card.trendPositive == true) {
+                            L2BColors.Success1
+                        } else {
+                            L2BColors.Danger1
+                        },
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+                card.actionLabel?.let { action ->
+                    Text(
+                        text = action,
+                        style = HomeTypography.kpiAction,
+                        color = L2BColors.Success1,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .clickable { },
+                    )
                 }
             }
-            card.trendLabel?.let { trend ->
-                Text(
-                    text = trend,
-                    style = HomeTypography.kpiTrend,
-                    color = if (card.trendPositive == true) {
-                        L2BColors.Success1
-                    } else {
-                        L2BColors.Danger1
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
+        }
+    }
+}
+
+@Composable
+private fun ActiveFleetKpiCard(
+    card: RentalHomeKpiCard,
+    modifier: Modifier = Modifier,
+) {
+    val valueParts = card.value.split(" / ", limit = 2)
+    val activeCount = valueParts.getOrElse(0) { card.value }
+    val totalCount = valueParts.getOrNull(1)?.let { "/$it" }.orEmpty()
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(L2BDimens.spacingMd),
+        color = L2BColors.White,
+        shadowElevation = 2.dp,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(HomeLayout.kpiCardPadding),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = card.label,
+                        style = HomeTypography.kpiLabel,
+                        color = L2BColors.Neutral1,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = activeCount,
+                        style = HomeTypography.activeFleetCount,
+                        color = L2BColors.Neutral1,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                    if (totalCount.isNotEmpty()) {
+                        Text(
+                            text = totalCount,
+                            style = HomeTypography.activeFleetTotal,
+                            color = L2BColors.Neutral1,
+                        )
+                    }
+                }
+                L2BInfoIcon(modifier = Modifier.padding(start = 4.dp))
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                card.fleetItems.forEach { item ->
+                    FleetMachineThumbnail(
+                        item = item,
+                        modifier = Modifier.size(HomeLayout.activeFleetThumbSize),
+                    )
+                }
+                card.actionLabel?.let { action ->
+                    Text(
+                        text = action,
+                        style = HomeTypography.kpiAction,
+                        color = L2BColors.Neutral4,
+                        modifier = Modifier.clickable { },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FleetMachineThumbnail(
+    item: RentalHomeFleetItem,
+    modifier: Modifier = Modifier,
+) {
+    val progress = item.progress.coerceIn(0f, 1f)
+    val strokeWidth = HomeLayout.activeFleetProgressStroke
+
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val strokePx = strokeWidth.toPx()
+            val arcSize = Size(size.width - strokePx, size.height - strokePx)
+            val topLeft = Offset(strokePx / 2f, strokePx / 2f)
+            val arcStyle = Stroke(width = strokePx, cap = StrokeCap.Round)
+
+            drawArc(
+                color = L2BColors.Neutral6,
+                startAngle = -90f,
+                sweepAngle = 360f,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = arcStyle,
+            )
+            if (progress > 0f) {
+                drawArc(
+                    color = L2BColors.Success1,
+                    startAngle = -90f,
+                    sweepAngle = 360f * progress,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = arcStyle,
                 )
             }
-            card.actionLabel?.let { action ->
+        }
+        Box(
+            modifier = Modifier
+                .size(HomeLayout.activeFleetImageSize)
+                .clip(CircleShape)
+                .background(L2BColors.White),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painter = painterResource(item.imageRes),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Fit,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BookingProductCardShell(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val cardShape = RoundedCornerShape(L2BDimens.spacingMd)
+
+    Surface(
+        modifier = modifier.border(
+            width = L2BDimens.inputFieldBorder,
+            color = L2BColors.Neutral5,
+            shape = cardShape,
+        ),
+        shape = cardShape,
+        color = L2BColors.White,
+        shadowElevation = 0.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(HomeLayout.upcomingCardPadding),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun BookingProductCardDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(vertical = HomeLayout.upcomingSectionGap),
+        thickness = L2BDimens.inputFieldBorder,
+        color = L2BColors.Neutral5,
+    )
+}
+
+@Composable
+private fun BookingProductCardHeader(
+    title: String,
+    dateRange: String,
+    @DrawableRes machineImageRes: Int,
+    trailing: @Composable () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+    ) {
+        UpcomingMachineImage(
+            imageRes = machineImageRes,
+            modifier = Modifier.size(HomeLayout.upcomingMachineThumbSize),
+        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = HomeLayout.kpiGridGap),
+        ) {
+            Text(
+                text = title,
+                style = HomeTypography.cardTitle,
+                color = L2BColors.Neutral1,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    text = action,
-                    style = HomeTypography.kpiAction,
-                    color = L2BColors.Success1,
-                    modifier = Modifier
-                        .padding(top = 8.dp)
-                        .clickable { },
+                    text = dateRange,
+                    style = HomeTypography.cardSubtitle,
+                    color = L2BColors.Neutral3,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                trailing()
             }
         }
     }
@@ -699,61 +933,76 @@ private fun UpcomingBookingCard(
     booking: RentalHomeUpcomingBooking,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(L2BDimens.spacingMd),
-        color = L2BColors.White,
-        shadowElevation = 2.dp,
-    ) {
-        Column(modifier = Modifier.padding(L2BDimens.spacingMd)) {
-            Row {
-                MachineThumbnail(modifier = Modifier.size(HomeLayout.machineThumbSize))
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = HomeLayout.kpiGridGap),
-                ) {
-                    Text(
-                        text = booking.title,
-                        style = HomeTypography.cardTitle,
-                        color = L2BColors.Neutral1,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = booking.dateRange,
-                        style = HomeTypography.cardSubtitle,
-                        color = L2BColors.Neutral3,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                    Text(
-                        text = booking.assignLabel,
-                        style = HomeTypography.cardAction,
-                        color = L2BColors.Success1,
-                        modifier = Modifier
-                            .padding(top = 4.dp)
-                            .clickable { },
-                    )
-                }
-            }
+    BookingProductCardShell(modifier = modifier) {
+        BookingProductCardHeader(
+            title = booking.title,
+            dateRange = booking.dateRange,
+            machineImageRes = booking.machineImageRes ?: R.drawable.ic_upcoming_machine_bulldozer,
+        ) {
+            Text(
+                text = booking.assignLabel,
+                style = HomeTypography.cardAction,
+                color = L2BColors.Success1,
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .clickable { },
+            )
+        }
+        BookingProductCardDivider()
+        if (booking.dropAddress != null) {
+            RouteAddresses(
+                pickup = booking.location,
+                drop = booking.dropAddress,
+            )
+        } else {
             Row(
-                modifier = Modifier.padding(top = HomeLayout.kpiGridGap),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.LocationOn,
                     contentDescription = null,
                     tint = L2BColors.Neutral3,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(HomeLayout.upcomingLocationIconSize),
                 )
-                Text(
-                    text = booking.location,
-                    style = HomeTypography.location,
-                    color = L2BColors.Neutral3,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
+                Column(modifier = Modifier.padding(start = 4.dp)) {
+                    Text(
+                        text = booking.bookingForLabel,
+                        style = HomeTypography.upcomingBookingFor,
+                        color = L2BColors.Neutral3,
+                    )
+                    Text(
+                        text = booking.location,
+                        style = HomeTypography.location,
+                        color = L2BColors.Neutral3,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun UpcomingMachineImage(
+    @DrawableRes imageRes: Int,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .border(L2BDimens.inputFieldBorder, L2BColors.Neutral5, CircleShape)
+            .background(L2BColors.White),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(imageRes),
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
+            contentScale = ContentScale.Fit,
+        )
     }
 }
 
@@ -764,66 +1013,30 @@ private fun BookingOrderCard(
     onAccept: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(L2BDimens.spacingMd),
-        color = L2BColors.White,
-        shadowElevation = 2.dp,
-    ) {
-        Column(modifier = Modifier.padding(L2BDimens.spacingMd)) {
-            Row {
-                MachineThumbnail(modifier = Modifier.size(HomeLayout.machineThumbSize))
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = HomeLayout.kpiGridGap),
-                ) {
-                    Text(
-                        text = order.title,
-                        style = HomeTypography.cardTitle,
-                        color = L2BColors.Neutral1,
-                    )
-                    Text(
-                        text = order.dateRange,
-                        style = HomeTypography.cardSubtitle,
-                        color = L2BColors.Neutral3,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                    Text(
-                        text = order.amountLabel,
-                        style = HomeTypography.cardSubtitle,
-                        color = L2BColors.Neutral2,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-            }
-            RouteAddresses(
-                pickup = order.pickupAddress,
-                drop = order.dropAddress,
-                modifier = Modifier.padding(top = HomeLayout.kpiGridGap),
-            )
-            L2BAcceptDeclineRow(
-                onDecline = onDecline,
-                onAccept = onAccept,
-                modifier = Modifier.padding(top = HomeLayout.kpiGridGap),
+    BookingProductCardShell(modifier = modifier.fillMaxWidth()) {
+        BookingProductCardHeader(
+            title = order.title,
+            dateRange = order.dateRange,
+            machineImageRes = order.machineImageRes ?: R.drawable.ic_fleet_machine_loader,
+        ) {
+            Text(
+                text = order.amountLabel,
+                style = HomeTypography.cardSubtitle,
+                color = L2BColors.Neutral2,
+                modifier = Modifier.padding(start = 8.dp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-    }
-}
-
-@Composable
-private fun MachineThumbnail(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(L2BColors.Primary5),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Default.LocalShipping,
-            contentDescription = null,
-            tint = L2BColors.Primary1,
-            modifier = Modifier.size(32.dp),
+        BookingProductCardDivider()
+        RouteAddresses(
+            pickup = order.pickupAddress,
+            drop = order.dropAddress,
+        )
+        L2BAcceptDeclineRow(
+            onDecline = onDecline,
+            onAccept = onAccept,
+            modifier = Modifier.padding(top = HomeLayout.kpiGridGap),
         )
     }
 }
@@ -841,24 +1054,13 @@ private fun RouteAddresses(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(top = 4.dp),
         ) {
-            Box(
+            RouteDot(color = L2BColors.Danger1)
+            DottedRouteLine(
                 modifier = Modifier
-                    .size(HomeLayout.routeDotSize)
-                    .clip(CircleShape)
-                    .background(L2BColors.Danger1),
-            )
-            Box(
-                modifier = Modifier
-                    .width(HomeLayout.routeLineWidth)
                     .weight(1f)
-                    .background(L2BColors.Neutral5),
+                    .padding(vertical = 2.dp),
             )
-            Box(
-                modifier = Modifier
-                    .size(HomeLayout.routeDotSize)
-                    .clip(CircleShape)
-                    .background(L2BColors.Success1),
-            )
+            RouteDot(color = L2BColors.Success1)
         }
         Column(
             modifier = Modifier
@@ -869,17 +1071,47 @@ private fun RouteAddresses(
                 text = pickup,
                 style = HomeTypography.location,
                 color = L2BColors.Neutral3,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                color = Color.Transparent,
-            )
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = drop,
                 style = HomeTypography.location,
                 color = L2BColors.Neutral3,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+private fun RouteDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .size(HomeLayout.routeDotSize)
+            .clip(CircleShape)
+            .background(L2BColors.White)
+            .border(1.5.dp, color, CircleShape),
+    )
+}
+
+@Composable
+private fun DottedRouteLine(modifier: Modifier = Modifier) {
+    Canvas(
+        modifier = modifier.width(HomeLayout.routeLineWidth),
+    ) {
+        drawLine(
+            color = L2BColors.Neutral4,
+            start = Offset(size.width / 2f, 0f),
+            end = Offset(size.width / 2f, size.height),
+            strokeWidth = 1.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(
+                floatArrayOf(3.dp.toPx(), 3.dp.toPx()),
+                0f,
+            ),
+        )
     }
 }
 
@@ -893,7 +1125,16 @@ private fun RentalVendorHomeScreenPreview() {
                 notificationCount = 6,
                 currentEarning = "₹ 6,00,000",
                 kpiCards = listOf(
-                    RentalHomeKpiCard("Active Fleet", "10 / 20", actionLabel = "See all"),
+                    RentalHomeKpiCard(
+                        label = "Active Fleet",
+                        value = "10 / 20",
+                        actionLabel = "See all",
+                        fleetItems = listOf(
+                            RentalHomeFleetItem(R.drawable.ic_fleet_machine_excavator, 0.85f),
+                            RentalHomeFleetItem(R.drawable.ic_fleet_machine_loader, 1f),
+                            RentalHomeFleetItem(R.drawable.ic_fleet_machine_backhoe, 0.25f),
+                        ),
+                    ),
                     RentalHomeKpiCard("Total Completed Task", "12", "+14% Last Months", true),
                 ),
                 upcomingBookings = listOf(
@@ -902,6 +1143,22 @@ private fun RentalVendorHomeScreenPreview() {
                         title = "BullDozer · Dozer · Small",
                         dateRange = "10 Jan - 13 Jan 2025 (3 days)",
                         location = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
+                        machineImageRes = R.drawable.ic_upcoming_machine_bulldozer,
+                    ),
+                    RentalHomeUpcomingBooking(
+                        id = "2",
+                        title = "Excavator · 10 Tonnes · 14-16 ft",
+                        dateRange = "15 Jan - 18 Jan 2025 (3 days)",
+                        location = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
+                        dropAddress = "9th Cross Road MG Road Bengaluru 560001 KA IND",
+                        machineImageRes = R.drawable.ic_fleet_machine_excavator,
+                    ),
+                    RentalHomeUpcomingBooking(
+                        id = "3",
+                        title = "Tipper · 6 wheel",
+                        dateRange = "20 Jan - 22 Jan 2025 (2 days)",
+                        location = "Plot 22 HITEC City Madhapur Hyderabad 500081 TS IND",
+                        machineImageRes = R.drawable.ic_fleet_machine_loader,
                     ),
                 ),
                 bookingOrders = listOf(
@@ -912,6 +1169,43 @@ private fun RentalVendorHomeScreenPreview() {
                         amountLabel = "Amount · Online Mode ₹20,000",
                         pickupAddress = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
                         dropAddress = "9th Cross Road MG Road Bengaluru 560001 KA IND",
+                        machineImageRes = R.drawable.ic_fleet_machine_loader,
+                    ),
+                    RentalHomeBookingOrder(
+                        id = "2",
+                        title = "Excavator · 10 Tonnes · 14-16 ft",
+                        dateRange = "14 Jan - 17 Jan 2025 (3 days)",
+                        amountLabel = "Amount · Cash Mode ₹35,500",
+                        pickupAddress = "Plot 22 HITEC City Madhapur Hyderabad 500081 TS IND",
+                        dropAddress = "Sector 62 Noida Gautam Buddha Nagar 201309 UP IND",
+                        machineImageRes = R.drawable.ic_fleet_machine_excavator,
+                    ),
+                    RentalHomeBookingOrder(
+                        id = "3",
+                        title = "Backhoe · Standard",
+                        dateRange = "18 Jan - 20 Jan 2025 (2 days)",
+                        amountLabel = "Amount · Online Mode ₹18,750",
+                        pickupAddress = "DLF Cyber City Phase 2 Gurugram 122002 HR IND",
+                        dropAddress = "NH-48 Manesar Industrial Area Gurugram 122051 HR IND",
+                        machineImageRes = R.drawable.ic_fleet_machine_backhoe,
+                    ),
+                    RentalHomeBookingOrder(
+                        id = "4",
+                        title = "Loader · 2 Tonnes",
+                        dateRange = "22 Jan - 25 Jan 2025 (3 days)",
+                        amountLabel = "Amount · Online Mode ₹24,000",
+                        pickupAddress = "Whitefield Main Road Bengaluru 560066 KA IND",
+                        dropAddress = "Electronic City Phase 1 Bengaluru 560100 KA IND",
+                        machineImageRes = R.drawable.ic_fleet_machine_loader,
+                    ),
+                    RentalHomeBookingOrder(
+                        id = "5",
+                        title = "Excavator · 20 Tonnes",
+                        dateRange = "28 Jan - 1 Feb 2025 (4 days)",
+                        amountLabel = "Amount · Cash Mode ₹52,000",
+                        pickupAddress = "Gachibowli Financial District Hyderabad 500032 TS IND",
+                        dropAddress = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
+                        machineImageRes = R.drawable.ic_fleet_machine_excavator,
                     ),
                 ),
                 selectedBottomNavIndex = 1,

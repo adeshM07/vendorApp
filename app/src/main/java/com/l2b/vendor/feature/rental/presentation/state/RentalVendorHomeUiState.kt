@@ -1,5 +1,7 @@
 package com.l2b.vendor.feature.rental.presentation.state
 
+import androidx.annotation.DrawableRes
+
 data class RentalVendorHomeUiState(
     val greeting: String = "Good Morning!",
     val periodFilter: RentalHomePeriodFilter = RentalHomePeriodFilter.Monthly,
@@ -17,15 +19,24 @@ data class RentalHomeKpiCard(
     val trendLabel: String? = null,
     val trendPositive: Boolean? = null,
     val actionLabel: String? = null,
-    val fleetThumbnails: List<Int> = emptyList(),
+    val fleetItems: List<RentalHomeFleetItem> = emptyList(),
+)
+
+data class RentalHomeFleetItem(
+    @DrawableRes val imageRes: Int,
+    val progress: Float,
 )
 
 data class RentalHomeUpcomingBooking(
     val id: String,
     val title: String,
     val dateRange: String,
+    /** Single-site address, or pickup when [dropAddress] is set. */
     val location: String,
+    val dropAddress: String? = null,
     val assignLabel: String = "Assign",
+    val bookingForLabel: String = "Booking for",
+    @DrawableRes val machineImageRes: Int? = null,
 )
 
 data class RentalHomeBookingOrder(
@@ -35,4 +46,5 @@ data class RentalHomeBookingOrder(
     val amountLabel: String,
     val pickupAddress: String,
     val dropAddress: String,
+    @DrawableRes val machineImageRes: Int? = null,
 )

@@ -10,13 +10,33 @@ import com.l2b.vendor.core.navigation.routes.OnboardingRoutes
 import com.l2b.vendor.feature.onboarding.presentation.screen.splash.SplashScreen
 import com.l2b.vendor.feature.rental.presentation.screen.home.RentalVendorHomeScreen
 
+/** Set to `false` when reconnecting the full onboarding flow. */
+private const val START_ON_RENTAL_HOME_FOR_TESTING = true
+
+/** Short-lived splash before Home while [START_ON_RENTAL_HOME_FOR_TESTING] is enabled. */
+private const val DEV_SPLASH_ROUTE = "dev/splash"
+
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
     NavHost(
         navController = navController,
-        startDestination = OnboardingRoutes.GRAPH,
+        startDestination = if (START_ON_RENTAL_HOME_FOR_TESTING) {
+            DEV_SPLASH_ROUTE
+        } else {
+            OnboardingRoutes.GRAPH
+        },
     ) {
+        composable(DEV_SPLASH_ROUTE) {
+            SplashScreen(
+                onFinished = {
+                    navController.navigate(AppRoutes.RENTAL_VENDOR_HOME) {
+                        popUpTo(DEV_SPLASH_ROUTE) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+            )
+        }
         onboardingGraph(
             navController = navController,
             splashContent = { onFinished -> SplashScreen(onFinished = onFinished) },

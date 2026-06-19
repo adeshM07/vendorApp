@@ -8,9 +8,14 @@ object L2BDimens {
     val buttonHeightSmall = 36.dp
     val iconSize = 24.dp
     val iconSizeSmall = 20.dp
+    /** KPI / contextual help info (i) — M3 outlined, Figma 16dp */
+    val infoIconSize = 16.dp
     val cardPadding = 16.dp
     val screenPadding = 16.dp
     val bottomNavHeight = 64.dp
+    /** Active tab top mark — width matches nav icon, sits on upper border */
+    val bottomNavActiveIndicatorWidth = 24.dp
+    val bottomNavActiveIndicatorHeight = 3.dp
     val topBarHeight = 56.dp
     val pillTabHeight = 36.dp
     val searchFieldHeight = 44.dp

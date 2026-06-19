@@ -36,7 +36,7 @@ fun L2BAcceptDeclineRow(
                 .height(L2BDimens.buttonHeightSmall),
             shape = L2BShapes.button,
             colors = ButtonDefaults.buttonColors(
-                containerColor = L2BColors.Danger3,
+                containerColor = L2BColors.Danger4,
                 contentColor = L2BSemantic.danger,
             ),
         ) {
@@ -50,7 +50,7 @@ fun L2BAcceptDeclineRow(
                 .height(L2BDimens.buttonHeightSmall),
             shape = L2BShapes.button,
             colors = ButtonDefaults.buttonColors(
-                containerColor = L2BColors.Success3,
+                containerColor = L2BColors.Success4,
                 contentColor = L2BSemantic.success,
             ),
         ) {
