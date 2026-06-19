@@ -5,7 +5,7 @@
 - **Document owner**: Product + Engineering (to be named)
 - **Contributors**: PM, Android team, Backend team, Design, QA
 - **Version**: v0.2
-- **Last updated**: 2026-05-28
+- **Last updated**: 2026-06-02
 - **Status**: Draft — formatting and feature-flow diagrams pass
 - **Decision log**:
   - Date: 2026-05-28
@@ -32,6 +32,9 @@
   - Date: 2026-06-02
   - Decision: Materials Vendor has **no affiliated Driver/Operator management**; material fulfillment/delivery is via third-party logistics partner (for example Shadowfax)
   - Reason: Product clarification confirms materials flow does not include vendor-managed operator roster
+  - Date: 2026-06-02
+  - Decision: **Splash Screen** is the first screen on every app cold start, shown before Language Selection; branding only (no user input)
+  - Reason: Design handoff and Android implementation; clarifies entry order for PM, Design, Engineering, and QA
   - Approved by: Pending
 
 ---
@@ -40,38 +43,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 1. [Document Control](#1-document-control)
 2. [Product Vision and Strategy](#2-product-vision-and-strategy)
 3. [Target Users and Personas](#3-target-users-and-personas)
@@ -97,7 +68,7 @@
 
 | Area                                     | Status                                                                                               | Section                                         |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Common entry (Language → Role Selection) | Specified                                                                                            | [9.4](#94-common-screens-all-roles)             |
+| Common entry (Splash → Language → Role Selection) | Specified                                                                                            | [9.4](#94-common-screens-all-roles)             |
 | Rental Vendor onboarding + operations    | Specified                                                                                            | [9.5](#95-vendor-screens-role-specific)         |
 | Driver/Operator onboarding + operations  | Specified (known UI gaps flagged)                                                                    | [9.6](#96-driveroperator-screens-role-specific) |
 | Materials Vendor                         | **Onboarding + operations + Profile + Inventory + Taxation**; **Orders tab TBD** | [9.5](#materials-vendor-entry-path)             |
@@ -289,16 +260,17 @@ flowchart LR
 
 #### Journey: App entry and role fork (all users)
 
-- Start trigger: First launch of L2B Vendor App
+- Start trigger: First launch of L2B Vendor App (onboarding); **every app cold start** shows Splash first
 - Steps:
-  1. Language Selection (FR-COMMON-001)
-  2. Common Onboarding Walkthrough — optional Skip (FR-COMMON-002, FR-COMMON-003)
-  3. Sign Up (Mobile Number) with terms consent (FR-COMMON-004)
-  4. Verify OTP (FR-COMMON-005)
-  5. Post-OTP Registration Choice — Register Yourself or Contact us to Register (FR-COMMON-006, FR-COMMON-007)
-  6. Role Selection — Vendor/Owner **or** Operator/Driver (FR-COMMON-008)
-  7a. **Vendor/Owner** -> Vendor Category Selection -> Materials or Rental vendor onboarding (documented under Section 9.5)
-  7b. **Operator/Driver** -> Driver/Operator Tell us about yourself and subsequent onboarding (FR-DRV-001, FR-DRV-002; Section 9.6)
+  1. **Splash Screen** (launch branding; auto-continues; precedes FR-COMMON-001)
+  2. Language Selection (FR-COMMON-001)
+  3. Common Onboarding Walkthrough — optional Skip (FR-COMMON-002, FR-COMMON-003)
+  4. Sign Up (Mobile Number) with terms consent (FR-COMMON-004)
+  5. Verify OTP (FR-COMMON-005)
+  6. Post-OTP Registration Choice — Register Yourself or Contact us to Register (FR-COMMON-006, FR-COMMON-007)
+  7. Role Selection — Vendor/Owner **or** Operator/Driver (FR-COMMON-008)
+  8a. **Vendor/Owner** -> Vendor Category Selection -> Materials or Rental vendor onboarding (documented under Section 9.5)
+  8b. **Operator/Driver** -> Driver/Operator Tell us about yourself and subsequent onboarding (FR-DRV-001, FR-DRV-002; Section 9.6)
 - Success condition: User completes role-appropriate onboarding and reaches operational home for that role
 - Failure condition: User abandons before OTP, declines role selection, or fails verification
 - **Flow diagram:** [Common entry fork](#94-common-screens-all-roles) · [Rental onboarding](#95-vendor-screens-role-specific) · [Materials entry path](#materials-vendor-entry-path) (Section 9.5)
@@ -307,7 +279,7 @@ flowchart LR
 
 - Start trigger: User selects Vendor/Owner on Role Selection, then Materials Vendor on Vendor Category Selection
 - Steps:
-  1. Common entry path steps 1–5 (Language Selection through Verify OTP)
+  1. Common entry path steps 2–6 (Language Selection through Verify OTP), after Splash
   2. Post-OTP Registration Choice → **Register Yourself** (FR-COMMON-006)
   3. Role Selection → **Vendor/Owner** (FR-COMMON-008)
   4. Vendor Category Selection → **Materials Vendor** (FR-VENDOR-001)
@@ -324,7 +296,7 @@ flowchart LR
 
 - Start trigger: User selects Operator/Driver on Role Selection and taps Continue
 - Steps:
-  1. Common entry path steps 1–6 above (through Role Selection)
+  1. Common entry path steps 2–7 above (through Role Selection), after Splash
   2. **Tell us about yourself?** — profile photo, name, email, TPI certificate; optional **Are you associated with a company?** with Company Id (FR-DRV-002, FR-DRV-001)
     - Checkbox **unchecked** -> **Independent L2B Driver/Operator** — L2B platform operator; receives orders **directly from L2B** (not through a vendor)
     - Checkbox **checked** + valid **Company Id** -> **Under Vendor** — associated under that vendor; receives assignments **from the vendor**
@@ -2095,18 +2067,20 @@ flowchart TD
 
 **Common entry path (identical for every user until Role Selection):**
 
-1. Language Selection
-2. Common Onboarding Walkthrough
-3. Sign Up (Mobile Number)
-4. Verify OTP
-5. Post-OTP Registration Choice Dialog
-6. **Role Selection** — mandatory fork: **Vendor/Owner** or **Operator/Driver**
+1. **Splash Screen** (every app cold start)
+2. Language Selection
+3. Common Onboarding Walkthrough
+4. Sign Up (Mobile Number)
+5. Verify OTP
+6. Post-OTP Registration Choice Dialog
+7. **Role Selection** — mandatory fork: **Vendor/Owner** or **Operator/Driver**
 
-After step 6, journeys diverge. Vendor/Owner continues in Section 9.5 (and Rental/Materials branches). Operator/Driver continues in Section 9.6. Assisted registration ("Contact us to Register") uses the same common path through OTP; role-specific capture may be completed with L2B support (policy TBD).
+After step 7, journeys diverge. Vendor/Owner continues in Section 9.5 (and Rental/Materials branches). Operator/Driver continues in Section 9.6. Assisted registration ("Contact us to Register") uses the same common path through OTP; role-specific capture may be completed with L2B support (policy TBD).
 
 ```mermaid
 flowchart TD
-  Lang[Language Selection] --> Walk[Common Onboarding Walkthrough]
+  Splash[Splash Screen] --> Lang[Language Selection]
+  Lang --> Walk[Common Onboarding Walkthrough]
   Walk --> SignUp[Sign Up Mobile Number]
   SignUp --> OTP[Verify OTP]
   OTP --> Choice[Post-OTP Registration Choice]
@@ -2133,9 +2107,22 @@ flowchart TD
 
 ---
 
+### Screen name: Splash Screen
+
+- Stage: App launch (every cold start); pre-onboarding, pre-role, pre-authentication
+- Applies to roles: All (Company vendor, Individual vendor/seller, Driver/Operator Under Vendor, Independent L2B Driver/Operator)
+- Purpose: Branding and brief launch transition into the common entry flow
+- UI: Full-screen brand background (L2B primary orange per design system); centered **L2B Partner App** logo asset
+- User interaction: None (no taps required)
+- Primary behavior: Auto-advance to **Language Selection** after a short display duration (target ~2 seconds; engineering may tune)
+- Validation / FR: None — not tied to FR-COMMON-001–008; precedes FR-COMMON-001
+- Output/state change: None persisted; does not skip or replace Language Selection
+
+---
+
 ### Screen name: Language Selection
 
-- Stage: First launch (pre-onboarding, pre-role flow)
+- Stage: First interactive onboarding screen (pre-onboarding, pre-role flow); shown immediately after Splash on cold start (and per in-app language-change rules where applicable)
 - Applies to roles: Company vendor, Individual vendor/seller, Driver/Operator (Under Vendor), Independent L2B Driver/Operator
 - Purpose: Capture preferred app language before any account journey starts
 - User options: English, Hindi, Kannada, Telugu
@@ -2255,18 +2242,19 @@ flowchart TD
 
 **Path (through Materials Vendor Home; Orders tab TBD):**
 
-1. Language Selection (Section 9.4 — all roles)
-2. Common Onboarding Walkthrough
-3. Sign Up (Mobile Number)
-4. Verify OTP
-5. Post-OTP Registration Choice Dialog → **Register Yourself**
-6. Role Selection → **Vendor/Owner**
-7. Vendor Category Selection → **Materials Vendor**
-8. **Materials Vendor Tell Us About Yourself** (FR-MAT-001)
-9. **Materials Vendor KYC** (FR-MAT-003, FR-MAT-004)
-10. **Materials Vendor Profile Verification Status** (FR-MAT-005)
-11. **Get started instantly!** dialog (FR-MAT-006)
-12. **Materials Vendor Home Dashboard** via Explore App (FR-MAT-007, FR-MAT-009–011) — or **Import CSV** → **Materials Vendor Inventory** (FR-MAT-008) → Home after Save changes
+1. Splash Screen (Section 9.4 — all roles)
+2. Language Selection (Section 9.4 — all roles)
+3. Common Onboarding Walkthrough
+4. Sign Up (Mobile Number)
+5. Verify OTP
+6. Post-OTP Registration Choice Dialog → **Register Yourself**
+7. Role Selection → **Vendor/Owner**
+8. Vendor Category Selection → **Materials Vendor**
+9. **Materials Vendor Tell Us About Yourself** (FR-MAT-001)
+10. **Materials Vendor KYC** (FR-MAT-003, FR-MAT-004)
+11. **Materials Vendor Profile Verification Status** (FR-MAT-005)
+12. **Get started instantly!** dialog (FR-MAT-006)
+13. **Materials Vendor Home Dashboard** via Explore App (FR-MAT-007, FR-MAT-009–011) — or **Import CSV** → **Materials Vendor Inventory** (FR-MAT-008) → Home after Save changes
 
 ```mermaid
 flowchart TD
@@ -3320,22 +3308,23 @@ flowchart TD
 
 #### Rental Vendor Shared Onboarding Path (Company + Individual)
 
-**Product rule:** From **Language Selection** through **KYC** (inclusive), plus **Vendor Profile Verification Status**, **Company vendor** and **Individual vendor/seller** on the **Rental** path use the **same screens**. Operational app screens after verification are **not** part of this shared path (Company documented below; Individual TBD).
+**Product rule:** From **Splash** and **Language Selection** through **KYC** (inclusive), plus **Vendor Profile Verification Status**, **Company vendor** and **Individual vendor/seller** on the **Rental** path use the **same screens**. Operational app screens after verification are **not** part of this shared path (Company documented below; Individual TBD).
 
 **Path (end-to-end):**
 
-1. Language Selection (Section 9.4 — all roles)
-2. Common Onboarding Walkthrough
-3. Sign Up (Mobile Number)
-4. Verify OTP
-5. Post-OTP Registration Choice Dialog
-6. Role Selection -> Vendor/Owner
-7. Vendor Category Selection -> Rental Vendor
-8. Vendor Basic Information (Is this a company? — Yes = Company, No = Individual)
-9. Rental Machine Listing
-10. Vendor Self-Operator Skill Declaration Dialog
-11. Vendor KYC
-12. Vendor Profile Verification Status
+1. Splash Screen (Section 9.4 — all roles)
+2. Language Selection (Section 9.4 — all roles)
+3. Common Onboarding Walkthrough
+4. Sign Up (Mobile Number)
+5. Verify OTP
+6. Post-OTP Registration Choice Dialog
+7. Role Selection -> Vendor/Owner
+8. Vendor Category Selection -> Rental Vendor
+9. Vendor Basic Information (Is this a company? — Yes = Company, No = Individual)
+10. Rental Machine Listing
+11. Vendor Self-Operator Skill Declaration Dialog
+12. Vendor KYC
+13. Vendor Profile Verification Status
 
 **Not shared with:**
 
@@ -4410,22 +4399,23 @@ flowchart TD
 
 **Driver/Operator entry path (from common fork):**
 
-1. Language Selection (Section 9.4)
-2. Common Onboarding Walkthrough
-3. Sign Up (Mobile Number)
-4. Verify OTP
-5. Post-OTP Registration Choice Dialog -> Register Yourself
-6. Role Selection -> **Operator/Driver**
-7. **Driver/Operator Tell Us About Yourself** (FR-DRV-002; affiliation per FR-DRV-001)
-8. **Driver/Operator List All Your Skills** (FR-DRV-003)
-9. **Driver/Operator Skills Successfully Added** dialog (FR-DRV-004)
-10. **Driver/Operator KYC** (FR-DRV-004)
-11. **Driver/Operator Profile Verification Status** (FR-DRV-005)
-12. **Driver/Operator Home Dashboard** (FR-DRV-006) — post-verification operational landing; bottom nav per FR-DRV-007
-13. **Driver/Operator Assigned Machine** (FR-DRV-016) — bottom nav **Assigned**; read-only fleet machines assigned to operator
-14. **Driver/Operator Earning & Incentive** (FR-DRV-017) and **Withdraw Money** (FR-DRV-018) — operator wallet; **Withdraw only**; entry path **incomplete** (UI design gap)
-15. **Driver/Operator Profile Menu** (FR-DRV-019) and **Account** (FR-DRV-020) — sidebar from Home profile photo tap
-16. **Driver/Operator shared help, legal, and referral** (FR-DRV-021) — FAQ, Policies, Terms & Services, Help and Support, Refer & Earn use rental vendor screens
+1. Splash Screen (Section 9.4)
+2. Language Selection (Section 9.4)
+3. Common Onboarding Walkthrough
+4. Sign Up (Mobile Number)
+5. Verify OTP
+6. Post-OTP Registration Choice Dialog -> Register Yourself
+7. Role Selection -> **Operator/Driver**
+8. **Driver/Operator Tell Us About Yourself** (FR-DRV-002; affiliation per FR-DRV-001)
+9. **Driver/Operator List All Your Skills** (FR-DRV-003)
+10. **Driver/Operator Skills Successfully Added** dialog (FR-DRV-004)
+11. **Driver/Operator KYC** (FR-DRV-004)
+12. **Driver/Operator Profile Verification Status** (FR-DRV-005)
+13. **Driver/Operator Home Dashboard** (FR-DRV-006) — post-verification operational landing; bottom nav per FR-DRV-007
+14. **Driver/Operator Assigned Machine** (FR-DRV-016) — bottom nav **Assigned**; read-only fleet machines assigned to operator
+15. **Driver/Operator Earning & Incentive** (FR-DRV-017) and **Withdraw Money** (FR-DRV-018) — operator wallet; **Withdraw only**; entry path **incomplete** (UI design gap)
+16. **Driver/Operator Profile Menu** (FR-DRV-019) and **Account** (FR-DRV-020) — sidebar from Home profile photo tap
+17. **Driver/Operator shared help, legal, and referral** (FR-DRV-021) — FAQ, Policies, Terms & Services, Help and Support, Refer & Earn use rental vendor screens
 
 **Affiliation fork (on Tell us about yourself — FR-DRV-001):**
 
@@ -5575,7 +5565,7 @@ flowchart TD
 #### Individual Vendor Operational Screens (Rental)
 
 - Scope: Vendor as **Individual** on Rental path, post-verification only
-- Onboarding: Uses **Rental Vendor Shared Onboarding Path (Company + Individual)** above (Language Selection through Profile Verification Status)—same screens as Company rental vendor
+- Onboarding: Uses **Rental Vendor Shared Onboarding Path (Company + Individual)** above (Splash and Language Selection through Profile Verification Status)—same screens as Company rental vendor
 - Individual-specific rules already in effect during shared onboarding: max 5 machine listings; Individual KYC operational view shows Aadhar + PAN
 - **Shared with Company (identical UI):** Home Dashboard, Quick Booking flows, Schedule Booking queue, Upcoming Booking lifecycle pages, Extension Request dialog, Earning and wallet flows (Earning & Incentive, Add Money, Withdraw, Transfer), Profile Menu, Account, KYC (View), Your Fleet, Fleet confirmation dialogs, Settings, FAQs, Policies, Terms & Services, Help and Support (Raise Ticket, Ticket History, Live Chat), Refer & Earn, Manage Team, Team Member Detail, Select Machine modal, Invite Team Member, and Log Out — see **Rental Vendor Operational Screens** and **Rental Vendor Shared Operational Screens**; **Home UI identical**; Individual data deltas: Active Fleet max 5, Profile Menu Your Skills row; Quick Booking deltas: (Me) in operator dropdown, max 5 machines in assign list
 - Status: **Documented shared:** Home, Quick Booking, Schedule Booking, Upcoming Booking lifecycle (including Active Booking), Extension Request, Earning and wallet flows, Profile Menu, Account, KYC, Fleet, Settings, FAQ, Policies, Terms, Help flows, Refer & Earn, Manage Team flows. **Individual-only:** Your Skills (+ Add Skills TBD). **Still TBD:** Calendar
@@ -5870,5 +5860,5 @@ Add these if relevant for your app:
 - Any ambiguity must be resolved here before implementation starts.
 - Product approval is required for major changes.
 - **Company vs Individual rental:** If a screen or flow matches between Vendor as Company and Individual vendor/seller, document it **once** under a shared section (for example Rental Vendor Shared Onboarding Path or Rental Vendor Shared Operational Screens) with a **Company vs Individual fork table** for deltas. Do not duplicate full specs in both role sections.
-- **Common vs role-specific:** Language Selection through Post-OTP Registration Choice and **Role Selection** are **common for all users**. Vendor paths continue in Section 9.5; **Operator/Driver** paths continue in Section 9.6 only after Role Selection.
+- **Common vs role-specific:** **Splash** (every cold start), then Language Selection through Post-OTP Registration Choice and **Role Selection** are **common for all users**. Vendor paths continue in Section 9.5; **Operator/Driver** paths continue in Section 9.6 only after Role Selection.
 

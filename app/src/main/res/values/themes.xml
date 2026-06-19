@@ -1,3 +1,16 @@
-﻿<resources>
-    <style name="Theme.L2BVendor" parent="android:Theme.Material.Light.NoActionBar" />
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.L2BVendor" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/l2b_primary</item>
+        <item name="android:navigationBarColor">@color/l2b_primary</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- API 31+: orange splash, no launcher icon (transparent animated icon) -->
+    <style name="Theme.L2BVendor.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/l2b_primary</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon_empty</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/l2b_primary</item>
+        <item name="postSplashScreenTheme">@style/Theme.L2BVendor</item>
+    </style>
 </resources>

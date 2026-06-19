@@ -1,0 +1,71 @@
+package com.l2b.vendor.core.ui.details
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.l2b.vendor.core.designsystem.theme.L2BDimens
+import com.l2b.vendor.core.designsystem.theme.L2BTheme
+
+data class BillLineItem(
+    val label: String,
+    val amount: String,
+)
+
+@Composable
+fun BillSummaryBlock(
+    items: List<BillLineItem>,
+    totalLabel: String,
+    totalAmount: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        items.forEach { item ->
+            BillSummaryRow(label = item.label, amount = item.amount)
+        }
+        HorizontalDivider(modifier = Modifier.padding(vertical = L2BDimens.spacingMd))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = totalLabel,
+                style = L2BTheme.typography.title,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = totalAmount,
+                style = L2BTheme.typography.title,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BillSummaryRow(
+    label: String,
+    amount: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = L2BDimens.spacingXs),
+    ) {
+        Text(
+            text = label,
+            style = L2BTheme.typography.subTitle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = amount,
+            style = L2BTheme.typography.subTitle,
+            color = MaterialTheme.colorScheme.onBackground,
+        )
+    }
+}

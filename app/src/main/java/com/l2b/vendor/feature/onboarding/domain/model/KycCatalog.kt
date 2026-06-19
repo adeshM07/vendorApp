@@ -1,0 +1,20 @@
+package com.l2b.vendor.feature.onboarding.domain.model
+
+object KycCatalog {
+    val bankNames = listOf(
+        "State Bank of India",
+        "HDFC Bank",
+        "ICICI Bank",
+        "Axis Bank",
+        "Kotak Mahindra Bank",
+        "Punjab National Bank",
+    )
+
+    val bankBranches = listOf(
+        "Main Branch",
+        "City Branch",
+        "Industrial Area Branch",
+        "MG Road Branch",
+        "Station Road Branch",
+    )
+}
