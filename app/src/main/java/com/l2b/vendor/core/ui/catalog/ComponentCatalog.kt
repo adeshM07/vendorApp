@@ -35,6 +35,7 @@ import com.l2b.vendor.core.designsystem.components.card.L2BMachineSummaryCard
 import com.l2b.vendor.core.designsystem.components.card.L2BRoleSelectionCard
 import com.l2b.vendor.core.designsystem.components.card.L2BWalletGradientCard
 import com.l2b.vendor.core.designsystem.components.chip.L2BCountBadge
+import com.l2b.vendor.core.designsystem.components.chip.L2BSegmentedChips
 import com.l2b.vendor.core.designsystem.components.chip.L2BStatusChip
 import com.l2b.vendor.core.designsystem.components.chip.L2BStatusChipStyle
 import com.l2b.vendor.core.designsystem.components.control.L2BCheckbox
@@ -122,8 +123,14 @@ fun ComponentCatalog(modifier: Modifier = Modifier) {
             )
         }
         catalogSection("Chips & badges") {
-            L2BStatusChip("Active", L2BStatusChipStyle.Active)
-            L2BStatusChip("Pending", L2BStatusChipStyle.Pending, modifier = Modifier.padding(start = 8.dp))
+            var segment by remember { mutableIntStateOf(0) }
+            L2BSegmentedChips(
+                labels = listOf("Upcoming", "Active", "Completed"),
+                selectedIndex = segment,
+                onSelected = { segment = it },
+            )
+            L2BStatusChip("Active", L2BStatusChipStyle.Active, modifier = Modifier.padding(top = 8.dp))
+            L2BStatusChip("Pending", L2BStatusChipStyle.Pending, modifier = Modifier.padding(top = 8.dp))
             L2BCountBadge("3", modifier = Modifier.padding(top = 8.dp))
         }
         catalogSection("Cards") {

@@ -1,6 +1,7 @@
 package com.l2b.vendor.feature.rental.presentation.state
 
 import androidx.annotation.DrawableRes
+import com.l2b.vendor.feature.rental.domain.model.VendorBookingIntakeType
 
 data class RentalVendorHomeUiState(
     val greeting: String = "Good Morning!",
@@ -47,4 +48,6 @@ data class RentalHomeBookingOrder(
     val pickupAddress: String,
     val dropAddress: String,
     @DrawableRes val machineImageRes: Int? = null,
+    /** Schedule bookings only — Quick (Book now) uses the global takeover overlay (FR-VENDOR-012). */
+    val intakeType: VendorBookingIntakeType = VendorBookingIntakeType.Schedule,
 )

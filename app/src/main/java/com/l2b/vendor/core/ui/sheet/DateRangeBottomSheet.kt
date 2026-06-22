@@ -3,19 +3,16 @@ package com.l2b.vendor.core.ui.sheet
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
+import com.l2b.vendor.core.designsystem.components.sheet.L2BModalBottomSheet
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
+import com.l2b.vendor.core.designsystem.theme.L2BColors
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateRangeBottomSheet(
     visible: Boolean,
@@ -28,12 +25,11 @@ fun DateRangeBottomSheet(
     onEndDateChange: (String) -> Unit = {},
     title: String = "Select date range",
 ) {
-    if (!visible) return
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
+    L2BModalBottomSheet(
+        visible = visible,
+        onDismiss = onDismiss,
         modifier = modifier,
+        skipPartiallyExpanded = true,
     ) {
         Column(
             modifier = Modifier
@@ -44,7 +40,7 @@ fun DateRangeBottomSheet(
             Text(
                 text = title,
                 style = L2BTheme.typography.title,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = L2BColors.Neutral1,
             )
             OutlinedTextField(
                 value = startDate,

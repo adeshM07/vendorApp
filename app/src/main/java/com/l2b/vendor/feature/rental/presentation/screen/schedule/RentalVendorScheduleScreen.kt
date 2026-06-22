@@ -162,7 +162,7 @@ private fun RentalVendorScheduleContent(
                 topEnd = ScheduleLayout.agendaTopRadius,
             ),
             color = L2BColors.White,
-            shadowElevation = 4.dp,
+            shadowElevation = 0.dp,
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Text(
@@ -231,7 +231,7 @@ private fun ScheduleTopBar(
         }
         Text(
             text = "Schedule",
-            style = ScheduleTypography.cardTitle.copy(fontSize = 16.sp),
+            style = ScheduleTypography.cardTitle.copy(fontSize = 20.sp),
             color = L2BColors.Neutral1,
             modifier = Modifier
                 .weight(1f)
@@ -239,7 +239,7 @@ private fun ScheduleTopBar(
         )
         Text(
             text = yearLabel,
-            style = ScheduleTypography.cardTitle.copy(fontSize = 16.sp),
+            style = ScheduleTypography.cardTitle.copy(fontSize = 20.sp),
             color = L2BColors.Neutral1,
             modifier = Modifier.padding(end = L2BDimens.spacingMd),
         )

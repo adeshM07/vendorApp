@@ -9,6 +9,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
 
@@ -32,14 +35,20 @@ fun BillSummaryBlock(
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = totalLabel,
-                style = L2BTheme.typography.title,
-                color = MaterialTheme.colorScheme.onBackground,
+                style = L2BTheme.typography.subTitle.copy(
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+                color = L2BColors.Neutral1,
                 modifier = Modifier.weight(1f),
             )
             Text(
                 text = totalAmount,
-                style = L2BTheme.typography.title,
-                color = MaterialTheme.colorScheme.primary,
+                style = L2BTheme.typography.subTitle.copy(
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
+                color = L2BColors.Neutral1,
             )
         }
     }

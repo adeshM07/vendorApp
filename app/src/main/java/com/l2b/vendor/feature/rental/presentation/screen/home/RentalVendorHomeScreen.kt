@@ -93,6 +93,7 @@ import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.ui.layout.SectionHeader
+import com.l2b.vendor.feature.rental.presentation.screen.earning.RentalVendorEarningIncentiveScreen
 import com.l2b.vendor.feature.rental.presentation.screen.schedule.RentalVendorScheduleScreen
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeBookingOrder
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeFleetItem
@@ -259,6 +260,7 @@ private val bottomNavItems = listOf(
  */
 @Composable
 fun RentalVendorHomeScreen(
+    onSeeAllUpcomingBookings: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RentalVendorHomeViewModel = hiltViewModel(),
 ) {
@@ -268,6 +270,7 @@ fun RentalVendorHomeScreen(
         uiState = uiState,
         onBottomNavSelected = viewModel::onBottomNavSelected,
         onPeriodFilterSelected = viewModel::onPeriodFilterSelected,
+        onSeeAllUpcomingBookings = onSeeAllUpcomingBookings,
         modifier = modifier,
     )
 }
@@ -277,6 +280,7 @@ private fun RentalVendorHomeContent(
     uiState: RentalVendorHomeUiState,
     onBottomNavSelected: (Int) -> Unit,
     onPeriodFilterSelected: (RentalHomePeriodFilter) -> Unit,
+    onSeeAllUpcomingBookings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -300,6 +304,11 @@ private fun RentalVendorHomeContent(
             1 -> RentalVendorHomeDashboard(
                 uiState = uiState,
                 onPeriodFilterSelected = onPeriodFilterSelected,
+                onSeeAllUpcomingBookings = onSeeAllUpcomingBookings,
+                modifier = Modifier.padding(innerPadding),
+            )
+            2 -> RentalVendorEarningIncentiveScreen(
+                onBackClick = { onBottomNavSelected(1) },
                 modifier = Modifier.padding(innerPadding),
             )
             else -> RentalVendorTabPlaceholder(
@@ -331,6 +340,7 @@ private fun RentalVendorTabPlaceholder(
 private fun RentalVendorHomeDashboard(
     uiState: RentalVendorHomeUiState,
     onPeriodFilterSelected: (RentalHomePeriodFilter) -> Unit,
+    onSeeAllUpcomingBookings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
         LazyColumn(
@@ -360,7 +370,7 @@ private fun RentalVendorHomeDashboard(
                 SectionHeader(
                     title = "Upcoming Booking",
                     actionLabel = "See all",
-                    onActionClick = {},
+                    onActionClick = onSeeAllUpcomingBookings,
                     modifier = Modifier.padding(horizontal = HomeLayout.screenPadding),
                 )
             }
@@ -1212,6 +1222,7 @@ private fun RentalVendorHomeScreenPreview() {
             ),
             onBottomNavSelected = {},
             onPeriodFilterSelected = {},
+            onSeeAllUpcomingBookings = {},
         )
     }
 }

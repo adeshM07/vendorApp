@@ -1,0 +1,164 @@
+package com.l2b.vendor.feature.rental.presentation.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.l2b.vendor.app.AppDevFlags
+import com.l2b.vendor.feature.rental.data.mock.AssignMachineMockData
+import com.l2b.vendor.feature.rental.data.mock.ExtensionRequestMockData
+import com.l2b.vendor.feature.rental.data.mock.QuickBookingMockData
+import com.l2b.vendor.feature.rental.data.session.ExtensionRequestSession
+import com.l2b.vendor.feature.rental.data.session.QuickBookingSession
+import com.l2b.vendor.feature.rental.presentation.state.AssignMachineSheetUiState
+import com.l2b.vendor.feature.rental.presentation.state.ExtensionRequest
+import com.l2b.vendor.feature.rental.presentation.state.QuickBookingRequest
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import dagger.hilt.android.lifecycle.HiltViewModel
+
+@HiltViewModel
+class AppShellViewModel @Inject constructor(
+    private val quickBookingSession: QuickBookingSession,
+    private val extensionRequestSession: ExtensionRequestSession,
+) : ViewModel() {
+
+    val quickBookingRequests: StateFlow<List<QuickBookingRequest>> =
+        quickBookingSession.pendingRequests.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList(),
+        )
+
+    val isQuickBookingTakeoverVisible: StateFlow<Boolean> =
+        quickBookingSession.isTakeoverVisible.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = false,
+        )
+
+    val extensionRequest: StateFlow<ExtensionRequest?> =
+        extensionRequestSession.pendingRequests
+            .map { requests -> requests.firstOrNull() }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = null,
+            )
+
+    private val _assignMachineState = MutableStateFlow<AssignMachineSheetUiState?>(null)
+    val assignMachineState: StateFlow<AssignMachineSheetUiState?> =
+        _assignMachineState.asStateFlow()
+
+    private var devExtensionDialogJob: Job? = null
+
+    init {
+        if (AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED) {
+            // Dev seed: simulates incoming Book-now requests taking over the app.
+            quickBookingSession.seedPendingRequests(QuickBookingMockData.pendingRequests())
+            quickBookingSession.dismissOverlay()
+        }
+    }
+
+    /** Dev-only: schedule mock extension request after Home is visible. */
+    fun onRentalHomeVisibleForDevTest() {
+        if (!AppDevFlags.EXTENSION_REQUEST_DIALOG_DEV_TEST_ENABLED) return
+        if (extensionRequestSession.isDialogVisible) return
+        if (devExtensionDialogJob?.isActive == true) return
+        devExtensionDialogJob = viewModelScope.launch {
+            delay(AppDevFlags.EXTENSION_REQUEST_DIALOG_DEV_DELAY_MS)
+            if (!extensionRequestSession.isDialogVisible) {
+                extensionRequestSession.seedPendingRequest(
+                    ExtensionRequestMockData.pendingRequest(),
+                )
+            }
+        }
+    }
+
+    fun onDismissQuickBookingOverlay() {
+        quickBookingSession.dismissOverlay()
+    }
+
+    fun onQuickBookingDecline(requestId: String) {
+        if (_assignMachineState.value?.requestId == requestId) {
+            _assignMachineState.value = null
+        }
+        quickBookingSession.removeRequest(requestId)
+    }
+
+    fun onQuickBookingAccept(requestId: String) {
+        val request = quickBookingRequests.value.find { it.id == requestId } ?: return
+        val machines = AssignMachineMockData.machinesForRequest(request)
+        _assignMachineState.value = AssignMachineSheetUiState(
+            requestId = requestId,
+            machines = machines,
+            selectedMachineId = machines.firstOrNull()?.id,
+            selectedDriverByMachineId = AssignMachineSheetUiState.initialSelections(machines),
+        )
+    }
+
+    fun onAssignMachineDismiss() {
+        _assignMachineState.value = null
+    }
+
+    fun onAssignMachineSkip() {
+        finalizeQuickBookingAccept()
+    }
+
+    fun onAssignMachineSelected(machineId: String) {
+        _assignMachineState.update { state ->
+            state ?: return
+            val machine = state.machines.find { it.id == machineId }
+            val defaultDriverId = state.selectedDriverByMachineId[machineId]
+                ?: machine?.defaultDriverId
+            state.copy(
+                selectedMachineId = machineId,
+                selectedDriverByMachineId = if (defaultDriverId != null) {
+                    state.selectedDriverByMachineId + (machineId to defaultDriverId)
+                } else {
+                    state.selectedDriverByMachineId
+                },
+            )
+        }
+    }
+
+    fun onAssignMachineDriverSelected(machineId: String, driverId: String) {
+        _assignMachineState.update { state ->
+            state?.copy(
+                selectedMachineId = machineId,
+                selectedDriverByMachineId = state.selectedDriverByMachineId + (machineId to driverId),
+            )
+        }
+    }
+
+    fun onAssignMachineConfirm() {
+        val state = _assignMachineState.value ?: return
+        if (!state.isConfirmEnabled) return
+        finalizeQuickBookingAccept()
+    }
+
+    private fun finalizeQuickBookingAccept() {
+        val requestId = _assignMachineState.value?.requestId ?: return
+        _assignMachineState.value = null
+        quickBookingSession.removeRequest(requestId)
+    }
+
+    fun onExtensionRequestDecline() {
+        extensionRequestSession.currentRequest?.let { request ->
+            extensionRequestSession.removeRequest(request.id)
+        }
+    }
+
+    fun onExtensionRequestAccept() {
+        extensionRequestSession.currentRequest?.let { request ->
+            extensionRequestSession.removeRequest(request.id)
+        }
+    }
+}

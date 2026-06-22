@@ -32,4 +32,6 @@ object L2BDimens {
     val spacingMd = 12.dp
     val spacingLg = 16.dp
     val spacingXl = 24.dp
+    /** Site / odometer thumbnail in booking detail cards */
+    val detailPhotoThumbnailSize = 56.dp
 }
