@@ -18,6 +18,7 @@ import com.l2b.vendor.feature.materials.presentation.screen.MaterialsVendorHomeS
 import com.l2b.vendor.feature.materials.presentation.screen.MaterialsVendorInventoryScreen
 import com.l2b.vendor.feature.materials.presentation.screen.lifecycle.MaterialsVendorOrderLifecycleScreen
 import com.l2b.vendor.feature.materials.presentation.screen.completed.MaterialsVendorCompletedOrderDetailScreen
+import com.l2b.vendor.feature.materials.presentation.screen.taxation.MaterialsVendorTaxationScreen
 import com.l2b.vendor.feature.onboarding.presentation.screen.splash.SplashScreen
 import com.l2b.vendor.feature.rental.presentation.screen.completed.RentalVendorCompletedBookingDetailScreen
 import com.l2b.vendor.feature.rental.presentation.screen.earning.RentalVendorAddMoneyScreen
@@ -62,6 +63,7 @@ private const val RETURNING_USER_SPLASH_ROUTE = "session/splash"
 fun AppNavHost(
     onRentalHomeVisible: () -> Unit = {},
     onOperatorHomeVisible: () -> Unit = {},
+    onMaterialsHomeVisible: () -> Unit = {},
     onUpcomingBookingAssignClick: (bookingId: String, bookingTitle: String) -> Unit = { _, _ -> },
     onSessionEnded: () -> Unit = {},
     navigationViewModel: AppNavigationViewModel = hiltViewModel(),
@@ -154,23 +156,51 @@ fun AppNavHost(
             },
         )
         composable(AppRoutes.MATERIALS_VENDOR_HOME) {
+            LaunchedEffect(Unit) {
+                onMaterialsHomeVisible()
+            }
             MaterialsVendorHomeScreen(
                 onSeeAllUpcomingOrders = {
                     navController.navigate(AppRoutes.materialsOrderLifecycle())
                 },
+                onAccountClick = {
+                    navController.navigate(AppRoutes.RENTAL_ACCOUNT)
+                },
+                onKycClick = {
+                    navController.navigate(AppRoutes.RENTAL_KYC)
+                },
+                onTaxationClick = {
+                    navController.navigate(AppRoutes.MATERIALS_VENDOR_TAXATION)
+                },
                 onHelpClick = {
                     navController.navigate(AppRoutes.HELP_SUPPORT)
+                },
+                onNotificationClick = {
+                    navController.navigate(AppRoutes.RENTAL_NOTIFICATIONS)
+                },
+                onLanguageClick = {
+                    navController.navigate(AppRoutes.RENTAL_LANGUAGE)
+                },
+                onReferClick = {
+                    navController.navigate(AppRoutes.REFER_AND_EARN)
+                },
+                onFaqClick = {
+                    navController.navigate(AppRoutes.FAQ)
+                },
+                onTermsClick = {
+                    navController.navigate(AppRoutes.TERMS_AND_SERVICES)
+                },
+                onPoliciesClick = {
+                    navController.navigate(AppRoutes.POLICIES)
+                },
+                onSettingsClick = {
+                    navController.navigate(AppRoutes.RENTAL_SETTINGS)
                 },
                 onWithdrawClick = {
                     navController.navigate(AppRoutes.RENTAL_WITHDRAW_MONEY)
                 },
                 onLogoutClick = {
                     navigationViewModel.onLogout(onSessionEnded)
-                },
-                onInventoryFromMenu = {
-                    navController.navigate(AppRoutes.MATERIALS_VENDOR_INVENTORY) {
-                        launchSingleTop = true
-                    }
                 },
             )
         }
@@ -215,6 +245,11 @@ fun AppNavHost(
                         launchSingleTop = true
                     }
                 },
+            )
+        }
+        composable(AppRoutes.MATERIALS_VENDOR_TAXATION) {
+            MaterialsVendorTaxationScreen(
+                onBackClick = { navController.popBackStack() },
             )
         }
         composable(AppRoutes.RENTAL_VENDOR_HOME) {

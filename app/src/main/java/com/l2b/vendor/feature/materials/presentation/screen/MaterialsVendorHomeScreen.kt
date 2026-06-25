@@ -72,10 +72,18 @@ private object MaterialsHomeLayout {
 fun MaterialsVendorHomeScreen(
     onSeeAllUpcomingOrders: () -> Unit = {},
     onNotificationClick: () -> Unit = {},
+    onAccountClick: () -> Unit = {},
+    onKycClick: () -> Unit = {},
+    onTaxationClick: () -> Unit = {},
     onHelpClick: () -> Unit = {},
+    onLanguageClick: () -> Unit = {},
+    onReferClick: () -> Unit = {},
+    onFaqClick: () -> Unit = {},
+    onTermsClick: () -> Unit = {},
+    onPoliciesClick: () -> Unit = {},
+    onSettingsClick: () -> Unit = {},
     onWithdrawClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
-    onInventoryFromMenu: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MaterialsVendorHomeViewModel = hiltViewModel(),
 ) {
@@ -94,10 +102,18 @@ fun MaterialsVendorHomeScreen(
         onDeclineOrder = viewModel::onDeclineOrder,
         onSeeAllUpcomingOrders = onSeeAllUpcomingOrders,
         onNotificationClick = onNotificationClick,
+        onAccountClick = onAccountClick,
+        onKycClick = onKycClick,
+        onTaxationClick = onTaxationClick,
         onHelpClick = onHelpClick,
+        onLanguageClick = onLanguageClick,
+        onReferClick = onReferClick,
+        onFaqClick = onFaqClick,
+        onTermsClick = onTermsClick,
+        onPoliciesClick = onPoliciesClick,
+        onSettingsClick = onSettingsClick,
         onWithdrawClick = onWithdrawClick,
         onLogoutClick = onLogoutClick,
-        onInventoryFromMenu = onInventoryFromMenu,
         modifier = modifier,
     )
 }
@@ -113,10 +129,18 @@ private fun MaterialsVendorHomeContent(
     onDeclineOrder: (String) -> Unit,
     onSeeAllUpcomingOrders: () -> Unit,
     onNotificationClick: () -> Unit,
+    onAccountClick: () -> Unit,
+    onKycClick: () -> Unit,
+    onTaxationClick: () -> Unit,
     onHelpClick: () -> Unit,
+    onLanguageClick: () -> Unit,
+    onReferClick: () -> Unit,
+    onFaqClick: () -> Unit,
+    onTermsClick: () -> Unit,
+    onPoliciesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onWithdrawClick: () -> Unit,
     onLogoutClick: () -> Unit,
-    onInventoryFromMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -138,15 +162,50 @@ private fun MaterialsVendorHomeContent(
         ProfileMenuDrawer(
             drawerState = drawerState,
             menuItems = MaterialsProfileMenuMockData.menuItems(
+                onAccountClick = {
+                    closeDrawer()
+                    onAccountClick()
+                },
+                onKycClick = {
+                    closeDrawer()
+                    onKycClick()
+                },
+                onInventoryClick = {
+                    closeDrawer()
+                    onBottomNavSelected(3)
+                },
+                onTaxationClick = {
+                    closeDrawer()
+                    onTaxationClick()
+                },
                 onHelpClick = {
                     closeDrawer()
                     onHelpClick()
                 },
-                onInventoryClick = {
+                onLanguageClick = {
                     closeDrawer()
-                    onInventoryFromMenu()
+                    onLanguageClick()
                 },
-                onItemClick = { closeDrawer() },
+                onReferClick = {
+                    closeDrawer()
+                    onReferClick()
+                },
+                onFaqClick = {
+                    closeDrawer()
+                    onFaqClick()
+                },
+                onTermsClick = {
+                    closeDrawer()
+                    onTermsClick()
+                },
+                onPoliciesClick = {
+                    closeDrawer()
+                    onPoliciesClick()
+                },
+                onSettingsClick = {
+                    closeDrawer()
+                    onSettingsClick()
+                },
             ),
             onLogout = { showLogoutDialog = true },
             header = {
@@ -154,6 +213,7 @@ private fun MaterialsVendorHomeContent(
                     name = uiState.vendorName,
                     companyId = uiState.companyId,
                     photoRes = R.drawable.ic_vendor_profile_photo,
+                    idLabel = "Vendor Id",
                 )
             },
         ) {
@@ -397,10 +457,18 @@ private fun MaterialsVendorHomeScreenPreview() {
             onDeclineOrder = {},
             onSeeAllUpcomingOrders = {},
             onNotificationClick = {},
+            onAccountClick = {},
+            onKycClick = {},
+            onTaxationClick = {},
             onHelpClick = {},
+            onLanguageClick = {},
+            onReferClick = {},
+            onFaqClick = {},
+            onTermsClick = {},
+            onPoliciesClick = {},
+            onSettingsClick = {},
             onWithdrawClick = {},
             onLogoutClick = {},
-            onInventoryFromMenu = {},
         )
     }
 }

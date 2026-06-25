@@ -42,6 +42,7 @@ import com.l2b.vendor.core.designsystem.components.control.L2BCheckbox
 import com.l2b.vendor.core.designsystem.components.control.L2BRadio
 import com.l2b.vendor.core.designsystem.components.control.L2BSwitch
 import com.l2b.vendor.core.designsystem.components.input.L2BAmountChipRow
+import com.l2b.vendor.core.designsystem.components.input.L2BNumericStepper
 import com.l2b.vendor.core.designsystem.components.input.L2BOtpField
 import com.l2b.vendor.core.designsystem.components.input.L2BSearchField
 import com.l2b.vendor.core.designsystem.components.navigation.L2BBottomNavBar
@@ -99,6 +100,13 @@ fun ComponentCatalog(modifier: Modifier = Modifier) {
                 amounts = listOf("500", "1000", "2000"),
                 selectedAmount = "500",
                 onAmountSelected = {},
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            var stepperValue by remember { mutableIntStateOf(2000) }
+            L2BNumericStepper(
+                value = stepperValue,
+                onIncrement = { stepperValue += 100 },
+                onDecrement = { stepperValue = (stepperValue - 100).coerceAtLeast(0) },
                 modifier = Modifier.padding(top = 8.dp),
             )
         }

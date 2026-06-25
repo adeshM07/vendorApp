@@ -167,6 +167,11 @@ private fun AccountProfilePhoto(
                 .offset(x = 4.dp, y = 4.dp)
                 .size(AccountLayout.cameraBadgeSize)
                 .clip(CircleShape)
+                .border(
+                    width = L2BDimens.inputFieldBorder,
+                    color = L2BColors.Neutral5,
+                    shape = CircleShape,
+                )
                 .background(L2BColors.White)
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,

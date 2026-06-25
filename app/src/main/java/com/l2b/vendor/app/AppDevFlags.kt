@@ -25,6 +25,9 @@ object AppDevFlags {
     /** Set to `true` to re-enable global Quick Booking takeover (FR-VENDOR-012). */
     const val QUICK_BOOKING_TAKEOVER_ENABLED = true
 
+    /** Set to `true` to re-enable Materials vendor urgent-order Quick Booking takeover. */
+    const val MATERIALS_QUICK_ORDER_TAKEOVER_ENABLED = true
+
     /**
      * Dev-only: after Home is shown, wait [EXTENSION_REQUEST_DIALOG_DEV_DELAY_MS]
      * then surface the extension request dialog with mock data (FR-VENDOR-019).

@@ -1,7 +1,9 @@
 package com.l2b.vendor.feature.materials.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.l2b.vendor.feature.materials.data.mock.MaterialsInventoryMockData
 import com.l2b.vendor.feature.materials.data.session.MaterialsInventorySession
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryDeletePrompt
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsVendorInventoryUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,30 +27,129 @@ class MaterialsVendorInventoryViewModel @Inject constructor(
     }
 
     fun onImportCsvClick() {
-        // TODO: open system file picker (FR-MAT-008); mock valid catalog file for now.
         val mockFileName = "inventory_catalog.csv"
-        inventorySession.stageImportFile(mockFileName)
-        _uiState.update { it.copy(selectedFileName = mockFileName) }
+        val mockItems = MaterialsInventoryMockData.catalogItems()
+        inventorySession.stageImportFile(mockFileName, mockItems)
+        _uiState.update {
+            it.copy(
+                selectedFileName = mockFileName,
+                items = mockItems,
+                importSectionExpanded = false,
+                revealedItemId = null,
+            )
+        }
     }
 
     fun onDownloadSampleCsvClick() {
         // TODO: download sample CSV template (FR-MAT-008).
     }
 
+    fun onSearchQueryChange(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+    }
+
+    fun onFilterClick() {
+        // TODO: filter behavior TBD (FR-MAT-008).
+    }
+
+    fun onRevealItemRequest(itemId: String) {
+        _uiState.update { it.copy(revealedItemId = itemId) }
+    }
+
+    fun onHideRevealedItemRequest() {
+        _uiState.update { it.copy(revealedItemId = null) }
+    }
+
+    fun onItemDeleteClick(itemId: String) {
+        _uiState.update {
+            it.copy(
+                deletePrompt = MaterialsInventoryDeletePrompt.SingleItem,
+                pendingDeleteItemId = itemId,
+            )
+        }
+    }
+
+    fun onDeleteInventoryClick() {
+        _uiState.update {
+            it.copy(deletePrompt = MaterialsInventoryDeletePrompt.EntireCatalog)
+        }
+    }
+
+    fun onDismissDeletePrompt() {
+        _uiState.update {
+            it.copy(
+                deletePrompt = null,
+                pendingDeleteItemId = null,
+            )
+        }
+    }
+
+    fun onConfirmDelete() {
+        _uiState.update { state ->
+            when (state.deletePrompt) {
+                MaterialsInventoryDeletePrompt.SingleItem -> {
+                    val itemId = state.pendingDeleteItemId ?: return@update state
+                    val updatedItems = state.items.filterNot { it.id == itemId }
+                    inventorySession.updateCatalogItems(updatedItems)
+                    state.copy(
+                        items = updatedItems,
+                        revealedItemId = null,
+                        deletePrompt = null,
+                        pendingDeleteItemId = null,
+                    )
+                }
+                MaterialsInventoryDeletePrompt.EntireCatalog -> {
+                    inventorySession.clearCatalogItems()
+                    state.copy(
+                        items = emptyList(),
+                        selectedFileName = null,
+                        revealedItemId = null,
+                        deletePrompt = null,
+                        pendingDeleteItemId = null,
+                        importSectionExpanded = true,
+                    )
+                }
+                null -> state
+            }
+        }
+    }
+
+    fun onIncrementQuantity(itemId: String) {
+        updateItemQuantity(itemId) { quantity -> quantity + 1 }
+    }
+
+    fun onDecrementQuantity(itemId: String) {
+        updateItemQuantity(itemId) { quantity -> (quantity - 1).coerceAtLeast(0) }
+    }
+
     fun onSaveChanges(onSuccess: () -> Unit) {
-        val fileName = _uiState.value.selectedFileName ?: return
-        if (!isValidCatalogFile(fileName)) return
+        val state = _uiState.value
+        if (!state.canSaveChanges) return
 
         _uiState.update { it.copy(isSaving = true) }
+        inventorySession.updateCatalogItems(state.items)
         inventorySession.commitCatalog()
         _uiState.update { it.copy(isSaving = false) }
         onSuccess()
     }
 
+    private fun updateItemQuantity(itemId: String, transform: (Int) -> Int) {
+        _uiState.update { state ->
+            val updatedItems = state.items.map { item ->
+                if (item.id == itemId) item.copy(quantity = transform(item.quantity)) else item
+            }
+            inventorySession.updateCatalogItems(updatedItems)
+            state.copy(items = updatedItems)
+        }
+    }
+
     private fun buildInitialState(): MaterialsVendorInventoryUiState {
         val stagedFile = inventorySession.pendingImportFileName
+        val items = inventorySession.catalogItems
         return MaterialsVendorInventoryUiState(
             selectedFileName = stagedFile?.takeIf { isValidCatalogFile(it) },
+            items = items,
+            importSectionExpanded = items.isEmpty(),
         )
     }
 

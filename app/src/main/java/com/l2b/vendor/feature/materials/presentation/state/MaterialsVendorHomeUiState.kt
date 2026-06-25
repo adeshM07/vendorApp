@@ -4,6 +4,11 @@ import androidx.annotation.DrawableRes
 import com.l2b.vendor.core.ui.details.BillLineItem
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomePeriodFilter
 
+enum class MaterialsOrderCardDisplayMode {
+    Home,
+    QuickBookingTakeover,
+}
+
 data class MaterialsVendorHomeUiState(
     val greeting: String = "Good Morning!",
     val vendorName: String = "",
@@ -49,9 +54,12 @@ data class MaterialsHomeOrderPlaced(
     val lineItems: List<MaterialsOrderLineItem> = emptyList(),
     val billSummary: List<BillLineItem> = emptyList(),
     val totalBill: String = "",
+    val isFastDelivery: Boolean = false,
 )
 
 data class MaterialsOrderLineItem(
     val name: String,
     val quantityLabel: String,
+    val brandLabel: String? = null,
+    val priceLabel: String? = null,
 )

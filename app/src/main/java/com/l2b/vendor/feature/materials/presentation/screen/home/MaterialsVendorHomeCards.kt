@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -47,6 +48,8 @@ import com.l2b.vendor.core.ui.details.L2BBookingLocationRow
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeKpiCard
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeOrderPlaced
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeUpcomingOrder
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderCardDisplayMode
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItem
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.BookingProductCardDivider
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.HomeBookingCardLayout
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.HomeBookingCardTypography
@@ -198,7 +201,9 @@ fun MaterialsOrderPlacedCard(
     onDecline: () -> Unit,
     onAccept: () -> Unit,
     modifier: Modifier = Modifier,
+    displayMode: MaterialsOrderCardDisplayMode = MaterialsOrderCardDisplayMode.Home,
 ) {
+    val isTakeover = displayMode == MaterialsOrderCardDisplayMode.QuickBookingTakeover
     val cardShape = RoundedCornerShape(L2BDimens.spacingMd)
 
     Surface(
@@ -210,34 +215,47 @@ fun MaterialsOrderPlacedCard(
                 shape = cardShape,
             ),
         shape = cardShape,
-        color = L2BColors.Neutral8,
+        color = if (isTakeover) L2BColors.White else L2BColors.Neutral8,
         shadowElevation = 0.dp,
     ) {
         Column(modifier = Modifier.padding(HomeBookingCardLayout.cardPadding)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top,
-        ) {
+        if (isTakeover) {
             Text(
                 text = order.statusLabel,
                 style = HomeBookingCardTypography.cardTitle,
                 color = L2BColors.Neutral1,
-                modifier = Modifier.weight(1f),
             )
+            if (order.isFastDelivery) {
+                MaterialsFastDeliveryLabel(
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Text(
+                    text = order.statusLabel,
+                    style = HomeBookingCardTypography.cardTitle,
+                    color = L2BColors.Neutral1,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = "Amount : ${order.amount}",
+                    style = HomeBookingCardTypography.cardSubtitle.copy(fontWeight = FontWeight.Medium),
+                    color = L2BColors.Neutral3,
+                    textAlign = TextAlign.End,
+                )
+            }
             Text(
-                text = "Amount : ${order.amount}",
-                style = HomeBookingCardTypography.cardSubtitle.copy(fontWeight = FontWeight.Medium),
+                text = order.pickupScheduledLabel,
+                style = HomeBookingCardTypography.cardSubtitle,
                 color = L2BColors.Neutral3,
-                textAlign = TextAlign.End,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
-        Text(
-            text = order.pickupScheduledLabel,
-            style = HomeBookingCardTypography.cardSubtitle,
-            color = L2BColors.Neutral3,
-            modifier = Modifier.padding(top = 4.dp),
-        )
         MaterialsThumbnailStrip(
             thumbnailRes = order.thumbnailRes,
             overflowCount = order.overflowCount,
@@ -275,28 +293,10 @@ fun MaterialsOrderPlacedCard(
                 modifier = Modifier.padding(vertical = HomeBookingCardLayout.sectionGap),
             )
             order.lineItems.forEach { item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    Text(
-                        text = item.name,
-                        style = HomeBookingCardTypography.cardSubtitle,
-                        color = L2BColors.Neutral1,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 12.dp),
-                    )
-                    Text(
-                        text = item.quantityLabel,
-                        style = HomeBookingCardTypography.location,
-                        color = L2BColors.Neutral3,
-                        textAlign = TextAlign.End,
-                    )
-                }
+                MaterialsOrderLineItemRow(
+                    item = item,
+                    showPricing = isTakeover,
+                )
             }
             MaterialsOrderBillSummarySection(
                 items = order.billSummary,
@@ -304,6 +304,94 @@ fun MaterialsOrderPlacedCard(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
+        }
+    }
+}
+
+@Composable
+private fun MaterialsFastDeliveryLabel(
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Bolt,
+            contentDescription = null,
+            tint = L2BColors.Primary1,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = "Fast Delivery",
+            style = HomeBookingCardTypography.cardAction,
+            color = L2BColors.Primary1,
+            modifier = Modifier.padding(start = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun MaterialsOrderLineItemRow(
+    item: MaterialsOrderLineItem,
+    showPricing: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp),
+        ) {
+            Text(
+                text = item.name,
+                style = HomeBookingCardTypography.cardSubtitle,
+                color = L2BColors.Neutral1,
+            )
+            val subline = when {
+                showPricing && item.brandLabel != null -> item.brandLabel
+                else -> null
+            }
+            subline?.let { brand ->
+                Text(
+                    text = brand,
+                    style = HomeBookingCardTypography.location,
+                    color = L2BColors.Neutral3,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            if (showPricing) {
+                Text(
+                    text = item.quantityLabel,
+                    style = HomeBookingCardTypography.location,
+                    color = L2BColors.Neutral3,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+        when {
+            showPricing && item.priceLabel != null -> {
+                Text(
+                    text = item.priceLabel,
+                    style = HomeBookingCardTypography.cardSubtitle.copy(fontWeight = FontWeight.Medium),
+                    color = L2BColors.Neutral1,
+                    textAlign = TextAlign.End,
+                )
+            }
+            !showPricing -> {
+                Text(
+                    text = item.quantityLabel,
+                    style = HomeBookingCardTypography.location,
+                    color = L2BColors.Neutral3,
+                    textAlign = TextAlign.End,
+                )
+            }
         }
     }
 }

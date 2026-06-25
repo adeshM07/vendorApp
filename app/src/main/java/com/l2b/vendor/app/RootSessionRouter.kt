@@ -10,6 +10,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.ui.sheet.AssignMachineBottomSheet
 import com.l2b.vendor.feature.rental.presentation.screen.extension.RentalVendorExtensionRequestDialog
+import com.l2b.vendor.feature.materials.presentation.screen.quickbooking.MaterialsVendorQuickBookingScreen
 import com.l2b.vendor.feature.rental.presentation.screen.quickbooking.QuickBookingScreen
 import com.l2b.vendor.feature.rental.presentation.viewmodel.AppShellViewModel
 
@@ -20,6 +21,9 @@ fun RootSessionRouter(
     val quickBookingRequests by appShellViewModel.quickBookingRequests.collectAsStateWithLifecycle()
     val isQuickBookingTakeoverVisible by appShellViewModel.isQuickBookingTakeoverVisible
         .collectAsStateWithLifecycle()
+    val materialsQuickOrders by appShellViewModel.materialsQuickOrders.collectAsStateWithLifecycle()
+    val isMaterialsQuickOrderTakeoverVisible by appShellViewModel.isMaterialsQuickOrderTakeoverVisible
+        .collectAsStateWithLifecycle()
     val assignMachineState by appShellViewModel.assignMachineState.collectAsStateWithLifecycle()
     val extensionRequest by appShellViewModel.extensionRequest.collectAsStateWithLifecycle()
 
@@ -27,11 +31,22 @@ fun RootSessionRouter(
         AppNavHost(
             onRentalHomeVisible = appShellViewModel::onRentalHomeVisibleForDevTest,
             onOperatorHomeVisible = appShellViewModel::onOperatorHomeVisibleForDevTest,
+            onMaterialsHomeVisible = appShellViewModel::onMaterialsHomeVisibleForDevTest,
             onUpcomingBookingAssignClick = appShellViewModel::onUpcomingBookingAssignClick,
             onSessionEnded = appShellViewModel::onSessionEnded,
         )
 
-        if (AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED && isQuickBookingTakeoverVisible) {
+        if (AppDevFlags.MATERIALS_QUICK_ORDER_TAKEOVER_ENABLED && isMaterialsQuickOrderTakeoverVisible) {
+            MaterialsVendorQuickBookingScreen(
+                orders = materialsQuickOrders,
+                onCloseClick = appShellViewModel::onDismissMaterialsQuickOrderOverlay,
+                onDecline = appShellViewModel::onMaterialsQuickOrderDecline,
+                onAccept = appShellViewModel::onMaterialsQuickOrderAccept,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(1f),
+            )
+        } else if (AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED && isQuickBookingTakeoverVisible) {
             QuickBookingScreen(
                 requests = quickBookingRequests,
                 onCloseClick = appShellViewModel::onDismissQuickBookingOverlay,

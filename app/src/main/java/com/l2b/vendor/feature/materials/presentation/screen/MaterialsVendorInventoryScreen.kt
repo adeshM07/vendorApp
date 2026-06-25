@@ -2,6 +2,7 @@ package com.l2b.vendor.feature.materials.presentation.screen
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +26,12 @@ import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
 import com.l2b.vendor.core.ui.importcsv.L2BMaterialsImportCsvCard
+import com.l2b.vendor.feature.materials.data.mock.MaterialsInventoryMockData
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventoryDeleteConfirmationDialog
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventoryItemLayout
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventorySearchRow
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventorySwipeableItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryDeletePrompt
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsVendorInventoryUiState
 import com.l2b.vendor.feature.materials.presentation.viewmodel.MaterialsVendorInventoryViewModel
 
@@ -47,7 +54,7 @@ private object MaterialsInventoryTypography {
     )
 }
 
-/** FR-MAT-008 — pre-import (empty catalog) inventory screen. */
+/** FR-MAT-008 — Materials Vendor Inventory (empty + loaded catalog states). */
 @Composable
 fun MaterialsVendorInventoryScreen(
     onBack: () -> Unit,
@@ -63,7 +70,22 @@ fun MaterialsVendorInventoryScreen(
         onImportSectionExpandedChange = viewModel::onImportSectionExpandedChange,
         onImportCsvClick = viewModel::onImportCsvClick,
         onDownloadSampleCsvClick = viewModel::onDownloadSampleCsvClick,
-        onSaveChanges = { viewModel.onSaveChanges(onSaveChanges) },
+        onSearchQueryChange = viewModel::onSearchQueryChange,
+        onFilterClick = viewModel::onFilterClick,
+        onRevealItemRequest = viewModel::onRevealItemRequest,
+        onHideRevealedItemRequest = viewModel::onHideRevealedItemRequest,
+        onItemDeleteClick = viewModel::onItemDeleteClick,
+        onIncrementQuantity = viewModel::onIncrementQuantity,
+        onDecrementQuantity = viewModel::onDecrementQuantity,
+        onBottomActionClick = {
+            if (uiState.isDeleteInteractionActive) {
+                viewModel.onDeleteInventoryClick()
+            } else {
+                viewModel.onSaveChanges(onSaveChanges)
+            }
+        },
+        onDismissDeletePrompt = viewModel::onDismissDeletePrompt,
+        onConfirmDelete = viewModel::onConfirmDelete,
         modifier = modifier,
     )
 }
@@ -75,10 +97,30 @@ private fun MaterialsVendorInventoryContent(
     onImportSectionExpandedChange: (Boolean) -> Unit,
     onImportCsvClick: () -> Unit,
     onDownloadSampleCsvClick: () -> Unit,
-    onSaveChanges: () -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onFilterClick: () -> Unit,
+    onRevealItemRequest: (String) -> Unit,
+    onHideRevealedItemRequest: () -> Unit,
+    onItemDeleteClick: (String) -> Unit,
+    onIncrementQuantity: (String) -> Unit,
+    onDecrementQuantity: (String) -> Unit,
+    onBottomActionClick: () -> Unit,
+    onDismissDeletePrompt: () -> Unit,
+    onConfirmDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
+    val bottomEnabled = when {
+        uiState.isDeleteInteractionActive -> true
+        else -> uiState.canSaveChanges
+    }
+
+    if (uiState.deletePrompt != null) {
+        MaterialsInventoryDeleteConfirmationDialog(
+            onDismiss = onDismissDeletePrompt,
+            onConfirm = onConfirmDelete,
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -96,9 +138,9 @@ private fun MaterialsVendorInventoryContent(
         },
         bottomBar = {
             L2BPrimaryButton(
-                text = "Save changes",
-                onClick = onSaveChanges,
-                enabled = uiState.canSaveChanges,
+                text = uiState.bottomActionLabel,
+                onClick = onBottomActionClick,
+                enabled = bottomEnabled,
                 loading = uiState.isSaving,
                 containerColor = L2BColors.Primary2,
                 contentColor = L2BColors.Neutral2,
@@ -132,24 +174,91 @@ private fun MaterialsVendorInventoryContent(
                 selectedFileName = uiState.selectedFileName,
                 modifier = Modifier.padding(top = MaterialsInventoryLayout.gapTopBarToCard),
             )
+
+            if (uiState.hasCatalogLoaded) {
+                MaterialsInventorySearchRow(
+                    searchQuery = uiState.searchQuery,
+                    onSearchQueryChange = onSearchQueryChange,
+                    onFilterClick = onFilterClick,
+                    modifier = Modifier.padding(top = MaterialsInventoryItemLayout.searchToListGap),
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = MaterialsInventoryItemLayout.searchToListGap),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(
+                        MaterialsInventoryItemLayout.listGap,
+                    ),
+                ) {
+                    uiState.visibleItems.forEach { item ->
+                        MaterialsInventorySwipeableItem(
+                            item = item,
+                            revealed = uiState.revealedItemId == item.id,
+                            onRevealRequest = { onRevealItemRequest(item.id) },
+                            onHideRequest = onHideRevealedItemRequest,
+                            onDeleteClick = { onItemDeleteClick(item.id) },
+                            onIncrementQuantity = { onIncrementQuantity(item.id) },
+                            onDecrementQuantity = { onDecrementQuantity(item.id) },
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
 @Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
 @Composable
-private fun MaterialsVendorInventoryScreenPreview() {
+private fun MaterialsVendorInventoryEmptyPreview() {
     AppTheme {
         MaterialsVendorInventoryContent(
             uiState = MaterialsVendorInventoryUiState(
                 importSectionExpanded = true,
-                selectedFileName = "inventory_catalog.csv",
+                selectedFileName = null,
             ),
             onBack = {},
             onImportSectionExpandedChange = {},
             onImportCsvClick = {},
             onDownloadSampleCsvClick = {},
-            onSaveChanges = {},
+            onSearchQueryChange = {},
+            onFilterClick = {},
+            onRevealItemRequest = {},
+            onHideRevealedItemRequest = {},
+            onItemDeleteClick = {},
+            onIncrementQuantity = {},
+            onDecrementQuantity = {},
+            onBottomActionClick = {},
+            onDismissDeletePrompt = {},
+            onConfirmDelete = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
+@Composable
+private fun MaterialsVendorInventoryLoadedPreview() {
+    AppTheme {
+        MaterialsVendorInventoryContent(
+            uiState = MaterialsVendorInventoryUiState(
+                importSectionExpanded = false,
+                selectedFileName = "inventory_catalog.csv",
+                items = MaterialsInventoryMockData.catalogItems(),
+            ),
+            onBack = {},
+            onImportSectionExpandedChange = {},
+            onImportCsvClick = {},
+            onDownloadSampleCsvClick = {},
+            onSearchQueryChange = {},
+            onFilterClick = {},
+            onRevealItemRequest = {},
+            onHideRevealedItemRequest = {},
+            onItemDeleteClick = {},
+            onIncrementQuantity = {},
+            onDecrementQuantity = {},
+            onBottomActionClick = {},
+            onDismissDeletePrompt = {},
+            onConfirmDelete = {},
         )
     }
 }

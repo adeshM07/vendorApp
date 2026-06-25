@@ -8,6 +8,12 @@ import androidx.lifecycle.viewModelScope
 
 import com.l2b.vendor.app.AppDevFlags
 
+import com.l2b.vendor.feature.materials.data.mock.MaterialsQuickOrderMockData
+
+import com.l2b.vendor.feature.materials.data.session.MaterialsQuickOrderSession
+
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeOrderPlaced
+
 import com.l2b.vendor.feature.onboarding.data.session.OperatorOnboardingSession
 
 import com.l2b.vendor.feature.rental.data.mock.AssignMachineMockData
@@ -66,6 +72,8 @@ class AppShellViewModel @Inject constructor(
 
     private val quickBookingSession: QuickBookingSession,
 
+    private val materialsQuickOrderSession: MaterialsQuickOrderSession,
+
     private val extensionRequestSession: ExtensionRequestSession,
 
     private val operatorBookingIntakeSession: OperatorBookingIntakeSession,
@@ -104,6 +112,34 @@ class AppShellViewModel @Inject constructor(
 
 
 
+    val materialsQuickOrders: StateFlow<List<MaterialsHomeOrderPlaced>> =
+
+        materialsQuickOrderSession.pendingOrders.stateIn(
+
+            scope = viewModelScope,
+
+            started = SharingStarted.WhileSubscribed(5_000),
+
+            initialValue = emptyList(),
+
+        )
+
+
+
+    val isMaterialsQuickOrderTakeoverVisible: StateFlow<Boolean> =
+
+        materialsQuickOrderSession.isTakeoverVisible.stateIn(
+
+            scope = viewModelScope,
+
+            started = SharingStarted.WhileSubscribed(5_000),
+
+            initialValue = false,
+
+        )
+
+
+
     val extensionRequest: StateFlow<ExtensionRequest?> =
 
         extensionRequestSession.pendingRequests
@@ -131,6 +167,22 @@ class AppShellViewModel @Inject constructor(
 
 
     private var devExtensionDialogJob: Job? = null
+
+
+
+    /** Dev-only: seed Materials Quick Booking takeover when Materials Home is visible. */
+
+    fun onMaterialsHomeVisibleForDevTest() {
+
+        if (!AppDevFlags.MATERIALS_QUICK_ORDER_TAKEOVER_ENABLED) return
+
+        materialsQuickOrderSession.seedPendingOrders(
+
+            orders = MaterialsQuickOrderMockData.pendingOrders(),
+
+        )
+
+    }
 
 
 
@@ -192,6 +244,8 @@ class AppShellViewModel @Inject constructor(
 
         quickBookingSession.clear()
 
+        materialsQuickOrderSession.clear()
+
         extensionRequestSession.clear()
 
         _assignMachineState.value = null
@@ -232,6 +286,32 @@ class AppShellViewModel @Inject constructor(
     fun onDismissQuickBookingOverlay() {
 
         quickBookingSession.dismissOverlay()
+
+    }
+
+
+
+    fun onDismissMaterialsQuickOrderOverlay() {
+
+        materialsQuickOrderSession.dismissOverlay()
+
+    }
+
+
+
+    fun onMaterialsQuickOrderDecline(orderId: String) {
+
+        materialsQuickOrderSession.removeOrder(orderId)
+
+    }
+
+
+
+    fun onMaterialsQuickOrderAccept(orderId: String) {
+
+        // TODO(FR-MAT-010): persist acceptance via API and sync Home order queue.
+
+        materialsQuickOrderSession.removeOrder(orderId)
 
     }
 

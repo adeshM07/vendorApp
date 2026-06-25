@@ -5,6 +5,7 @@ object AppRoutes {
     const val RENTAL_VENDOR_HOME = "rental/home"
     const val MATERIALS_VENDOR_HOME = "materials/home"
     const val MATERIALS_VENDOR_INVENTORY = "materials/inventory"
+    const val MATERIALS_VENDOR_TAXATION = "materials/taxation"
     const val MATERIALS_ORDER_LIFECYCLE = "materials/order-lifecycle?orderId={orderId}"
     const val MATERIALS_COMPLETED_ORDER_DETAIL = "materials/completed-order/{orderId}"
     const val OPERATOR_HOME = "operator/home"
