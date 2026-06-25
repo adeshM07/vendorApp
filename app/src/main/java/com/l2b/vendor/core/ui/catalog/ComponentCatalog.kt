@@ -26,7 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.l2b.vendor.core.designsystem.components.button.L2BAcceptDeclineRow
 import com.l2b.vendor.core.designsystem.components.button.L2BIconButton
-import com.l2b.vendor.core.designsystem.components.button.L2BOutlinedButton
+import com.l2b.vendor.core.ui.components.button.L2BHelpButton
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
 import com.l2b.vendor.core.designsystem.components.button.L2BTextButton
 import com.l2b.vendor.core.designsystem.components.card.L2BElevatedListCard
@@ -56,8 +56,12 @@ import com.l2b.vendor.core.ui.calendar.L2BCalendarMonth
 import com.l2b.vendor.core.ui.details.BillLineItem
 import com.l2b.vendor.core.ui.details.BillSummaryBlock
 import com.l2b.vendor.core.ui.details.ExpandableDetailsSection
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
 import com.l2b.vendor.core.ui.drawer.ProfileMenuDrawerContent
+import com.l2b.vendor.core.ui.drawer.ProfileMenuHeaderCard
 import com.l2b.vendor.core.ui.drawer.ProfileMenuItem
+import com.l2b.vendor.app.R
 import com.l2b.vendor.core.ui.importcsv.L2BImportCsvBlock
 import com.l2b.vendor.core.ui.layout.SectionHeader
 import com.l2b.vendor.core.ui.permission.L2BPermissionToggleRow
@@ -77,7 +81,7 @@ fun ComponentCatalog(modifier: Modifier = Modifier) {
         Text("L2B Component Catalog", style = L2BTheme.typography.pageTitle)
         catalogSection("Buttons") {
             L2BPrimaryButton(text = "Primary", onClick = {})
-            L2BOutlinedButton(text = "Help", onClick = {}, modifier = Modifier.padding(top = 8.dp))
+            L2BHelpButton(onClick = {}, modifier = Modifier.padding(top = 8.dp))
             L2BTextButton(text = "Text action", onClick = {})
             L2BAcceptDeclineRow(onDecline = {}, onAccept = {}, modifier = Modifier.padding(top = 8.dp))
         }
@@ -185,12 +189,16 @@ fun ComponentCatalog(modifier: Modifier = Modifier) {
             L2BCalendarMonth(monthLabel = "June 2026", days = days, modifier = Modifier.padding(top = 8.dp))
             ProfileMenuDrawerContent(
                 menuItems = listOf(
-                    ProfileMenuItem("Profile", {}),
-                    ProfileMenuItem("Settings", {}),
+                    ProfileMenuItem("Account", Icons.Outlined.Person, {}),
+                    ProfileMenuItem("Settings", Icons.Outlined.Settings, {}),
                 ),
                 onLogout = {},
                 header = {
-                    Text("Vendor name", style = L2BTheme.typography.title)
+                    ProfileMenuHeaderCard(
+                        name = "Ramesh Reddy",
+                        companyId = "10298",
+                        photoRes = R.drawable.ic_vendor_profile_photo,
+                    )
                 },
                 modifier = Modifier.padding(top = 8.dp),
             )

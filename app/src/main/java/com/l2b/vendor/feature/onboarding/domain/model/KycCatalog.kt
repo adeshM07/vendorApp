@@ -11,6 +11,7 @@ object KycCatalog {
     )
 
     val bankBranches = listOf(
+        "Sanjay Nagar, Bengaluru",
         "Main Branch",
         "City Branch",
         "Industrial Area Branch",

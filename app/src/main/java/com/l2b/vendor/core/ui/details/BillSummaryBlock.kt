@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.l2b.vendor.core.designsystem.theme.L2BColors
@@ -18,6 +19,7 @@ import com.l2b.vendor.core.designsystem.theme.L2BTheme
 data class BillLineItem(
     val label: String,
     val amount: String,
+    val amountColor: Color? = null,
 )
 
 @Composable
@@ -29,7 +31,11 @@ fun BillSummaryBlock(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         items.forEach { item ->
-            BillSummaryRow(label = item.label, amount = item.amount)
+            BillSummaryRow(
+                label = item.label,
+                amount = item.amount,
+                amountColor = item.amountColor,
+            )
         }
         HorizontalDivider(modifier = Modifier.padding(vertical = L2BDimens.spacingMd))
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -58,6 +64,7 @@ fun BillSummaryBlock(
 private fun BillSummaryRow(
     label: String,
     amount: String,
+    amountColor: Color? = null,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -74,7 +81,7 @@ private fun BillSummaryRow(
         Text(
             text = amount,
             style = L2BTheme.typography.subTitle,
-            color = MaterialTheme.colorScheme.onBackground,
+            color = amountColor ?: MaterialTheme.colorScheme.onBackground,
         )
     }
 }

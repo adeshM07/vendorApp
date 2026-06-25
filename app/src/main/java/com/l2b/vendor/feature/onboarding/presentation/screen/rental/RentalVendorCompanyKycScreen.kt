@@ -22,6 +22,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
 import com.l2b.vendor.core.designsystem.components.input.L2BOutlinedTextField
+import com.l2b.vendor.core.designsystem.components.input.L2BUpiIdTextField
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.feature.onboarding.presentation.state.RentalKycDropdownField
@@ -161,11 +162,10 @@ private fun RentalVendorCompanyKycContent(
                     onCancelledChequeUploaded = onCancelledChequeUploaded,
                 )
 
-                L2BOutlinedTextField(
+                L2BUpiIdTextField(
                     value = uiState.upiId,
                     onValueChange = onUpiIdChange,
                     placeholder = "UPI Id",
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                     modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
                 )
 
@@ -201,4 +201,4 @@ private fun RentalVendorCompanyKycScreenPreview() {
         )
     }
 }
-
+

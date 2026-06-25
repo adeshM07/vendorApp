@@ -8,6 +8,11 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
+/**
+ * Edge-to-edge is enabled once at the Activity level (Google's recommended setup).
+ * Individual screens consume system-bar insets via [com.l2b.vendor.core.designsystem.components.navigation.L2BTopBar]
+ * and [com.l2b.vendor.core.ui.scaffold.L2BScreenScaffold] — not via global padding here.
+ */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 

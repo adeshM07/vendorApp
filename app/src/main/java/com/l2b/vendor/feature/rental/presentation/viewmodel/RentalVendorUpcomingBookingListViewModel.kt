@@ -1,5 +1,6 @@
 package com.l2b.vendor.feature.rental.presentation.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.l2b.vendor.app.R
 import com.l2b.vendor.core.ui.sheet.OdometerLogSamples
@@ -15,16 +16,20 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
-class RentalVendorUpcomingBookingListViewModel @Inject constructor() : ViewModel() {
+class RentalVendorUpcomingBookingListViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(buildMockState())
+    private val expandedBookingId: String? = savedStateHandle.get<String>("bookingId")
+
+    private val _uiState = MutableStateFlow(buildMockState(expandedBookingId))
     val uiState: StateFlow<RentalVendorUpcomingBookingListUiState> = _uiState.asStateFlow()
 
     fun onTabSelected(tab: UpcomingBookingLifecycleTab) {
         _uiState.update { it.copy(selectedTab = tab) }
     }
 
-    private fun buildMockState(): RentalVendorUpcomingBookingListUiState {
+    private fun buildMockState(expandedBookingId: String? = null): RentalVendorUpcomingBookingListUiState {
         val address =
             "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094, TS IND"
         val dropAddress =
@@ -61,6 +66,16 @@ class RentalVendorUpcomingBookingListViewModel @Inject constructor() : ViewModel
                     machineImageRes = R.drawable.ic_fleet_machine_excavator,
                     lifecycleTab = UpcomingBookingLifecycleTab.Upcoming,
                     bookingTypeLabel = "Quick Booking",
+                ),
+                RentalUpcomingBookingListItem(
+                    id = "up-3",
+                    title = "Truck · 6 - 10 FT",
+                    dateRange = "10 Jan 2025 (8hrs)",
+                    amountLabel = "Amount · Online · ₹10,00,000",
+                    pickupAddress = address,
+                    dropAddress = dropAddress,
+                    machineImageRes = R.drawable.ic_upcoming_machine_bulldozer,
+                    lifecycleTab = UpcomingBookingLifecycleTab.Upcoming,
                 ),
                 RentalUpcomingBookingListItem(
                     id = "act-1",
@@ -160,6 +175,17 @@ class RentalVendorUpcomingBookingListViewModel @Inject constructor() : ViewModel
                     lifecycleTab = UpcomingBookingLifecycleTab.Completed,
                 ),
             ),
-        )
+        ).let { state ->
+            if (expandedBookingId == null) {
+                state
+            } else {
+                state.copy(
+                    selectedTab = UpcomingBookingLifecycleTab.Upcoming,
+                    bookings = state.bookings.map { booking ->
+                        booking.copy(initiallyExpanded = booking.id == expandedBookingId)
+                    },
+                )
+            }
+        }
     }
 }

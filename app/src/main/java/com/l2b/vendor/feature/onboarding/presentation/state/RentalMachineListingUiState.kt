@@ -12,6 +12,8 @@ data class RentalMachineListingUiState(
     val machines: List<RentalMachineEntry> = emptyList(),
     val expandedMachineIndex: Int? = null,
     val expandedField: RentalMachineDropdownField? = null,
+    /** FR-VENDOR-004 — Individual rental vendor self-operator declaration. */
+    val showSelfOperatorDialog: Boolean = false,
     val showSuccessDialog: Boolean = false,
 ) {
     val canContinue: Boolean

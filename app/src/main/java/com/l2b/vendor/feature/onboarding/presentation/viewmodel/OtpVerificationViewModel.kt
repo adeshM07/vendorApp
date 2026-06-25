@@ -3,6 +3,7 @@ package com.l2b.vendor.feature.onboarding.presentation.viewmodel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.l2b.vendor.feature.onboarding.domain.repository.VendorSessionRepository
 import com.l2b.vendor.feature.onboarding.presentation.state.OtpVerificationUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class OtpVerificationViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
+    private val vendorSessionRepository: VendorSessionRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -54,8 +56,11 @@ class OtpVerificationViewModel @Inject constructor(
 
     fun onContinue(onSuccess: () -> Unit) {
         if (!_uiState.value.canContinue) return
-        // TODO: verify OTP API
-        onSuccess()
+        viewModelScope.launch {
+            // TODO: verify OTP API — for now any valid OTP persists a local dev session.
+            vendorSessionRepository.saveLogin(_uiState.value.mobileNumber)
+            onSuccess()
+        }
     }
 
     private fun startResendCountdown() {

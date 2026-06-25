@@ -35,4 +35,8 @@ class ExtensionRequestSession @Inject constructor() {
     fun removeRequest(id: String) {
         _pendingRequests.update { requests -> requests.filterNot { it.id == id } }
     }
+
+    fun clear() {
+        _pendingRequests.value = emptyList()
+    }
 }

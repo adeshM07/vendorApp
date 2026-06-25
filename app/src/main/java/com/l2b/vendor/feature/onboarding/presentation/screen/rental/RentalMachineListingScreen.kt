@@ -148,6 +148,7 @@ fun RentalMachineListingScreen(
     onBack: () -> Unit,
     onSkipKyc: () -> Unit,
     onCompleteKyc: () -> Unit,
+    onNavigateToSkillsListing: () -> Unit,
     onContactUsToRegister: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RentalMachineListingViewModel = hiltViewModel(),
@@ -171,6 +172,8 @@ fun RentalMachineListingScreen(
             openSupportContact(context)
         },
         onContinue = viewModel::onContinue,
+        onSelfOperatorNoSkill = viewModel::onSelfOperatorNoSkill,
+        onSelfOperatorHasSkill = { viewModel.onSelfOperatorHasSkill(onNavigateToSkillsListing) },
         onSkipKyc = { viewModel.onSkipKyc(onSkipKyc) },
         onCompleteKyc = { viewModel.onCompleteKyc(onCompleteKyc) },
         modifier = modifier,
@@ -191,6 +194,8 @@ private fun RentalMachineListingContent(
     onTpiCertificateUploaded: (Int) -> Unit,
     onContactUsToRegister: () -> Unit,
     onContinue: () -> Unit,
+    onSelfOperatorNoSkill: () -> Unit,
+    onSelfOperatorHasSkill: () -> Unit,
     onSkipKyc: () -> Unit,
     onCompleteKyc: () -> Unit,
     modifier: Modifier = Modifier,
@@ -282,6 +287,13 @@ private fun RentalMachineListingContent(
             }
         }
     }
+
+        if (uiState.showSelfOperatorDialog) {
+            VendorSelfOperatorSkillDialog(
+                onNoSkill = onSelfOperatorNoSkill,
+                onHasSkill = onSelfOperatorHasSkill,
+            )
+        }
 
         if (uiState.showSuccessDialog) {
             MachineSuccessfullyAddedDialog(
@@ -606,6 +618,8 @@ private fun RentalMachineListingScreenPreview() {
             onTpiCertificateUploaded = {},
             onContactUsToRegister = {},
             onContinue = {},
+            onSelfOperatorNoSkill = {},
+            onSelfOperatorHasSkill = {},
             onSkipKyc = {},
             onCompleteKyc = {},
         )

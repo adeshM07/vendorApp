@@ -269,7 +269,13 @@ internal fun KycDocumentUploadField(
     uploaded: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    uploadedFileName: String? = null,
 ) {
+    val displayTitle = when {
+        uploaded && !uploadedFileName.isNullOrBlank() -> uploadedFileName
+        uploaded -> title
+        else -> title
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -288,9 +294,9 @@ internal fun KycDocumentUploadField(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = title,
+                text = displayTitle,
                 style = RentalKycTypography.uploadTitle,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral4,
+                color = if (uploaded) L2BColors.Neutral1 else L2BColors.Neutral4,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -306,7 +312,7 @@ internal fun KycDocumentUploadField(
         Icon(
             imageVector = Icons.Outlined.FileUpload,
             contentDescription = "Upload document",
-            tint = if (uploaded) L2BColors.Success1 else L2BColors.Neutral3,
+            tint = if (uploaded) L2BColors.Neutral3 else L2BColors.Neutral3,
             modifier = Modifier.size(RentalKycLayout.uploadIconSize),
         )
     }

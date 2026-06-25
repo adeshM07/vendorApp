@@ -17,6 +17,9 @@ object L2BDimens {
     val bottomNavActiveIndicatorWidth = 24.dp
     val bottomNavActiveIndicatorHeight = 3.dp
     val topBarHeight = 56.dp
+    /** Compact back chevron in screen top bars — tight to title. */
+    val topBarBackIconSize = 40.dp
+    val topBarBackTitleGap = 0.dp
     val pillTabHeight = 36.dp
     val searchFieldHeight = 44.dp
     /** Standard form input — Figma: 44h, 8 radius, 0.5 border, 10 padding */
@@ -25,6 +28,10 @@ object L2BDimens {
     val inputFieldPadding = 10.dp
     val inputFieldGap = 10.dp
     val checkboxSize = 24.dp
+    /** Figma Toggle — 32×20; scaled from M3 Switch intrinsic 52×32. */
+    val switchWidth = 32.dp
+    val switchHeight = 20.dp
+    const val switchScale = 32f / 52f
     val otpDigitSize = 48.dp
     val otpDigitSpacing = 12.dp
     val spacingXs = 4.dp

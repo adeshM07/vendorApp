@@ -1,5 +1,10 @@
 package com.l2b.vendor.feature.rental.presentation.state
 
+enum class AssignMachineSheetSource {
+    QuickBooking,
+    UpcomingBooking,
+}
+
 data class AssignableDriver(
     val id: String,
     val displayName: String,
@@ -16,6 +21,7 @@ data class AssignableFleetMachine(
 }
 
 data class AssignMachineSheetUiState(
+    val source: AssignMachineSheetSource,
     val requestId: String,
     val machines: List<AssignableFleetMachine>,
     val selectedMachineId: String? = null,

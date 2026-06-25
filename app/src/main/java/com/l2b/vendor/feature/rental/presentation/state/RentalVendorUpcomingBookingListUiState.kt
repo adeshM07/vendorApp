@@ -40,6 +40,7 @@ data class RentalUpcomingBookingListItem(
     val activeMapOverlay: ActiveBookingMapOverlay = ActiveBookingMapOverlay.GetDirection,
     val activeProgressFraction: Float? = null,
     val odometerLogGroups: List<OdometerLogDateGroup> = emptyList(),
+    val isTaskPaused: Boolean = false,
 )
 
 fun UpcomingBookingLifecycleTab.screenTitle(): String = when (this) {
@@ -51,6 +52,8 @@ fun UpcomingBookingLifecycleTab.screenTitle(): String = when (this) {
 data class RentalVendorUpcomingBookingListUiState(
     val selectedTab: UpcomingBookingLifecycleTab = UpcomingBookingLifecycleTab.Upcoming,
     val bookings: List<RentalUpcomingBookingListItem> = emptyList(),
+    val showStartTaskSuccessDialog: Boolean = false,
+    val showResumeTaskSuccessDialog: Boolean = false,
 ) {
     val filteredBookings: List<RentalUpcomingBookingListItem>
         get() = bookings.filter { it.lifecycleTab == selectedTab }

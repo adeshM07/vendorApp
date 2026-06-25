@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,7 +47,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.app.R
-import com.l2b.vendor.core.designsystem.components.button.L2BIconButton
+import com.l2b.vendor.core.designsystem.components.navigation.L2BTopBarBackButton
+import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
 import com.l2b.vendor.core.designsystem.theme.L2BColors
@@ -213,21 +213,11 @@ private fun ScheduleTopBar(
     yearLabel: String,
     onBackClick: (() -> Unit)?,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(L2BDimens.topBarHeight)
-            .padding(horizontal = L2BDimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    L2BTopBarLayout(containerColor = L2BColors.White) {
         if (onBackClick != null) {
-            L2BIconButton(
-                icon = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
-                onClick = onBackClick,
-                contentDescription = "Back",
-            )
+            L2BTopBarBackButton(onClick = onBackClick)
         } else {
-            Spacer(modifier = Modifier.width(48.dp))
+            Spacer(modifier = Modifier.width(L2BDimens.topBarBackIconSize))
         }
         Text(
             text = "Schedule",
@@ -235,7 +225,7 @@ private fun ScheduleTopBar(
             color = L2BColors.Neutral1,
             modifier = Modifier
                 .weight(1f)
-                .padding(start = L2BDimens.spacingXs),
+                .padding(start = L2BDimens.topBarBackTitleGap),
         )
         Text(
             text = yearLabel,

@@ -3,6 +3,7 @@ package com.l2b.vendor.core.designsystem.components.card
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
@@ -17,6 +18,7 @@ import com.l2b.vendor.core.designsystem.theme.L2BShapes
 fun L2BElevatedListCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(L2BDimens.cardPadding),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = L2BShapes.card
@@ -33,7 +35,7 @@ fun L2BElevatedListCard(
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.padding(L2BDimens.cardPadding), content = content)
+            Column(modifier = Modifier.padding(contentPadding), content = content)
         }
     } else {
         Surface(
@@ -43,7 +45,7 @@ fun L2BElevatedListCard(
             shadowElevation = 0.dp,
             tonalElevation = 0.dp,
         ) {
-            Column(modifier = Modifier.padding(L2BDimens.cardPadding), content = content)
+            Column(modifier = Modifier.padding(contentPadding), content = content)
         }
     }
 }

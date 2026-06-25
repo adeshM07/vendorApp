@@ -375,31 +375,19 @@ private fun RentalVendorKycContent(
 @Composable
 
 internal fun RentalKycBankFields(
-
     bankName: String?,
-
     bankBranchName: String?,
-
     expandedDropdown: RentalKycDropdownField?,
-
     ifscCode: String,
-
     bankLinkedMobile: String,
-
     hasCancelledCheque: Boolean,
-
     onDropdownExpandedChange: (RentalKycDropdownField, Boolean) -> Unit,
-
     onBankNameSelected: (String) -> Unit,
-
     onBankBranchSelected: (String) -> Unit,
-
     onIfscCodeChange: (String) -> Unit,
-
     onBankLinkedMobileChange: (String) -> Unit,
-
     onCancelledChequeUploaded: () -> Unit,
-
+    cancelledChequeFileName: String? = null,
 ) {
 
     RentalKycBankSectionTitle()
@@ -477,25 +465,12 @@ internal fun RentalKycBankFields(
 
 
     KycDocumentUploadField(
-
-        title = if (hasCancelledCheque) {
-
-            "Cancelled cheque uploaded"
-
-        } else {
-
-            "Upload Cancelled Check *"
-
-        },
-
+        title = "Upload Cancelled Check *",
         uploaded = hasCancelledCheque,
-
+        uploadedFileName = cancelledChequeFileName,
         onClick = onCancelledChequeUploaded,
-
         modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
-
     )
-
 }
 
 

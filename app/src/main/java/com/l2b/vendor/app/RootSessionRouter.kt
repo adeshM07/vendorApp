@@ -10,7 +10,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.ui.sheet.AssignMachineBottomSheet
 import com.l2b.vendor.feature.rental.presentation.screen.extension.RentalVendorExtensionRequestDialog
-import com.l2b.vendor.feature.rental.presentation.screen.quickbooking.RentalVendorQuickBookingScreen
+import com.l2b.vendor.feature.rental.presentation.screen.quickbooking.QuickBookingScreen
 import com.l2b.vendor.feature.rental.presentation.viewmodel.AppShellViewModel
 
 @Composable
@@ -26,10 +26,13 @@ fun RootSessionRouter(
     Box(modifier = Modifier.fillMaxSize()) {
         AppNavHost(
             onRentalHomeVisible = appShellViewModel::onRentalHomeVisibleForDevTest,
+            onOperatorHomeVisible = appShellViewModel::onOperatorHomeVisibleForDevTest,
+            onUpcomingBookingAssignClick = appShellViewModel::onUpcomingBookingAssignClick,
+            onSessionEnded = appShellViewModel::onSessionEnded,
         )
 
         if (AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED && isQuickBookingTakeoverVisible) {
-            RentalVendorQuickBookingScreen(
+            QuickBookingScreen(
                 requests = quickBookingRequests,
                 onCloseClick = appShellViewModel::onDismissQuickBookingOverlay,
                 onDecline = appShellViewModel::onQuickBookingDecline,
@@ -40,22 +43,20 @@ fun RootSessionRouter(
             )
         }
 
-        if (AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED) {
-            assignMachineState?.let { state ->
-                AssignMachineBottomSheet(
-                    visible = true,
-                    machines = state.machines,
-                    selectedMachineId = state.selectedMachineId,
-                    selectedDriverByMachineId = state.selectedDriverByMachineId,
-                    confirmEnabled = state.isConfirmEnabled,
-                    onDismiss = appShellViewModel::onAssignMachineDismiss,
-                    onSkipClick = appShellViewModel::onAssignMachineSkip,
-                    onMachineSelected = appShellViewModel::onAssignMachineSelected,
-                    onDriverSelected = appShellViewModel::onAssignMachineDriverSelected,
-                    onConfirmClick = appShellViewModel::onAssignMachineConfirm,
-                    modifier = Modifier.zIndex(2f),
-                )
-            }
+        assignMachineState?.let { state ->
+            AssignMachineBottomSheet(
+                visible = true,
+                machines = state.machines,
+                selectedMachineId = state.selectedMachineId,
+                selectedDriverByMachineId = state.selectedDriverByMachineId,
+                confirmEnabled = state.isConfirmEnabled,
+                onDismiss = appShellViewModel::onAssignMachineDismiss,
+                onSkipClick = appShellViewModel::onAssignMachineSkip,
+                onMachineSelected = appShellViewModel::onAssignMachineSelected,
+                onDriverSelected = appShellViewModel::onAssignMachineDriverSelected,
+                onConfirmClick = appShellViewModel::onAssignMachineConfirm,
+                modifier = Modifier.zIndex(2f),
+            )
         }
 
         extensionRequest?.let { request ->

@@ -2,6 +2,7 @@ package com.l2b.vendor.feature.onboarding.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.l2b.vendor.feature.onboarding.data.session.RentalVendorOnboardingSession
 import com.l2b.vendor.feature.onboarding.domain.model.RentalMachineEntry
 import com.l2b.vendor.feature.onboarding.presentation.state.RentalMachineDropdownField
 import com.l2b.vendor.feature.onboarding.presentation.state.RentalMachineListingUiState
@@ -15,6 +16,7 @@ import javax.inject.Inject
 @HiltViewModel
 class RentalMachineListingViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
+    private val onboardingSession: RentalVendorOnboardingSession,
 ) : ViewModel() {
 
     private val machineCount: Int =
@@ -79,7 +81,27 @@ class RentalMachineListingViewModel @Inject constructor(
 
     fun onContinue() {
         if (!_uiState.value.canContinue) return
-        _uiState.update { it.copy(showSuccessDialog = true) }
+        _uiState.update { it.copy(showSelfOperatorDialog = true) }
+    }
+
+    fun onSelfOperatorNoSkill() {
+        recordSelfOperatorDeclaration(hasSkill = false)
+    }
+
+    fun onSelfOperatorHasSkill(onNavigateToSkills: () -> Unit) {
+        onboardingSession.setSelfOperatorEligible(true)
+        _uiState.update { it.copy(showSelfOperatorDialog = false) }
+        onNavigateToSkills()
+    }
+
+    private fun recordSelfOperatorDeclaration(hasSkill: Boolean) {
+        onboardingSession.setSelfOperatorEligible(hasSkill)
+        _uiState.update {
+            it.copy(
+                showSelfOperatorDialog = false,
+                showSuccessDialog = true,
+            )
+        }
     }
 
     fun onSkipKyc(onNavigate: () -> Unit) {

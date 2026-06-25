@@ -31,6 +31,8 @@ class RentalVendorHomeViewModel @Inject constructor() : ViewModel() {
 
     private fun buildMockState(): RentalVendorHomeUiState = RentalVendorHomeUiState(
         greeting = "Good Morning!",
+        vendorName = "Ramesh Reddy",
+        companyId = "10298",
         periodFilter = RentalHomePeriodFilter.Monthly,
         notificationCount = 6,
         currentEarning = "₹ 6,00,000",

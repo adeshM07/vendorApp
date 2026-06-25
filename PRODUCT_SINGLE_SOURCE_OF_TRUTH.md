@@ -142,7 +142,7 @@ flowchart TD
 - Core needs: Fast self-serve onboarding, simple listing workflow, quick booking management from mobile
 - Pain points: Complex onboarding, limited visibility to demand, fragmented communication with customers
 - Segment name: Driver/Operator
-- Core needs: Join under an existing vendor or register independently as an L2B Driver/Operator, receive booking opportunities, and manage assigned jobs
+- Core needs: Join under an existing vendor or register independently as an L2B Driver/Operator; **Under Vendor:** receive vendor-assigned jobs; **Independent:** receive L2B booking requests and Accept/Decline on Home (FR-DRV-022) and Quick Booking (FR-DRV-023); manage committed jobs on lifecycle
 - Pain points: Unstructured job discovery, inconsistent demand visibility, unclear booking confirmations, unclear affiliation model
 
 ### 3.2 Persona Cards
@@ -203,7 +203,7 @@ For each role:
 - Resource: Booking opportunities
 - Action: Discover/view available bookings
 - Allowed roles: Driver/Operator
-- Restrictions/conditions: Booking demand originates from customer app; assignment source depends on operator mode (Under Vendor -> assigned by Vendor, Independent L2B Driver/Operator -> assigned by L2B through app); FR-DRV-004 KYC and FR-DRV-005 verification required before eligible; assigned/upcoming work visible on Driver/Operator Home Dashboard Upcoming Order list (FR-DRV-006), date-based Schedule calendar (FR-DRV-008), and Booking Lifecycle See All hub (FR-DRV-009)
+- Restrictions/conditions: Booking demand originates from customer app; work source depends on operator mode (**Under Vendor** -> jobs **assigned by vendor**, no Accept/Decline intake; **Independent L2B Driver/Operator** -> L2B sends booking **requests** operator may **Accept or Decline** via Home **Booking Orders** (FR-DRV-022) and **Quick Booking** takeover (FR-DRV-023)); FR-DRV-004 KYC and FR-DRV-005 verification required before eligible; accepted/upcoming work visible on Driver/Operator Home Dashboard Upcoming Order list (FR-DRV-006), date-based Schedule calendar (FR-DRV-008), and Booking Lifecycle See All hub (FR-DRV-009)
 
 ### 4.3 Escalation and Delegation Rules
 
@@ -249,8 +249,8 @@ flowchart LR
   l2bPlatform --> vendorApp[VendorApp]
   vendorApp --> rentalVendor[RentalVendor]
   vendorApp --> operator[DriverOperator]
-  rentalVendor -->|assigns jobs| operator
-  l2bPlatform -->|direct assign| operator
+  rentalVendor -->|assigns committed jobs| operatorUnderVendor[Operator Under Vendor]
+  l2bPlatform -->|booking requests Accept Decline| operatorIndependent[Operator Independent]
   vendorApp --> materialsVendor[MaterialsVendor]
 ```
 
@@ -298,13 +298,13 @@ flowchart LR
 - Steps:
   1. Common entry path steps 2–7 above (through Role Selection), after Splash
   2. **Tell us about yourself?** — profile photo, name, email, TPI certificate; optional **Are you associated with a company?** with Company Id (FR-DRV-002, FR-DRV-001)
-    - Checkbox **unchecked** -> **Independent L2B Driver/Operator** — L2B platform operator; receives orders **directly from L2B** (not through a vendor)
-    - Checkbox **checked** + valid **Company Id** -> **Under Vendor** — associated under that vendor; receives assignments **from the vendor**
+    - Checkbox **unchecked** -> **Independent L2B Driver/Operator** — L2B platform operator; receives booking **requests** from L2B (not through a vendor); operator **Accepts or Declines** each opportunity (Home **Booking Orders**, FR-DRV-022; **Quick Booking** takeover, FR-DRV-023) — no vendor or third party pre-assigns jobs
+    - Checkbox **checked** + valid **Company Id** -> **Under Vendor** — associated under that vendor; receives jobs **assigned by the vendor** only; **no** Accept/Decline intake on Home
   3. **List all your skills** — one or more Skill details blocks: Select Skills, Capacity, Experience, DL upload per block; Add Skills / Remove (FR-DRV-003); same UI for Under Vendor and Independent
   4. **Skills Successfully Added** dialog -> **Driver/Operator KYC** (FR-DRV-004); Skip defers KYC with orders blocked until complete
   5. **Driver/Operator Profile Verification** — track Profile Details, Your Skills, KYC & Payment Details status (FR-DRV-005)
-  6. **Driver/Operator Home Dashboard** — operational landing; Upcoming Order list (FR-DRV-006, FR-DRV-007)
-- Success condition: All required verification sections **Approved** on Profile Verification (FR-DRV-005); operator reaches operational **Home** (FR-DRV-006); eligible for assignments per affiliation mode (FR-DRV-001, FR-BOOK-001)
+  6. **Driver/Operator Home Dashboard** — operational landing; Upcoming Order list (FR-DRV-006, FR-DRV-007); **Independent only:** Booking Orders Accept/Decline queue (FR-DRV-022) and Quick Booking takeover (FR-DRV-023)
+- Success condition: All required verification sections **Approved** on Profile Verification (FR-DRV-005); operator reaches operational **Home** (FR-DRV-006); eligible for work per affiliation mode (FR-DRV-001, FR-BOOK-001) — Under Vendor receives vendor assignments; Independent may Accept/Decline L2B booking requests
 - Failure condition: Invalid Company Id when associated, incomplete profile or skill fields, missing DL per block, incomplete KYC when required, or verification incomplete; user cannot receive bookings
 - **Flow diagrams:** [Operator onboarding](#feature-operator-onboarding) · [Affiliation fork](#feature-operator-affiliation-fork) (Section 9.6)
 
@@ -330,11 +330,11 @@ For each story add:
 | FR-COMMON | 8      | FR-COMMON-001 – 008 | App entry, language, OTP, role selection                                        |
 | FR-REG    | 1      | FR-REG-001          | Vendor registration types                                                       |
 | FR-LIST   | 2      | FR-LIST-001 – 002   | Equipment listing limits                                                        |
-| FR-DRV    | 21     | FR-DRV-001 – 021    | Driver/Operator onboarding, lifecycle, wallet, profile                          |
+| FR-DRV    | 23     | FR-DRV-001 – 023    | Driver/Operator onboarding, lifecycle, booking intake, wallet, profile        |
 | FR-BOOK   | 1      | FR-BOOK-001         | Booking assignment authority                                                    |
 | FR-VENDOR | 36     | FR-VENDOR-001 – 036 | Rental vendor onboarding, bookings, fleet, wallet, team, help                   |
 | FR-MAT    | 20     | FR-MAT-001 – 020    | Materials vendor onboarding, home, inventory, orders, wallet, profile, taxation |
-| **Total** | **90** |                     |                                                                                 |
+| **Total** | **92** |                     |                                                                                 |
 
 
 For each requirement:
@@ -360,10 +360,10 @@ For each requirement:
 - Priority: Critical
 - Validation method: 6th equipment listing attempt is blocked with a clear limit-reached message.
 - Requirement ID: FR-DRV-001
-- Description: Driver/Operator affiliation mode is determined on Tell us about yourself (FR-DRV-002): (a) **Under Vendor** — user checks "Are you associated with a company?" and enters a valid Company Id; operator is associated under that registered vendor and receives job assignments from the vendor, not directly from L2B; (b) **Independent L2B Driver/Operator** — checkbox unchecked; operator is an L2B platform driver/operator and receives booking orders assigned directly by L2B through the app (FR-BOOK-001).
+- Description: Driver/Operator affiliation mode is determined on Tell us about yourself (FR-DRV-002): (a) **Under Vendor** — user checks "Are you associated with a company?" and enters a valid Company Id; operator is associated under that registered vendor and receives job assignments **from the vendor** (vendor assigns operator to bookings); operator **cannot** Accept/Decline customer booking requests on Home — (b) **Independent L2B Driver/Operator** — checkbox unchecked; operator is an L2B platform driver/operator who receives booking **opportunities** from L2B through the app (FR-BOOK-001); **no vendor or third party assigns jobs directly** — operator has full authority to **Accept** or **Decline** each request via Home **Booking Orders** (FR-DRV-022) and **Quick Booking** takeover (FR-DRV-023).
 - Source (persona/feature/story): Driver/operator onboarding affiliation
 - Priority: Critical
-- Validation method: Valid Company Id with checkbox checked links operator to matching vendor account; checkbox unchecked creates Independent profile with L2B-direct assignment path; invalid Company Id when checked blocks Continue.
+- Validation method: Valid Company Id with checkbox checked links operator to matching vendor account; checkbox unchecked creates Independent profile with L2B-direct booking-intake path (Accept/Decline on Home and Quick Booking); invalid Company Id when checked blocks Continue.
 - Requirement ID: FR-DRV-002
 - Description: First Driver/Operator onboarding screen (Tell us about yourself) must capture profile photo, name, email, and TPI certificate upload; optional vendor association via checkbox with conditional Company Id; Continue blocked until all required fields are valid.
 - Source (persona/feature/story): Driver/operator profile and compliance capture
@@ -385,10 +385,10 @@ For each requirement:
 - Priority: High
 - Validation method: After KYC submit (or Skip path when operator later completes KYC), status screen shows each section with Approved, Pending, or Rejected; rejection shows backend reason subtext where applicable; when any required section is Rejected, operator may tap **Contact us to Register** (L2B customer care, FR-COMMON-007) or **Edit** to update rejected onboarding data and resubmit; fully approved required sections unlock order eligibility per FR-BOOK-001; same screen for Under Vendor and Independent.
 - Requirement ID: FR-DRV-006
-- Description: Driver/Operator Home Dashboard behavior forks by operator affiliation mode. **Under Vendor home:** header with profile photo, greeting, period filter; KPI cards **Total Completed Task** and **Upcoming Booking**; **Upcoming Order** list; no vendor-style Booking Orders queue; no **Current Earning** hero. **Independent L2B Driver/Operator home:** includes **Current Earning** hero, KPI cards (**Total Completed Task**, **Incentive**, **Upcoming Booking**, **Earning Projected**), **Upcoming Booking** list with **See all**, and **Booking Orders** queue cards per design. In both modes, profile photo opens Profile Menu (FR-DRV-019), and **See all** opens Booking Lifecycle hub (FR-DRV-009).
+- Description: Driver/Operator Home Dashboard behavior forks by operator affiliation mode. **Under Vendor home:** header with profile photo, greeting, period filter; KPI cards **Total Completed Task** and **Upcoming Booking**; **Upcoming Order** list (vendor-assigned work only); **no** Booking Orders Accept/Decline queue; no **Current Earning** hero. **Independent L2B Driver/Operator home:** includes **Current Earning** hero, KPI cards (**Total Completed Task**, **Incentive**, **Upcoming Booking**, **Earning Projected**), **Upcoming Booking** list with **See all** (accepted/confirmed work), and **Booking Orders** queue with **Accept** / **Decline** per card for incoming L2B **Schedule Booking** requests (FR-DRV-022). In both modes, profile photo opens Profile Menu (FR-DRV-019), and **See all** opens Booking Lifecycle hub (FR-DRV-009).
 - Source (persona/feature/story): Driver/operator daily operations dashboard
 - Priority: High
-- Validation method: Dashboard loads after FR-DRV-005 required sections Approved; time filter scopes KPI trends; assignment data follows FR-DRV-001 (Under Vendor from vendor; Independent from L2B). **Under Vendor** home shows two KPI cards + Upcoming Order list and excludes Current Earning/Booking Orders; **Independent** home shows Current Earning hero + four KPI cards + Upcoming Booking + Booking Orders queue. In both, **See all** opens Driver/Operator Booking Lifecycle (FR-DRV-009), **View More Details** opens Upcoming tab expanded context, empty state appears when no assignments, and profile photo opens Driver/Operator Profile Menu (FR-DRV-019).
+- Validation method: Dashboard loads after FR-DRV-005 required sections Approved; time filter scopes KPI trends; work data follows FR-DRV-001 (Under Vendor: vendor-assigned upcoming only; Independent: L2B booking requests on Booking Orders + accepted work on Upcoming Booking). **Under Vendor** home shows two KPI cards + Upcoming Order list and excludes Current Earning/Booking Orders; **Independent** home shows Current Earning hero + four KPI cards + Upcoming Booking + Booking Orders queue with working Accept/Decline (FR-DRV-022). In both, **See all** opens Driver/Operator Booking Lifecycle (FR-DRV-009), **View More Details** opens Upcoming tab expanded context, empty state appears when no assignments, and profile photo opens Driver/Operator Profile Menu (FR-DRV-019).
 - Requirement ID: FR-DRV-007
 - Description: Driver/Operator app shell uses role-mode bottom-nav variants. **Under Vendor:** **Calendar**, **Home**, **Assigned**, **Notification** (Assigned -> FR-DRV-016). **Independent L2B Driver/Operator:** **Calendar**, **Home**, **Earning**, **Notification** (Earning -> FR-DRV-017/018). Home is default active tab after verification; Notification shows unread badge. Booking Lifecycle (FR-DRV-009) entry remains from Home **See all** (not Assigned/Earning tab).
 - Source (persona/feature/story): Driver/operator primary navigation model
@@ -400,7 +400,7 @@ For each requirement:
 - Priority: High
 - Validation method: Bottom navigation Calendar -> Schedule screen; month/year navigation works; dates with assignments show colored bar markers reflecting job count (green/orange in current design); tapping a date selects it and loads daily job list; each job card shows equipment, booking period, location, and **status label** (for example Start Task, Active — display only, not tappable); timeline rail and nodes render on the left for the selected day; empty state when no jobs on selected date.
 - Requirement ID: FR-DRV-009
-- Description: Home > **Upcoming Order** > **See all** must open a Driver/Operator Booking Lifecycle screen with three tabs — **Active**, **Upcoming**, **Completed** — listing bookings **assigned to this operator** (Under Vendor vs Independent per FR-DRV-001). Operator views completed history, starts upcoming tasks, and manages active in-progress jobs. No Accept/Decline (unlike vendor booking intake). Same UI for Under Vendor and Independent.
+- Description: Home > **Upcoming Order** > **See all** must open a Driver/Operator Booking Lifecycle screen with three tabs — **Active**, **Upcoming**, **Completed** — listing bookings **committed to this operator** (Under Vendor: vendor-assigned; Independent: accepted from L2B intake per FR-DRV-022/023). Operator views completed history, starts upcoming tasks, and manages active in-progress jobs. **No Accept/Decline on lifecycle hub** (unlike rental vendor FR-VENDOR-016) — Independent intake is on Home **Booking Orders** (FR-DRV-022) and **Quick Booking** (FR-DRV-023) only. Same lifecycle UI for Under Vendor and Independent.
 - Source (persona/feature/story): Driver/operator booking lifecycle tracking
 - Priority: High
 - Validation method: See all on Home Upcoming Order opens lifecycle hub; tab switch filters bookings correctly; Completed tab shows compact history cards; Upcoming tab supports expandable cards with map, Get Direction, pickup/delivery, **Start Task** (opens FR-DRV-010 + FR-DRV-011 start flow before activation), purpose/soil/site photos; Active tab supports in-progress operations (**Pause** opens FR-DRV-014, **Resume** opens FR-DRV-015, **End Task** opens FR-DRV-012 + FR-DRV-013 end flow before completion, odometer logs) per operator Active Booking spec; Help on Upcoming/Active routes to shared Help and Support (FR-VENDOR-027, FR-DRV-021); entry is **not** via Assigned bottom nav.
@@ -464,11 +464,21 @@ For each requirement:
 - Source (persona/feature/story): Driver/operator shared help, legal, and growth modules with rental vendor
 - Priority: High
 - Validation method: Profile Menu rows and Help hub routes match vendor screen names and flows (FR-VENDOR-027, FR-VENDOR-031, FR-VENDOR-032, FR-VENDOR-033); Raise Ticket requires concern + order ID + description; Ticket History shows operator-scoped tickets; Refer & Earn shows copy + Refer now; FAQ/Policies/Terms are read-only; operational screen Help actions open same FR-VENDOR-027 hub.
+- Requirement ID: FR-DRV-022
+- Description: **Independent L2B Driver/Operator only** (not Under Vendor): **Schedule Booking** opportunities from L2B must appear on Home Dashboard under **Booking Orders**. Operator is **not assigned by anyone** — they have sole authority to **Accept** or **Decline** each request. Accept confirms operator for the job and moves booking to **Upcoming Booking** / lifecycle (FR-DRV-009); Decline must open mandatory decline-reason capture (same pattern as FR-VENDOR-026). Under Vendor operators **must not** see Home Booking Orders intake.
+- Source (persona/feature/story): Independent operator scheduled booking intake
+- Priority: Critical
+- Validation method: Non-quick L2B booking requests list under Independent Home > Booking Orders with request details and Accept/Decline controls; Accept removes card from queue and surfaces booking on Upcoming Booking; Decline cannot complete without valid decline reason; Under Vendor Home has no Booking Orders section.
+- Requirement ID: FR-DRV-023
+- Description: **Independent L2B Driver/Operator only** (not Under Vendor): **Quick Booking** requests from L2B must **interrupt current app context** and take over the screen from any active module (parallel to FR-VENDOR-012). Screen shows booking request details with **Accept** and **Decline** only — **no** Assign Machine bottom sheet (operator accepts job for self; unlike rental vendor FR-VENDOR-013/014). Decline uses mandatory reason capture (FR-VENDOR-026). Accept confirms operator and routes accepted work to Upcoming/lifecycle per policy. Under Vendor operators **must not** receive operator Quick Booking takeover.
+- Source (persona/feature/story): Independent operator urgent booking intake
+- Priority: Critical
+- Validation method: On Independent operator Quick Booking arrival, full-screen Quick Booking appears as foreground takeover from any in-app screen; Accept does **not** open Assign Machine sheet; Decline opens reason dialog; successful Accept adds booking to operator upcoming work; Under Vendor never receives this takeover flow.
 - Requirement ID: FR-BOOK-001
-- Description: Booking demand is generated from customer app requests, but assignment authority depends on Driver/Operator mode. Operator must complete Driver/Operator KYC (FR-DRV-004) before eligible to receive assignments regardless of mode.
+- Description: Booking demand is generated from customer app requests; how work reaches the operator depends on Driver/Operator affiliation mode. Operator must complete Driver/Operator KYC (FR-DRV-004) before eligible regardless of mode. **Under Vendor:** vendor assigns committed jobs to operator — no operator Accept/Decline intake. **Independent L2B Driver/Operator:** L2B routes booking **requests** to eligible operators; operator **Accepts or Declines** via Home Booking Orders (FR-DRV-022) and Quick Booking takeover (FR-DRV-023) — job is not pre-assigned until operator Accepts.
 - Source (persona/feature/story): Driver/operator booking lifecycle
 - Priority: Critical
-- Validation method: Every operator booking has a traceable customer-origin request and valid assignment path (Under Vendor -> Vendor-assigned; Independent L2B Driver/Operator -> L2B-assigned in app); assignment blocked until FR-DRV-004 KYC submitted and FR-DRV-005 required sections Approved; eligible assignments surface on Driver/Operator Home **Upcoming Order** (FR-DRV-006) and full lifecycle via Home **See all** (FR-DRV-009); at task start operator verifies **customer start OTP** (FR-DRV-011) and at task end **customer end OTP** (FR-DRV-013), both issued via customer app for that booking.
+- Validation method: Every operator booking has a traceable customer-origin request and valid commitment path (Under Vendor -> vendor assigns to operator; Independent -> operator Accepts L2B request via FR-DRV-022 or FR-DRV-023); intake blocked until FR-DRV-004 KYC submitted and FR-DRV-005 required sections Approved; committed upcoming work surfaces on Driver/Operator Home **Upcoming Order** / **Upcoming Booking** (FR-DRV-006) and full lifecycle via Home **See all** (FR-DRV-009); at task start operator verifies **customer start OTP** (FR-DRV-011) and at task end **customer end OTP** (FR-DRV-013), both issued via customer app for that booking.
 - Requirement ID: FR-COMMON-001
 - Description: On first app launch, user must select one language before entering role-specific onboarding/flows.
 - Source (persona/feature/story): Common entry experience for all users
@@ -1073,7 +1083,7 @@ For each entity:
 - Exception handling: If individual vendor/seller reaches limit, further listing creation is blocked until one listing is removed or account type policy changes.
 - Rule: Driver/Operator affiliation is determined on Tell us about yourself.
 - Trigger: User completes Driver/Operator Tell us about yourself and taps Continue.
-- Expected outcome: **With Company Id (checkbox checked):** operator is associated under the vendor whose platform Company Id matches (vendor Profile Menu badge); vendor assigns bookings to that operator. **Without checkbox:** operator registers as Independent L2B Driver/Operator and receives orders assigned directly by L2B through the app—not from a vendor account.
+- Expected outcome: **With Company Id (checkbox checked):** operator is associated under the vendor whose platform Company Id matches (vendor Profile Menu badge); vendor assigns committed bookings to that operator — **no** Home Accept/Decline intake. **Without checkbox:** operator registers as Independent L2B Driver/Operator; L2B sends booking **requests** operator may **Accept or Decline** (FR-DRV-022, FR-DRV-023) — not pre-assigned by vendor or L2B until Accept.
 - Exception handling: Invalid or missing Company Id when checkbox checked blocks Continue; incomplete name, email, photo, or TPI upload blocks Continue.
 - Rule: Driver/Operator profile fields are mandatory before later onboarding.
 - Trigger: User on Tell us about yourself after Role Selection -> Operator/Driver.
@@ -1096,8 +1106,8 @@ For each entity:
 - Expected outcome: User uploads jpeg/pdf within size limit (design: upto 6mb per skill block on multi-block screen); optional Document Photo capture sub-screen for camera capture.
 - Exception handling: Unsupported format or oversize file blocks upload for that block. Alternate UI with separate front/back DL uploads (upto 5mb each) pending design alignment (Section 13).
 - Rule: Driver/Operator KYC is required for order eligibility.
-- Trigger: Operator attempts to receive booking assignments (vendor-assigned or L2B-direct per FR-DRV-001).
-- Expected outcome: Under Vendor operators receive vendor assignments only after Driver/Operator KYC (FR-DRV-004) completed and verified; Independent operators receive L2B direct assignments only after same KYC eligibility.
+- Trigger: Operator attempts to receive booking work (vendor-assigned or L2B booking requests per FR-DRV-001).
+- Expected outcome: Under Vendor operators receive vendor assignments only after Driver/Operator KYC (FR-DRV-004) completed and verified; Independent operators receive L2B booking requests (FR-DRV-022, FR-DRV-023) only after same KYC eligibility.
 - Exception handling: KYC incomplete or pending verification blocks order reception; payments/withdrawals messaging per product policy.
 - Rule: Skills success dialog offers Skip or Complete KYC.
 - Trigger: User taps Continue on List all your skills with valid blocks (FR-DRV-003).
@@ -1127,10 +1137,18 @@ For each entity:
 - Trigger: Operator changes period filter on Home (for example Monthly).
 - Expected outcome: **Total Completed Task** and **Upcoming Booking** KPI values and period trend labels (for example +14% Last Months) update to match selected period.
 - Exception handling: If filter data unavailable, show loading or last-known values per policy.
-- Rule: Driver/Operator Home Upcoming Order shows assigned work only.
-- Trigger: Operator views Home Dashboard Upcoming Order section.
-- Expected outcome: List shows bookings/orders **assigned to this operator** (Under Vendor: vendor-assigned per FR-DRV-001; Independent: L2B-direct assigned per FR-BOOK-001); operator does not Accept/Decline customer booking requests from Home (unlike rental vendor Booking Orders on FR-VENDOR-008); **See all** opens Booking Lifecycle hub (FR-DRV-009); **View More Details** opens Upcoming tab expanded booking context in lifecycle hub.
-- Exception handling: Empty list when no upcoming assignments; ineligible operator (verification incomplete) does not receive new assignments.
+- Rule: Driver/Operator Home Upcoming Order shows committed upcoming work only.
+- Trigger: Operator views Home Dashboard Upcoming Order / Upcoming Booking section.
+- Expected outcome: List shows bookings **already committed to this operator** (Under Vendor: vendor-assigned per FR-DRV-001; Independent: accepted from L2B intake per FR-BOOK-001, FR-DRV-022, FR-DRV-023); **no Accept/Decline** on this section — **See all** opens Booking Lifecycle hub (FR-DRV-009); **View More Details** opens Upcoming tab expanded booking context in lifecycle hub.
+- Exception handling: Empty list when no upcoming committed work; ineligible operator (verification incomplete) does not receive new booking requests or assignments.
+- Rule: Independent operator Home Booking Orders is the scheduled intake queue.
+- Trigger: Independent L2B Driver/Operator views Home Dashboard **Booking Orders** section (FR-DRV-022).
+- Expected outcome: Section lists incoming **Schedule Booking** requests from L2B with **Accept** and **Decline** per card; operator is not pre-assigned — Accept confirms operator for job and moves booking to Upcoming Booking; Decline opens mandatory decline-reason dialog (FR-VENDOR-026 pattern) before rejection finalizes.
+- Exception handling: Decline without valid reason cannot complete; Accept blocked if operator ineligible (KYC/verification incomplete).
+- Rule: Independent operator Quick Booking is foreground-priority intake.
+- Trigger: Quick Booking request arrives while **Independent L2B Driver/Operator** is active in app (FR-DRV-023).
+- Expected outcome: **Independent Operator Quick Booking** screen takes over current screen immediately; operator may Accept (no Assign Machine sheet) or Decline with mandatory reason; successful Accept adds booking to operator upcoming work.
+- Exception handling: Under Vendor operators **never** receive this takeover flow; close (X) behavior per product policy (defer vs dismiss).
 - Rule: Driver/Operator profile photo on Home opens profile menu drawer.
 - Trigger: Operator taps profile photo on Driver/Operator Home Dashboard header (FR-DRV-006).
 - Expected outcome: Left navigation drawer overlay opens with operator identity header and account menu items (FR-DRV-019); parallel to rental vendor FR-VENDOR-028.
@@ -1250,12 +1268,12 @@ For each entity:
 - Exception handling: If job count exceeds visible bar limit, overflow indicator per policy (for example 3-dot overflow); if data unavailable, date shows no markers.
 - Rule: Operator booking flow is customer-demand-driven.
 - Trigger: When booking opportunities are generated and distributed.
-- Expected outcome: Booking demand originates only from customer app booking requests; assignment follows mode-based routing.
-- Exception handling: Assignment route violations are blocked (vendor-linked operators cannot be assigned directly by L2B; independent L2B operators cannot be assigned by vendor).
-- Rule: Operator assignment authority is mode-locked.
-- Trigger: When dispatching a booking to a Driver/Operator.
-- Expected outcome: Under Vendor operators receive assignments from their linked vendor; Independent L2B Driver/Operator receive assignments directly from L2B via app workflow.
-- Exception handling: Any cross-mode assignment attempt is rejected with policy error handling.
+- Expected outcome: Booking demand originates only from customer app booking requests; routing follows affiliation mode — Under Vendor: vendor assigns committed work; Independent: L2B sends requests for operator Accept/Decline (FR-DRV-022, FR-DRV-023).
+- Exception handling: Route violations blocked (vendor-linked operators cannot receive L2B direct intake; Independent operators cannot receive vendor-assigned intake on Home).
+- Rule: Operator work commitment authority is mode-locked.
+- Trigger: When a booking is offered or committed to a Driver/Operator.
+- Expected outcome: Under Vendor operators receive **committed assignments** from linked vendor only; Independent L2B Driver/Operator receive **booking requests** from L2B and must **Accept** (Home Booking Orders or Quick Booking) before job is committed — no third-party pre-assignment.
+- Exception handling: Cross-mode assignment or intake attempts rejected per policy.
 - Rule: Language selection is mandatory for all users at app entry.
 - Trigger: First app launch before role selection or registration starts.
 - Expected outcome: User selects one language from supported options (English, Hindi, Kannada, Telugu) and app content follows selected language.
@@ -1677,7 +1695,7 @@ For each entity:
 | 12    | Vendor wallet                                                               | [9.5](#feature-vendor-wallet)                                                                                                                                                                                       |
 | 13–15 | Manage Team · Profile Menu · Help and Support                               | [9.5](#feature-manage-team)                                                                                                                                                                                         |
 | 16–17 | Operator onboarding · Affiliation fork                                      | [9.6](#feature-operator-onboarding)                                                                                                                                                                                 |
-| 18–24 | Operator nav · Lifecycle · Start/End/Pause · Wallet · Profile               | [9.6](#96-driveroperator-screens-role-specific)                                                                                                                                                                     |
+| 18–25 | Operator nav · Lifecycle · Start/End/Pause · Independent intake · Wallet · Profile | [9.6](#96-driveroperator-screens-role-specific) · [Independent intake](#feature-independent-operator-booking-intake)                                                                                              |
 
 
 > **Documenting screens (Company vs Individual rental):**
@@ -4412,18 +4430,19 @@ flowchart TD
 11. **Driver/Operator KYC** (FR-DRV-004)
 12. **Driver/Operator Profile Verification Status** (FR-DRV-005)
 13. **Driver/Operator Home Dashboard** (FR-DRV-006) — post-verification operational landing; bottom nav per FR-DRV-007
-14. **Driver/Operator Assigned Machine** (FR-DRV-016) — bottom nav **Assigned**; read-only fleet machines assigned to operator
-15. **Driver/Operator Earning & Incentive** (FR-DRV-017) and **Withdraw Money** (FR-DRV-018) — operator wallet; **Withdraw only**; entry path **incomplete** (UI design gap)
-16. **Driver/Operator Profile Menu** (FR-DRV-019) and **Account** (FR-DRV-020) — sidebar from Home profile photo tap
-17. **Driver/Operator shared help, legal, and referral** (FR-DRV-021) — FAQ, Policies, Terms & Services, Help and Support, Refer & Earn use rental vendor screens
+14. **Independent operator booking intake** (Independent only) — Home **Booking Orders** Accept/Decline (FR-DRV-022); **Quick Booking** screen takeover (FR-DRV-023)
+15. **Driver/Operator Assigned Machine** (FR-DRV-016) — bottom nav **Assigned** (Under Vendor); read-only fleet machines assigned to operator
+16. **Driver/Operator Earning & Incentive** (FR-DRV-017) and **Withdraw Money** (FR-DRV-018) — operator wallet; **Withdraw only**; Independent entry via Earning tab
+17. **Driver/Operator Profile Menu** (FR-DRV-019) and **Account** (FR-DRV-020) — sidebar from Home profile photo tap
+18. **Driver/Operator shared help, legal, and referral** (FR-DRV-021) — FAQ, Policies, Terms & Services, Help and Support, Refer & Earn use rental vendor screens
 
 **Affiliation fork (on Tell us about yourself — FR-DRV-001):**
 
 
 | User action                                                                   | Affiliation                           | Who sends booking work to this operator                                      |
 | ----------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------- |
-| Checks **Are you associated with a company?** and enters valid **Company Id** | Under that **vendor**                 | **Vendor** assigns jobs (operator appears on vendor Manage Team when active) |
-| Leaves checkbox **unchecked** (no Company Id)                                 | **L2B** Driver/Operator (Independent) | **L2B** assigns orders **directly** through the app (FR-BOOK-001)            |
+| Checks **Are you associated with a company?** and enters valid **Company Id** | Under that **vendor**                 | **Vendor** assigns jobs to operator (no Home Accept/Decline intake)        |
+| Leaves checkbox **unchecked** (no Company Id)                                 | **L2B** Driver/Operator (Independent) | **L2B** sends booking **requests**; operator **Accepts or Declines** (FR-DRV-022, FR-DRV-023) |
 
 
 
@@ -4453,8 +4472,8 @@ flowchart TD
 flowchart TD
   tellUs[Tell us about yourself] -->|checkbox unchecked| independent[Independent L2B Driver Operator]
   tellUs -->|checkbox plus valid Company Id| underVendor[Under Vendor]
-  independent -->|assigns| l2bDirect[L2B direct assignment]
-  underVendor -->|assigns| vendorAssign[Vendor assignment]
+  independent -->|booking requests| l2bIntake[L2B Accept Decline intake FR-DRV-022 023]
+  underVendor -->|assigns| vendorAssign[Vendor assignment no intake]
 ```
 
 
@@ -4642,7 +4661,7 @@ flowchart LR
 
 - Stage: Post-verification operational landing screen; default **Home** bottom-nav tab (FR-DRV-006, FR-DRV-007)
 - Applies to roles: Driver/Operator (Under Vendor and Independent — shared shell with mode-specific Home/nav differences; assignment source per FR-DRV-001)
-- Purpose: Give operator a daily operations snapshot and list of upcoming assigned orders/bookings
+- Purpose: Give operator a daily operations snapshot; **Under Vendor:** list of vendor-assigned upcoming work; **Independent:** accepted upcoming work plus **Booking Orders** intake queue (Accept/Decline, FR-DRV-022)
 - Entry:
   - Profile Verification (FR-DRV-005) all required sections **Approved** -> lands on Home tab
   - Post-login return for verified operator -> Home tab
@@ -4660,7 +4679,7 @@ flowchart LR
   - Section header: Upcoming Order
   - **See all** — green link on section header (top-right of section; **required** — vendor parity with Rental Vendor Home Upcoming Booking > See all, FR-VENDOR-008) -> **Driver/Operator Booking Lifecycle** (FR-DRV-009)
   - **Design gap — UI mock missing See all:** Current operator Home design shows Upcoming Order list but **does not include See all** on the section header. Product requires this control so operators can reach Completed / Active / Upcoming lifecycle views. **Action for UI designer:** Add green **See all** link on Upcoming Order section header (same placement and style as rental vendor Home).
-  - Vertical scrollable list of assigned/upcoming order cards (not horizontal scroll; not vendor Accept/Decline queue)
+  - Vertical scrollable list of committed upcoming order cards (not horizontal scroll; not the Independent Booking Orders intake queue)
   - Per card (fields vary by booking type):
     - Machine/equipment thumbnail
     - Title/spec line (for example Excavators · 10 Tonnes · 14-16 ft; Tipper · 6 wheel; Truck · 6 - 10 FT)
@@ -4671,6 +4690,13 @@ flowchart LR
     - **EST:** estimated distance and travel time (for example EST: 20km, 1hr 12m)
     - Optional amount line on some cards (for example Amount · Online · ₹10,00,000)
     - **View More Details** text action at bottom of card -> **Driver/Operator Booking Lifecycle** Upcoming tab with matching booking expanded (FR-DRV-009)
+- Section: **Booking Orders** (**Independent L2B Driver/Operator only** — FR-DRV-022; absent on Under Vendor home)
+  - Section header: Booking Orders
+  - Vertical list of incoming **Schedule Booking** request cards from L2B (operator not yet committed)
+  - Per card: machine thumbnail, spec line, date/duration, location, EST distance/time, amount/payment mode as applicable
+  - **Accept** (green) — operator confirms job for self; card removed from queue; booking appears under **Upcoming Booking**
+  - **Decline** (red) — opens **Decline Booking** reason dialog (FR-VENDOR-026 pattern); rejection finalizes only after valid reason
+  - **No Assign Machine** step — operator accepts for self (contrast rental vendor FR-VENDOR-013)
 - Navigation context:
   - Bottom navigation tabs fork by mode (FR-DRV-007):
     - Under Vendor: Calendar, **Home** (active), Assigned, Notification
@@ -4689,19 +4715,102 @@ flowchart LR
   | Aspect                     | Under Vendor                                    | Independent L2B Driver/Operator                 |
   | -------------------------- | ----------------------------------------------- | ----------------------------------------------- |
   | Home UI layout             | Greeting + period filter; KPI (Completed Task, Upcoming Booking); Upcoming Order list | Greeting + period filter; Current Earning hero; KPIs (Completed Task, Incentive, Upcoming Booking, Earning Projected); Upcoming Booking + Booking Orders |
-  | Upcoming Order data source | Bookings assigned by linked vendor (FR-DRV-001) | Bookings assigned directly by L2B (FR-BOOK-001) |
-  | Home action queue          | No Booking Orders queue                         | Booking Orders queue present                    |
+  | Upcoming Order data source | Vendor-assigned committed work (FR-DRV-001)     | **Upcoming Booking:** accepted L2B work; **Booking Orders:** pending L2B requests (FR-DRV-022) |
+  | Home action queue          | No Booking Orders queue                         | Booking Orders queue with Accept/Decline (FR-DRV-022) |
   | Bottom nav third tab       | Assigned                                         | Earning                                         |
 
 - User outcomes:
   - Monitor completed task volume and upcoming assignment count at a glance
-  - Review upcoming assigned orders on Home preview
+  - **Under Vendor:** review vendor-assigned upcoming orders on Home preview
+  - **Independent:** Accept or Decline incoming Schedule Booking requests from **Booking Orders**; review accepted upcoming work on **Upcoming Booking**
   - Open full Completed / Active / Upcoming lifecycle via **See all**
-  - Navigate to Calendar (Schedule), **Assigned Machine**, Profile Menu modules, or Notification tabs
+  - Navigate to Calendar (Schedule), **Assigned Machine** (Under Vendor), Earning (Independent), Profile Menu modules, or Notification tabs
 - Open items (TBD):
   - Notification bottom-nav screen spec
   - Card field rules when to show Quick Booking badge vs date range vs amount line
-  - Operator wallet entry (FR-DRV-017) — UI design gap documented above
+  - Operator wallet entry for Under Vendor (FR-DRV-017) — UI design gap documented above
+
+#### Feature: Independent Operator Booking Intake {#feature-independent-operator-booking-intake}
+
+```mermaid
+flowchart TD
+  l2bRequest[L2B booking request] -->|Schedule| homeOrders[Home Booking Orders FR-DRV-022]
+  l2bRequest -->|Quick| quickTakeover[Quick Booking takeover FR-DRV-023]
+  homeOrders -->|Accept| upcoming[Upcoming Booking lifecycle]
+  homeOrders -->|Decline| declineDialog[Decline reason FR-VENDOR-026]
+  quickTakeover -->|Accept| upcoming
+  quickTakeover -->|Decline| declineDialog
+```
+
+
+
+---
+
+### Screen name: Independent Operator Scheduled Booking Queue (Home > Booking Orders)
+
+- Stage: Operational intake on Independent Home Dashboard (FR-DRV-006, FR-DRV-022)
+- Applies to roles: **Independent L2B Driver/Operator only** — not Under Vendor
+- Purpose: Let independent operator review and **Accept** or **Decline** non-urgent L2B Schedule Booking requests; operator is **not assigned by vendor or L2B** until Accept
+- Entry path: Home tab -> **Booking Orders** section (Independent home layout only)
+- Presentation:
+  - Section header: Booking Orders
+  - Scrollable list of request cards below **Upcoming Booking** section
+- Per card:
+  - Machine thumbnail and spec line (for example Excavators · 10 Tonnes · 14-16 ft)
+  - Date range and duration (for example 10 Jan - 13 Jan 2025 (3 days))
+  - **Booking for** location with pin and truncated address
+  - **EST:** distance and travel time
+  - Amount and payment mode when shown (for example Amount · Online · ₹10,00,000)
+- Primary actions:
+  - **Accept** (green) — confirms operator for job; **no** Assign Machine bottom sheet
+  - **Decline** (red) — opens Decline Booking dialog (FR-VENDOR-026)
+- Outcomes:
+  - Accept -> request removed from Booking Orders; booking added to **Upcoming Booking** and lifecycle Upcoming tab (FR-DRV-009)
+  - Decline -> request rejected with captured reason; card removed from queue
+
+**Distinction — not Rental Vendor Scheduled Booking Queue (FR-VENDOR-015):**
+
+
+| Aspect        | Independent Operator Booking Orders (FR-DRV-022)     | Rental Vendor Booking Orders (FR-VENDOR-015)      |
+| ------------- | -------------------------------------------------- | ------------------------------------------------- |
+| Role          | Independent L2B Driver/Operator                    | Rental vendor Company / Individual                |
+| Assignee      | Operator accepts **for self**                      | Vendor Accept then Assign Machine + operator      |
+| Under Vendor  | **Not shown**                                      | N/A (vendor role)                                 |
+| Decline       | Mandatory reason (FR-VENDOR-026 pattern)         | Same FR-VENDOR-026                                |
+
+
+---
+
+### Screen name: Independent Operator Quick Booking
+
+- Stage: Runtime foreground takeover from any active in-app screen (FR-DRV-023)
+- Applies to roles: **Independent L2B Driver/Operator only** — not Under Vendor
+- Purpose: Let independent operator immediately evaluate and respond to urgent L2B Quick Booking requests
+- Header:
+  - Close (X) action — dismiss or defer per policy
+  - Title: Quick Booking
+- Core details on booking card (shared layout with Rental Vendor Quick Booking where applicable):
+  - Requested machine spec line, thumbnail, Quick Booking badge
+  - Amount and payment mode
+  - Delivery location map preview and address text
+  - **View More Details** / **View Less Details** — purpose, soil type, site photos when expanded
+- Primary actions:
+  - **Decline** (light red) -> Decline Booking dialog (FR-VENDOR-026)
+  - **Accept** (light green) — confirms operator for job **directly**; **does not** open Assign Machine bottom sheet (unlike FR-VENDOR-013)
+- Outcomes:
+  - Accept -> booking added to operator Upcoming/lifecycle; takeover dismisses
+  - Decline -> rejection with reason; takeover dismisses
+
+**Distinction — not Rental Vendor Quick Booking (FR-VENDOR-012):**
+
+
+| Aspect              | Independent Operator Quick Booking (FR-DRV-023) | Rental Vendor Quick Booking (FR-VENDOR-012) |
+| ------------------- | --------------------------------------------- | ------------------------------------------- |
+| Role                | Independent L2B Driver/Operator                 | Rental vendor Company / Individual          |
+| Accept follow-up    | **None** — operator accepts for self          | Assign Machine bottom sheet (FR-VENDOR-013) |
+| Under Vendor operator | **Never receives** this flow                | N/A                                         |
+| Decline             | FR-VENDOR-026 pattern                         | FR-VENDOR-026                               |
+
 
 #### Feature: Operator Profile Menu and Shared Modules
 
@@ -5236,8 +5345,8 @@ flowchart TD
   | Aspect           | Under Vendor                                             | Independent L2B Driver/Operator |
   | ---------------- | -------------------------------------------------------- | ------------------------------- |
   | Lifecycle UI     | Same                                                     | Same                            |
-  | Bookings shown   | Vendor-assigned to this operator                         | L2B-direct assigned             |
-  | Accept/Decline   | No                                                       | No                              |
+  | Bookings shown   | Vendor-assigned committed work                   | Accepted L2B work on lifecycle; intake on Home only |
+  | Accept/Decline   | No (vendor assigns)                              | **Home Booking Orders** + **Quick Booking** only (FR-DRV-022/023); **not** on lifecycle hub |
   | Start Task flow  | Same FR-DRV-010 odometer + FR-DRV-011 customer start OTP | Same                            |
   | Pause Task flow  | Same FR-DRV-014 odometer + manual + reason               | Same                            |
   | Resume Task flow | Same FR-DRV-015 odometer + manual                        | Same                            |
@@ -5262,7 +5371,7 @@ flowchart TD
 | Bottom nav       | Accessed from Home **See all** only (not via Assigned/Earning tabs)              | N/A (vendor uses Earning/Fleet nav)                            |
 | Upcoming actions | **Start Task** -> FR-DRV-010 odometer + FR-DRV-011 customer start OTP             | Review/accept context elsewhere                                |
 | Active actions   | **Pause** -> FR-DRV-014; **Resume** -> FR-DRV-015; **End Task** -> FR-DRV-012/013 | Monitor Pause/Resume logs; End Task / Resume per vendor policy |
-| Accept/Decline   | No                                                                                | Vendor accepts/declines from other flows                       |
+| Accept/Decline   | **Independent only:** Home Booking Orders + Quick Booking (FR-DRV-022/023); **not** on lifecycle | Vendor accepts/declines from Home + Quick Booking flows        |
 | Active view      | Operator executes task                                                            | Vendor monitors operator task                                  |
 
 
@@ -5504,16 +5613,18 @@ flowchart TD
 **Distinction — not Rental Vendor Home Dashboard (FR-VENDOR-008):**
 
 
-| Aspect                   | Driver/Operator Home (FR-DRV-006)                                                             | Rental Vendor Home (FR-VENDOR-008)                             |
-| ------------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Role                     | Driver/Operator                                                                               | Vendor Company / Individual                                    |
-| Header notification bell | No (notifications via bottom tab)                                                             | Yes (bell with badge on header)                                |
-| Earnings hero banner     | No                                                                                            | Yes (Current Earning strip)                                    |
-| KPI count                | 2 cards (Completed Task, Upcoming Booking)                                                    | 4 cards (+ Active Fleet, Earning Projected)                    |
-| Work list                | **Upcoming Order** (assigned to operator)                                                     | Upcoming Booking + **Booking Orders** Accept/Decline           |
-| Bottom nav               | Calendar, Home, Assigned, Notification                                                        | Calendar, Home, Earning, Fleet                                 |
-| Wallet / Earning         | **Earning & Incentive** (FR-DRV-017); **Withdraw only**; entry **incomplete** (UI design gap) | **Earning** tab (FR-VENDOR-020); Withdraw, Transfer, Add Money |
-| Profile Menu             | Home photo -> **L2B Id** badge; no fleet/team rows                                            | Home photo -> **Company Id** badge; Your machines, Manage team |
+| Aspect                   | Driver/Operator Home (FR-DRV-006)                                                                                                    | Rental Vendor Home (FR-VENDOR-008)                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| Role                     | Driver/Operator                                                                                                                      | Vendor Company / Individual                                    |
+| Mode fork                | **Under Vendor** vs **Independent** — see fork table on Home Dashboard spec                                                          | Company / Individual vendor deltas on shared shell             |
+| Header notification bell | No (notifications via bottom tab)                                                                                                    | Yes (bell with badge on header)                                |
+| Earnings hero            | **Independent only:** Current Earning hero                                                                                           | Yes (Current Earning strip)                                    |
+| KPI count                | Under Vendor: 2 cards; Independent: 4 cards                                                                                        | 4 cards (+ Active Fleet, Earning Projected)                    |
+| Work lists               | **Upcoming Order/Booking** (committed work); **Independent only:** **Booking Orders** Accept/Decline (FR-DRV-022)                  | Upcoming Booking + **Booking Orders** Accept/Decline          |
+| Quick Booking            | **Independent only:** full-screen takeover (FR-DRV-023); Under Vendor: **no**                                                      | Yes (FR-VENDOR-012)                                            |
+| Bottom nav               | Under Vendor: Calendar, Home, Assigned, Notification; Independent: Calendar, Home, Earning, Notification                           | Calendar, Home, Earning, Fleet                                 |
+| Wallet / Earning         | **Earning & Incentive** (FR-DRV-017); **Withdraw only**; Independent via Earning tab; Under Vendor entry UI gap                    | **Earning** tab (FR-VENDOR-020); Withdraw, Transfer, Add Money |
+| Profile Menu             | Home photo -> **L2B Id** badge; no fleet/team rows                                                                                   | Home photo -> **Company Id** badge; Your machines, Manage team |
 
 
 **Distinction — not Materials Vendor Home Dashboard (FR-MAT-007):**
@@ -5530,7 +5641,7 @@ flowchart TD
 | Quick Booking     | No                                                                 | Yes (FR-VENDOR-012)                                                     |
 
 
-**Status:** Tell us about yourself through Driver/Operator **Start Task** flow (FR-DRV-010/011), **Pause/Resume** flows (FR-DRV-014/015), **End Task** flow (FR-DRV-012/013), **Active Booking** page, **Assigned Machine** (FR-DRV-016, Under Vendor nav path), **Profile Menu / Account** (FR-DRV-019/020), **shared help/legal/referral with rental vendor** (FR-DRV-021; FAQ, Policies, Terms & Services, Help and Support, Refer & Earn), **Earning & Incentive / Withdraw Money** (FR-DRV-017/018, withdraw-only; Independent entry via Earning tab, Under Vendor entry UI gap), Booking Lifecycle See All, Schedule, and Home Dashboard documented (including **See all UI design gap** and **Under Vendor wallet entry UI gap** on Home). Notification, Driver/Operator Your Skills (operational), KYC (View), and Completed Booking Detail **TBD**.
+**Status:** Tell us about yourself through Driver/Operator **Start Task** flow (FR-DRV-010/011), **Pause/Resume** flows (FR-DRV-014/015), **End Task** flow (FR-DRV-012/013), **Active Booking** page, **Assigned Machine** (FR-DRV-016, Under Vendor nav path), **Independent booking intake** — Home **Booking Orders** (FR-DRV-022) and **Quick Booking** takeover (FR-DRV-023), **Profile Menu / Account** (FR-DRV-019/020), **shared help/legal/referral with rental vendor** (FR-DRV-021; FAQ, Policies, Terms & Services, Help and Support, Refer & Earn), **Earning & Incentive / Withdraw Money** (FR-DRV-017/018, withdraw-only; Independent entry via Earning tab, Under Vendor entry UI gap), Booking Lifecycle See All, Schedule, and Home Dashboard documented (including **See all UI design gap** and **Under Vendor wallet entry UI gap** on Home). Notification, Driver/Operator Your Skills (operational), KYC (View), and Completed Booking Detail **TBD**.
 
 ### Screen name: Driver/Operator Document Photo Capture
 
@@ -5809,10 +5920,10 @@ For each risk:
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **L2B Id**                           | Platform operator account ID badge shown on Driver/Operator Profile Menu (distinct from vendor Company Id).                                                                                                                                                  |
 | **Company Id**                       | Platform vendor account ID badge on Rental Vendor Profile Menu; used by operators to affiliate Under Vendor on Tell us about yourself.                                                                                                                       |
-| **Under Vendor**                     | Driver/Operator affiliation mode when operator checks company association and enters valid Company Id; receives assignments from that vendor.                                                                                                                |
-| **Independent L2B Driver/Operator**  | Operator registers without vendor affiliation; receives assignments directly from L2B through the app (FR-BOOK-001).                                                                                                                                         |
-| **Quick Booking**                    | Urgent rental request overlay interrupting vendor from any screen; requires immediate Accept/Decline (FR-VENDOR-012).                                                                                                                                        |
-| **Scheduled Booking**                | Non-quick booking request shown in Home Booking Orders queue; vendor reviews without full-screen takeover (FR-VENDOR-015).                                                                                                                                   |
+| **Under Vendor**                     | Driver/Operator affiliation mode when operator checks company association and enters valid Company Id; vendor **assigns** committed jobs — **no** Home Accept/Decline intake.                                                                                |
+| **Independent L2B Driver/Operator**  | Operator registers without vendor affiliation; L2B sends booking **requests**; operator **Accepts or Declines** via Home **Booking Orders** (FR-DRV-022) and **Quick Booking** takeover (FR-DRV-023) — not pre-assigned until Accept.                         |
+| **Quick Booking**                    | Urgent rental request requiring immediate Accept/Decline: **rental vendor** overlay (FR-VENDOR-012, then Assign Machine); **Independent operator** overlay accepts for self with no Assign Machine (FR-DRV-023). **Under Vendor operators do not receive operator Quick Booking.** |
+| **Scheduled Booking**                | Non-quick booking request: **rental vendor** lists under Home Booking Orders (FR-VENDOR-015); **Independent operator** lists under Home Booking Orders with Accept/Decline for self (FR-DRV-022).                                                           |
 | **Shared Operational Screens**       | Pattern documenting identical UI once for Company + Individual rental vendors or shared vendor/operator modules; deltas in fork tables only.                                                                                                                 |
 | **FR ID**                            | Functional requirement identifier (for example FR-DRV-009, FR-VENDOR-027) used for traceability across specs, rules, and QA.                                                                                                                                 |
 | **UI design gap**                    | Documented missing navigation or control in current design mock; product behavior required but entry path incomplete (Section 13).                                                                                                                           |

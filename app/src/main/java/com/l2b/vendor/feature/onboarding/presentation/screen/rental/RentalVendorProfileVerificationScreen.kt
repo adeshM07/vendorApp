@@ -1,5 +1,8 @@
 package com.l2b.vendor.feature.onboarding.presentation.screen.rental
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,9 +19,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.LocalShipping
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,6 +69,9 @@ private object ProfileVerificationLayout {
     val bottomBarPaddingHorizontal = 24.dp
     val bottomBarPaddingTop = 16.dp
     val bottomBarPaddingBottom = 24.dp
+    val contactUsButtonCorner = 5.dp
+    val contactUsButtonPaddingHorizontal = 8.dp
+    val contactUsButtonPaddingVertical = 6.dp
 }
 
 private object ProfileVerificationTypography {
@@ -97,19 +106,34 @@ private object ProfileVerificationTypography {
         fontSize = 12.sp,
         lineHeight = 16.sp,
     )
+    val contactUs = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 10.sp,
+        lineHeight = 12.sp,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
 fun RentalVendorProfileVerificationScreen(
     onContinue: () -> Unit,
+    onContactUsToRegister: () -> Unit = {},
+    onEdit: (List<RentalProfileVerificationSection>) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RentalVendorProfileVerificationViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     RentalVendorProfileVerificationContent(
         uiState = uiState,
         onContinue = { viewModel.onContinue(onContinue) },
+        onContactUsToRegister = {
+            onContactUsToRegister()
+            openSupportContact(context)
+        },
+        onEdit = { viewModel.onEdit(onEdit) },
         modifier = modifier,
     )
 }
@@ -118,6 +142,8 @@ fun RentalVendorProfileVerificationScreen(
 private fun RentalVendorProfileVerificationContent(
     uiState: RentalVendorProfileVerificationUiState,
     onContinue: () -> Unit,
+    onContactUsToRegister: () -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
@@ -126,20 +152,40 @@ private fun RentalVendorProfileVerificationContent(
         modifier = modifier.fillMaxSize(),
         containerColor = L2BColors.White,
         bottomBar = {
-            L2BPrimaryButton(
-                text = "Continue",
-                onClick = onContinue,
-                containerColor = L2BColors.Primary2,
-                contentColor = L2BColors.Neutral2,
-                modifier = Modifier
-                    .navigationBarsPadding()
-                    .padding(
-                        start = ProfileVerificationLayout.bottomBarPaddingHorizontal,
-                        end = ProfileVerificationLayout.bottomBarPaddingHorizontal,
-                        top = ProfileVerificationLayout.bottomBarPaddingTop,
-                        bottom = ProfileVerificationLayout.bottomBarPaddingBottom,
-                    ),
-            )
+            when {
+                uiState.showRejectionRecovery -> {
+                    L2BPrimaryButton(
+                        text = "Edit",
+                        onClick = onEdit,
+                        containerColor = L2BColors.Primary2,
+                        contentColor = L2BColors.Neutral2,
+                        modifier = Modifier
+                            .navigationBarsPadding()
+                            .padding(
+                                start = ProfileVerificationLayout.bottomBarPaddingHorizontal,
+                                end = ProfileVerificationLayout.bottomBarPaddingHorizontal,
+                                top = ProfileVerificationLayout.bottomBarPaddingTop,
+                                bottom = ProfileVerificationLayout.bottomBarPaddingBottom,
+                            ),
+                    )
+                }
+                uiState.showContinue -> {
+                    L2BPrimaryButton(
+                        text = "Continue",
+                        onClick = onContinue,
+                        containerColor = L2BColors.Primary2,
+                        contentColor = L2BColors.Neutral2,
+                        modifier = Modifier
+                            .navigationBarsPadding()
+                            .padding(
+                                start = ProfileVerificationLayout.bottomBarPaddingHorizontal,
+                                end = ProfileVerificationLayout.bottomBarPaddingHorizontal,
+                                top = ProfileVerificationLayout.bottomBarPaddingTop,
+                                bottom = ProfileVerificationLayout.bottomBarPaddingBottom,
+                            ),
+                    )
+                }
+            }
         },
     ) { innerPadding ->
         Column(
@@ -155,10 +201,9 @@ private fun RentalVendorProfileVerificationContent(
                     bottom = ProfileVerificationLayout.scrollBottomPadding,
                 ),
         ) {
-            Text(
-                text = "Profile Verification",
-                style = ProfileVerificationTypography.screenTitle,
-                color = L2BColors.Neutral1,
+            ProfileVerificationHeader(
+                showContactUs = uiState.showRejectionRecovery,
+                onContactUsToRegister = onContactUsToRegister,
             )
 
             Text(
@@ -177,6 +222,43 @@ private fun RentalVendorProfileVerificationContent(
                 uiState.sections.forEach { section ->
                     ProfileVerificationSectionCard(section = section)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileVerificationHeader(
+    showContactUs: Boolean,
+    onContactUsToRegister: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "Profile Verification",
+            style = ProfileVerificationTypography.screenTitle,
+            color = L2BColors.Neutral1,
+            modifier = Modifier.weight(1f),
+        )
+        if (showContactUs) {
+            OutlinedButton(
+                onClick = onContactUsToRegister,
+                shape = RoundedCornerShape(ProfileVerificationLayout.contactUsButtonCorner),
+                border = BorderStroke(1.dp, L2BColors.Primary1),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    horizontal = ProfileVerificationLayout.contactUsButtonPaddingHorizontal,
+                    vertical = ProfileVerificationLayout.contactUsButtonPaddingVertical,
+                ),
+            ) {
+                Text(
+                    text = "Contact us to Register",
+                    style = ProfileVerificationTypography.contactUs,
+                    color = L2BColors.Neutral2,
+                )
             }
         }
     }
@@ -240,12 +322,14 @@ private fun ProfileVerificationSectionCard(
 private fun RentalProfileVerificationSection.title(): String = when (this) {
     RentalProfileVerificationSection.ProfileDetails -> "Profile Details"
     RentalProfileVerificationSection.YourMachine -> "Your Machine"
+    RentalProfileVerificationSection.YourSkills -> "Your Skills"
     RentalProfileVerificationSection.KycPaymentDetails -> "KYC & Payment Details"
 }
 
 private fun RentalProfileVerificationSection.icon(): ImageVector = when (this) {
     RentalProfileVerificationSection.ProfileDetails -> Icons.Outlined.Person
     RentalProfileVerificationSection.YourMachine -> Icons.Outlined.LocalShipping
+    RentalProfileVerificationSection.YourSkills -> Icons.Outlined.Handyman
     RentalProfileVerificationSection.KycPaymentDetails -> Icons.Outlined.Badge
 }
 
@@ -268,6 +352,26 @@ private fun RentalVendorProfileVerificationScreenPreview() {
         RentalVendorProfileVerificationContent(
             uiState = RentalVendorProfileVerificationUiState.preview(),
             onContinue = {},
+            onContactUsToRegister = {},
+            onEdit = {},
         )
     }
+}
+
+@Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
+@Composable
+private fun OperatorProfileVerificationAllRejectedPreview() {
+    AppTheme {
+        RentalVendorProfileVerificationContent(
+            uiState = RentalVendorProfileVerificationUiState.previewAllRejectedOperator(),
+            onContinue = {},
+            onContactUsToRegister = {},
+            onEdit = {},
+        )
+    }
+}
+
+private fun openSupportContact(context: android.content.Context) {
+    val supportUri = Uri.parse("tel:+911800000000")
+    context.startActivity(Intent(Intent.ACTION_DIAL, supportUri))
 }

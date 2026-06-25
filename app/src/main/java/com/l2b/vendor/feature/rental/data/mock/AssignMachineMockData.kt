@@ -76,8 +76,11 @@ object AssignMachineMockData {
         ),
     )
 
-    fun machinesForRequest(request: QuickBookingRequest): List<AssignableFleetMachine> {
-        return if (request.title.contains("Tipper", ignoreCase = true)) {
+    fun machinesForRequest(request: QuickBookingRequest): List<AssignableFleetMachine> =
+        machinesForMachineTitle(request.title)
+
+    fun machinesForMachineTitle(title: String): List<AssignableFleetMachine> {
+        return if (title.contains("Tipper", ignoreCase = true)) {
             tipperMachines
         } else {
             excavatorMachines

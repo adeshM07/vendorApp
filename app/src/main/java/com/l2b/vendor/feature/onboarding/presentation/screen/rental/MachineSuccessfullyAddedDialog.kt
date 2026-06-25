@@ -37,6 +37,11 @@ import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 
+object OnboardingSuccessDialogTitles {
+    const val MACHINE = "Congrats! Machine successfully added"
+    const val SKILLS = "Congrats! Skills successfully added"
+}
+
 private object MachineSuccessDialogLayout {
     val cardPaddingHorizontal = 32.dp
     val cardPaddingVertical = 32.dp
@@ -55,9 +60,10 @@ private object MachineSuccessDialogLayout {
 private object MachineSuccessDialogTypography {
     val title = TextStyle(
         fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 26.sp,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp,
         textAlign = TextAlign.Center,
     )
     val message = TextStyle(
@@ -80,6 +86,7 @@ private object MachineSuccessDialogTypography {
 fun MachineSuccessfullyAddedDialog(
     onSkip: () -> Unit,
     onCompleteKyc: () -> Unit,
+    title: String = OnboardingSuccessDialogTitles.MACHINE,
 ) {
     val buttonShape = RoundedCornerShape(MachineSuccessDialogLayout.buttonCorner)
     val buttonContentPadding = PaddingValues(
@@ -125,7 +132,7 @@ fun MachineSuccessfullyAddedDialog(
                         contentScale = ContentScale.Fit,
                     )
                     Text(
-                        text = "Machine successfully added",
+                        text = title,
                         style = MachineSuccessDialogTypography.title,
                         color = L2BColors.Neutral1,
                         modifier = Modifier.padding(top = MachineSuccessDialogLayout.gapIconToTitle),
@@ -193,6 +200,7 @@ fun MachineSuccessfullyAddedDialog(
 private fun MachineSuccessfullyAddedDialogPreview() {
     AppTheme {
         MachineSuccessfullyAddedDialog(
+            title = OnboardingSuccessDialogTitles.SKILLS,
             onSkip = {},
             onCompleteKyc = {},
         )

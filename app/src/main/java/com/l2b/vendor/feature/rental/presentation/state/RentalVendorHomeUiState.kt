@@ -5,6 +5,8 @@ import com.l2b.vendor.feature.rental.domain.model.VendorBookingIntakeType
 
 data class RentalVendorHomeUiState(
     val greeting: String = "Good Morning!",
+    val vendorName: String = "",
+    val companyId: String = "",
     val periodFilter: RentalHomePeriodFilter = RentalHomePeriodFilter.Monthly,
     val notificationCount: Int = 0,
     val currentEarning: String = "₹ 0",

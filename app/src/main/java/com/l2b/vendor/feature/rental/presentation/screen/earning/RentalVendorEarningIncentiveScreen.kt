@@ -22,14 +22,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material.icons.outlined.PersonAdd
+import com.l2b.vendor.core.designsystem.icons.EarningIncentiveGuideIcons
 import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -61,7 +58,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.designsystem.components.button.L2BIconButton
-import com.l2b.vendor.core.designsystem.components.button.L2BOutlinedButton
+import com.l2b.vendor.core.designsystem.components.navigation.L2BTopBarBackButton
+import com.l2b.vendor.core.ui.components.button.L2BHelpButton
+import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
 import com.l2b.vendor.core.designsystem.theme.L2BColors
@@ -72,6 +71,7 @@ import com.l2b.vendor.feature.rental.presentation.state.EarningIncentiveGuideIco
 import com.l2b.vendor.feature.rental.presentation.state.EarningIncentiveGuideStep
 import com.l2b.vendor.feature.rental.presentation.state.EarningIncentiveProgress
 import com.l2b.vendor.feature.rental.presentation.state.EarningPerformanceStat
+import com.l2b.vendor.feature.rental.presentation.state.EarningWalletQuickActionsMode
 import com.l2b.vendor.feature.rental.presentation.state.RentalVendorEarningIncentiveUiState
 import com.l2b.vendor.feature.rental.presentation.viewmodel.RentalVendorEarningIncentiveViewModel
 
@@ -79,11 +79,12 @@ private object EarningLayout {
     val screenPadding = 16.dp
     val cardRadius = 20.dp
     val quickActionRadius = 12.dp
-    val quickActionIconContainerSize = 40.dp
-    val quickActionIconContainerRadius = 12.dp
-    val quickActionGap = L2BDimens.spacingMd
-    val guideIconContainerSize = 32.dp
-    val guideIconContainerRadius = 8.dp
+    val quickActionBaseSize = 88.dp
+    val quickActionMaxSize = 84.dp
+    val quickActionMinSize = 72.dp
+    val quickActionIconContainerSize = 34.dp
+    val quickActionIconContainerRadius = 10.dp
+    val quickActionGap = 40.dp
     /** Figma base 115×60 on ~328dp content width; scales with screen size. */
     val incentiveCardBaseWidth = 115.dp
     val incentiveCardBaseHeight = 60.dp
@@ -92,7 +93,7 @@ private object EarningLayout {
     val incentiveCardMaxWidth = 148.dp
     val incentiveCardBaseRadius = 8.dp
     val incentiveCardBasePadding = 8.dp
-    val incentiveCardBaseGap = 12.dp
+    val incentiveCardBaseGap = 6.dp
     val incentiveCardBaseLabelSp = 12f
     val incentiveCardBaseAmountSp = 20f
     /** Figma gap between wallet label row and balance amount. */
@@ -100,6 +101,8 @@ private object EarningLayout {
     val walletBaseAmountSp = 24f
     val statCardHeight = 96.dp
     val statCardRadius = 8.dp
+    /** Figma: 24×24, 0.8px Neutral2 stroke, center-aligned, no background. */
+    val guideIconSize = 24.dp
     val grabProgressPanelRadius = 12.dp
     val grabProgressPanelPadding = 12.dp
 }
@@ -154,6 +157,30 @@ private fun incentiveCardMetrics(rowWidth: Dp): IncentiveCardMetrics {
     )
 }
 
+private data class QuickActionMetrics(
+    val size: Dp,
+    val iconContainerSize: Dp,
+    val iconContainerRadius: Dp,
+    val iconSize: Dp,
+    val labelTopPadding: Dp,
+)
+
+private fun quickActionMetrics(rowWidth: Dp): QuickActionMetrics {
+    val gapTotal = EarningLayout.quickActionGap * 2
+    val size = ((rowWidth - gapTotal) / 3f).coerceIn(
+        EarningLayout.quickActionMinSize,
+        EarningLayout.quickActionMaxSize,
+    )
+    val scale = size.value / EarningLayout.quickActionBaseSize.value
+    return QuickActionMetrics(
+        size = size,
+        iconContainerSize = EarningLayout.quickActionIconContainerSize * scale,
+        iconContainerRadius = EarningLayout.quickActionIconContainerRadius * scale,
+        iconSize = L2BDimens.iconSizeSmall * scale,
+        labelTopPadding = L2BDimens.spacingSm * scale,
+    )
+}
+
 private object EarningTypography {
     val screenTitle = TextStyle(
         fontFamily = ExoFontFamily,
@@ -202,6 +229,7 @@ fun RentalVendorEarningIncentiveScreen(
     onWithdrawClick: () -> Unit = {},
     onTransferClick: () -> Unit = {},
     onAddMoneyClick: () -> Unit = {},
+    walletQuickActionsMode: EarningWalletQuickActionsMode = EarningWalletQuickActionsMode.RentalVendorFull,
     viewModel: RentalVendorEarningIncentiveViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -214,6 +242,7 @@ fun RentalVendorEarningIncentiveScreen(
         onWithdrawClick = onWithdrawClick,
         onTransferClick = onTransferClick,
         onAddMoneyClick = onAddMoneyClick,
+        walletQuickActionsMode = walletQuickActionsMode,
         modifier = modifier,
     )
 }
@@ -227,8 +256,10 @@ private fun RentalVendorEarningIncentiveContent(
     onWithdrawClick: () -> Unit,
     onTransferClick: () -> Unit,
     onAddMoneyClick: () -> Unit,
+    walletQuickActionsMode: EarningWalletQuickActionsMode,
     modifier: Modifier = Modifier,
 ) {
+    val showFilter = walletQuickActionsMode == EarningWalletQuickActionsMode.RentalVendorFull
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -238,6 +269,7 @@ private fun RentalVendorEarningIncentiveContent(
             onBackClick = onBackClick,
             onFilterClick = onFilterClick,
             onHelpClick = onHelpClick,
+            showFilter = showFilter,
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -252,6 +284,7 @@ private fun RentalVendorEarningIncentiveContent(
             }
             item {
                 EarningQuickActionsRow(
+                    mode = walletQuickActionsMode,
                     onWithdrawClick = onWithdrawClick,
                     onTransferClick = onTransferClick,
                     onAddMoneyClick = onAddMoneyClick,
@@ -283,48 +316,34 @@ private fun EarningIncentiveTopBar(
     onBackClick: (() -> Unit)?,
     onFilterClick: () -> Unit,
     onHelpClick: () -> Unit,
+    showFilter: Boolean = true,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = L2BColors.White,
-    ) {
-        Row(
+    L2BTopBarLayout(containerColor = L2BColors.White) {
+        if (onBackClick != null) {
+            L2BTopBarBackButton(onClick = onBackClick)
+        } else {
+            Spacer(modifier = Modifier.width(L2BDimens.topBarBackIconSize))
+        }
+        Text(
+            text = "Earning & Incentive",
+            style = EarningTypography.screenTitle,
+            color = L2BColors.Neutral1,
             modifier = Modifier
-                .fillMaxWidth()
-                .height(L2BDimens.topBarHeight)
-                .padding(horizontal = L2BDimens.spacingSm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (onBackClick != null) {
-                L2BIconButton(
-                    icon = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
-                    onClick = onBackClick,
-                    contentDescription = "Back",
-                )
-            } else {
-                Spacer(modifier = Modifier.width(48.dp))
-            }
-            Text(
-                text = "Earning & Incentive",
-                style = EarningTypography.screenTitle,
-                color = L2BColors.Neutral1,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = L2BDimens.spacingXs),
-            )
+                .weight(1f)
+                .padding(start = L2BDimens.topBarBackTitleGap),
+        )
+        if (showFilter) {
             L2BIconButton(
                 icon = Icons.Outlined.FilterList,
                 onClick = onFilterClick,
                 contentDescription = "Filter",
             )
-            L2BOutlinedButton(
-                text = "Help",
-                onClick = onHelpClick,
-                modifier = Modifier
-                    .padding(start = L2BDimens.spacingXs)
-                    .height(L2BDimens.buttonHeightSmall),
-            )
         }
+        L2BHelpButton(
+            onClick = onHelpClick,
+            compact = true,
+            modifier = Modifier.padding(start = L2BDimens.spacingXs),
+        )
     }
 }
 
@@ -569,33 +588,60 @@ private fun EarningIncentiveProgressCard(
 
 @Composable
 private fun EarningQuickActionsRow(
+    mode: EarningWalletQuickActionsMode,
     onWithdrawClick: () -> Unit,
     onTransferClick: () -> Unit,
     onAddMoneyClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(EarningLayout.quickActionGap),
-    ) {
-        EarningQuickActionButton(
-            label = "Withdraw",
-            icon = Icons.Outlined.PhoneAndroid,
-            onClick = onWithdrawClick,
-            modifier = Modifier.weight(1f),
-        )
-        EarningQuickActionButton(
-            label = "Transfer",
-            icon = Icons.Outlined.SwapHoriz,
-            onClick = onTransferClick,
-            modifier = Modifier.weight(1f),
-        )
-        EarningQuickActionButton(
-            label = "Add Money",
-            icon = Icons.Filled.Add,
-            onClick = onAddMoneyClick,
-            modifier = Modifier.weight(1f),
-        )
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val metrics = quickActionMetrics(maxWidth)
+        when (mode) {
+            EarningWalletQuickActionsMode.OperatorWithdrawOnly -> {
+                val singleButtonMetrics = quickActionMetrics(
+                    EarningLayout.quickActionMaxSize * 3 + EarningLayout.quickActionGap * 2,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    EarningQuickActionButton(
+                        label = "Withdraw",
+                        icon = Icons.Outlined.PhoneAndroid,
+                        onClick = onWithdrawClick,
+                        metrics = singleButtonMetrics,
+                    )
+                }
+            }
+            EarningWalletQuickActionsMode.RentalVendorFull -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        EarningLayout.quickActionGap,
+                        Alignment.CenterHorizontally,
+                    ),
+                ) {
+                    EarningQuickActionButton(
+                        label = "Withdraw",
+                        icon = Icons.Outlined.PhoneAndroid,
+                        onClick = onWithdrawClick,
+                        metrics = metrics,
+                    )
+                    EarningQuickActionButton(
+                        label = "Transfer",
+                        icon = Icons.Outlined.SwapHoriz,
+                        onClick = onTransferClick,
+                        metrics = metrics,
+                    )
+                    EarningQuickActionButton(
+                        label = "Add Money",
+                        icon = Icons.Filled.Add,
+                        onClick = onAddMoneyClick,
+                        metrics = metrics,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -604,11 +650,12 @@ private fun EarningQuickActionButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    metrics: QuickActionMetrics,
     modifier: Modifier = Modifier,
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.aspectRatio(1f),
+        modifier = modifier.size(metrics.size),
         shape = RoundedCornerShape(EarningLayout.quickActionRadius),
         color = L2BColors.White.copy(alpha = 0f),
         shadowElevation = 0.dp,
@@ -633,8 +680,8 @@ private fun EarningQuickActionButton(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(EarningLayout.quickActionIconContainerSize)
-                        .clip(RoundedCornerShape(EarningLayout.quickActionIconContainerRadius))
+                        .size(metrics.iconContainerSize)
+                        .clip(RoundedCornerShape(metrics.iconContainerRadius))
                         .background(L2BColors.White),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -642,7 +689,7 @@ private fun EarningQuickActionButton(
                         imageVector = icon,
                         contentDescription = null,
                         tint = L2BColors.Neutral1,
-                        modifier = Modifier.size(L2BDimens.iconSize),
+                        modifier = Modifier.size(metrics.iconSize),
                     )
                 }
                 Text(
@@ -650,7 +697,7 @@ private fun EarningQuickActionButton(
                     style = L2BTheme.typography.subTitle,
                     color = L2BColors.Neutral1,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = L2BDimens.spacingSm),
+                    modifier = Modifier.padding(top = metrics.labelTopPadding),
                 )
             }
         }
@@ -759,32 +806,17 @@ private fun EarningIncentiveGuideRow(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            modifier = Modifier
-                .size(EarningLayout.guideIconContainerSize)
-                .background(
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            L2BColors.Primary5,
-                            L2BColors.White.copy(alpha = 0.2f),
-                        ),
-                    ),
-                    shape = RoundedCornerShape(EarningLayout.guideIconContainerRadius),
-                )
-                .border(
-                    width = L2BDimens.inputFieldBorder,
-                    color = L2BColors.Primary4,
-                    shape = RoundedCornerShape(EarningLayout.guideIconContainerRadius),
-                ),
+            modifier = Modifier.size(EarningLayout.guideIconSize),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = step.icon.toImageVector(),
                 contentDescription = null,
-                tint = L2BColors.Neutral1,
-                modifier = Modifier.size(L2BDimens.iconSizeSmall),
+                tint = L2BColors.Neutral2,
+                modifier = Modifier.size(EarningLayout.guideIconSize),
             )
         }
         Text(
@@ -799,9 +831,9 @@ private fun EarningIncentiveGuideRow(
 }
 
 private fun EarningIncentiveGuideIcon.toImageVector(): ImageVector = when (this) {
-    EarningIncentiveGuideIcon.Share -> Icons.AutoMirrored.Outlined.Send
-    EarningIncentiveGuideIcon.Link -> Icons.Outlined.Link
-    EarningIncentiveGuideIcon.Team -> Icons.Outlined.PersonAdd
+    EarningIncentiveGuideIcon.Share -> EarningIncentiveGuideIcons.Share
+    EarningIncentiveGuideIcon.Link -> EarningIncentiveGuideIcons.Link
+    EarningIncentiveGuideIcon.Team -> EarningIncentiveGuideIcons.Team
 }
 
 @Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
@@ -844,6 +876,52 @@ private fun RentalVendorEarningIncentiveScreenPreview() {
             onWithdrawClick = {},
             onTransferClick = {},
             onAddMoneyClick = {},
+            walletQuickActionsMode = EarningWalletQuickActionsMode.RentalVendorFull,
+        )
+    }
+}
+
+@Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
+@Composable
+private fun OperatorEarningIncentiveScreenPreview() {
+    AppTheme {
+        RentalVendorEarningIncentiveContent(
+            uiState = RentalVendorEarningIncentiveUiState(
+                walletBalance = "₹ 6,00,000",
+                incentiveAmount = "₹ 1,000",
+                incentiveProgress = EarningIncentiveProgress(
+                    title = "Grab ₹100 extra! Just finish 10 orders.",
+                    subtitle = "Don't just earn—earn extra. Grab a ₹100 bonus today!",
+                    currentCount = 9,
+                    targetCount = 10,
+                    progressFraction = 0.48f,
+                    progressPercentLabel = "48%",
+                ),
+                orderStat = EarningPerformanceStat(
+                    label = "Order",
+                    value = "1223",
+                    trendLabel = "+14% Last Months",
+                    trendPositive = true,
+                ),
+                saleStat = EarningPerformanceStat(
+                    label = "Sale",
+                    value = "₹ 1,00,000",
+                    trendLabel = "-12% Last Months",
+                    trendPositive = false,
+                ),
+                incentiveGuideSteps = listOf(
+                    EarningIncentiveGuideStep("Share your team invite code.", EarningIncentiveGuideIcon.Share),
+                    EarningIncentiveGuideStep("They'll use this code to pair your profile.", EarningIncentiveGuideIcon.Link),
+                    EarningIncentiveGuideStep("Then you both can use L2B as a team.", EarningIncentiveGuideIcon.Team),
+                ),
+            ),
+            onBackClick = {},
+            onHelpClick = {},
+            onFilterClick = {},
+            onWithdrawClick = {},
+            onTransferClick = {},
+            onAddMoneyClick = {},
+            walletQuickActionsMode = EarningWalletQuickActionsMode.OperatorWithdrawOnly,
         )
     }
 }

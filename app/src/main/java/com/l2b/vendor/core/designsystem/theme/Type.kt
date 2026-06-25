@@ -20,13 +20,15 @@ val ExoFontFamily = FontFamily(
 private fun exoStyle(
     sizeSp: Int,
     weight: FontWeight,
+    lineHeightPercent: Float = 1.2f,
 ): TextStyle {
     val fontSize = sizeSp.sp
     return TextStyle(
         fontFamily = ExoFontFamily,
         fontWeight = weight,
         fontSize = fontSize,
-        lineHeight = (sizeSp * 1.2f).sp,
+        lineHeight = (sizeSp * lineHeightPercent).sp,
+        letterSpacing = 0.sp,
     )
 }
 
@@ -48,7 +50,7 @@ val L2BExtendedTypographyDefault = L2BExtendedTypography(
     pageTitle = exoStyle(sizeSp = 24, weight = FontWeight.Bold),
     title = exoStyle(sizeSp = 16, weight = FontWeight.Bold),
     subTitle = exoStyle(sizeSp = 12, weight = FontWeight.Normal),
-    heading = exoStyle(sizeSp = 12, weight = FontWeight.Normal),
+    heading = exoStyle(sizeSp = 16, weight = FontWeight.Medium, lineHeightPercent = 1f),
     subHeading = exoStyle(sizeSp = 10, weight = FontWeight.Normal),
     body1 = exoStyle(sizeSp = 8, weight = FontWeight.Normal),
     body = exoStyle(sizeSp = 8, weight = FontWeight.Normal),

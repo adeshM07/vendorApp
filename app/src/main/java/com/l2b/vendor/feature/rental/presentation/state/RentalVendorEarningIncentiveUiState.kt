@@ -22,6 +22,14 @@ enum class EarningIncentiveGuideIcon {
     Team,
 }
 
+/** Wallet quick actions on Earning & Incentive — operator is withdraw-only (FR-DRV-017). */
+enum class EarningWalletQuickActionsMode {
+    /** Rental vendor: Withdraw, Transfer, Add Money. */
+    RentalVendorFull,
+    /** Driver/Operator: Withdraw only. */
+    OperatorWithdrawOnly,
+}
+
 data class EarningIncentiveGuideStep(
     val text: String,
     val icon: EarningIncentiveGuideIcon,

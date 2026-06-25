@@ -15,9 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
+import com.l2b.vendor.core.designsystem.util.L2BClickSoundPlayer
 
 data class L2BBottomNavEntry(
     val label: String,
@@ -31,6 +33,8 @@ fun L2BBottomNavBar(
     onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
@@ -69,7 +73,10 @@ fun L2BBottomNavBar(
                         modifier = Modifier
                             .weight(1f)
                             .height(L2BDimens.bottomNavHeight)
-                            .clickable { onItemClick(index) },
+                            .clickable {
+                                L2BClickSoundPlayer.playClick(context)
+                                onItemClick(index)
+                            },
                         contentAlignment = Alignment.Center,
                     ) {
                         L2BBottomNavItem(

@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -92,7 +92,7 @@ private object QuickBookingLayout {
 }
 
 @Composable
-fun RentalVendorQuickBookingScreen(
+fun QuickBookingScreen(
     requests: List<QuickBookingRequest>,
     onCloseClick: () -> Unit,
     onDecline: (String) -> Unit,
@@ -131,32 +131,20 @@ fun RentalVendorQuickBookingScreen(
 private fun QuickBookingTopBar(
     onCloseClick: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = L2BColors.White,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .height(L2BDimens.topBarHeight)
-                .padding(horizontal = L2BDimens.spacingSm),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            L2BIconButton(
-                icon = Icons.Default.Close,
-                onClick = onCloseClick,
-                contentDescription = "Close",
-            )
-            Text(
-                text = "Quick Booking",
-                style = L2BTheme.typography.title.copy(fontSize = 20.sp),
-                color = L2BColors.Neutral1,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            Box(modifier = Modifier.size(48.dp))
-        }
+    L2BTopBarLayout(containerColor = L2BColors.White) {
+        L2BIconButton(
+            icon = Icons.Default.Close,
+            onClick = onCloseClick,
+            contentDescription = "Close",
+        )
+        Text(
+            text = "Quick Booking",
+            style = L2BTheme.typography.title.copy(fontSize = 20.sp),
+            color = L2BColors.Neutral1,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f),
+        )
+        Box(modifier = Modifier.size(L2BDimens.topBarBackIconSize))
     }
 }
 
@@ -378,9 +366,9 @@ private fun QuickBookingMapPreview(
 
 @Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
 @Composable
-private fun RentalVendorQuickBookingScreenPreview() {
+private fun QuickBookingScreenPreview() {
     AppTheme {
-        RentalVendorQuickBookingScreen(
+        QuickBookingScreen(
             requests = QuickBookingMockData.pendingRequests(),
             onCloseClick = {},
             onDecline = {},
