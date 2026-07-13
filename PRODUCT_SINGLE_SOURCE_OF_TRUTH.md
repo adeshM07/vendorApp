@@ -283,8 +283,8 @@ flowchart LR
   2. Post-OTP Registration Choice → **Register Yourself** (FR-COMMON-006)
   3. Role Selection → **Vendor/Owner** (FR-COMMON-008)
   4. Vendor Category Selection → **Materials Vendor** (FR-VENDOR-001)
-  5. **Materials Vendor Tell Us About Yourself** (FR-MAT-001)
-  6. **Materials Vendor KYC** (FR-MAT-003, FR-MAT-004)
+  5. **Materials Vendor Tell Us About Yourself** (FR-MAT-001) → **Complete KYC / Skip** prompt dialog
+  6. **Materials Vendor KYC** (FR-MAT-003, FR-MAT-004) — or **Skip** → Profile Verification with KYC deferred
   7. **Materials Vendor Profile Verification Status** (FR-MAT-005)
   8. **Get started instantly!** dialog (FR-MAT-006) → **Explore App** → **Materials Vendor Home Dashboard** (FR-MAT-007, FR-MAT-009–011) **or** **Import CSV** → **Materials Vendor Inventory** (FR-MAT-008) → Home after Save changes
 - Success condition (partial): User completes onboarding and reaches operational Home with four-tab shell; may accept/decline **Order Placed** requests and review Upcoming Orders when catalog and policy allow; material orders blocked until valid catalog CSV saved per FR-MAT-006 / FR-MAT-008
@@ -535,10 +535,10 @@ For each requirement:
 - Priority: High
 - Validation method: Capture flow matches design; confirm attaches photo to Materials Tell Us About Yourself; cancel dismisses without saving.
 - Requirement ID: FR-MAT-003
-- Description: Materials Vendor must complete **Materials Vendor KYC** after Tell Us About Yourself with Aadhar number and card upload, PAN number and card upload, Company GST number, and **Bank Account Details** (bank name, branch, IFSC, mobile linked to bank, cancelled cheque upload, UPI field). Uploads JPG/PDF upto 6mb. **No Skip for now** on Materials KYC per current design. Successful Continue routes to **Materials Vendor Profile Verification Status** (FR-MAT-005).
+- Description: Materials Vendor must complete **Materials Vendor KYC** after Tell Us About Yourself with Aadhar number and card upload, PAN number and card upload, Company GST number, and **Bank Account Details** (bank name, branch, IFSC, mobile linked to bank, cancelled cheque upload, UPI field). Uploads JPG/PDF upto 6mb. After Tell Us About Yourself **Continue**, a **Complete KYC / Skip** prompt dialog is shown (parallel to Rental Vendor and Driver/Operator KYC Skip policy). **Skip** defers KYC capture and routes to Profile Verification with KYC & Payment Details **Pending** and instructional note; **Complete KYC** opens the KYC form. **Skip** is also available on the KYC screen top bar. Order reception remains blocked until KYC is completed and verified **and** catalog CSV is imported (FR-MAT-006). Successful KYC **Continue** routes to **Materials Vendor Profile Verification Status** (FR-MAT-005).
 - Source (persona/feature/story): Materials vendor KYC and payout setup
 - Priority: Critical
-- Validation method: Continue disabled until all mandatory fields and uploads complete; successful submit stores KYC and routes to Materials Profile Verification; material orders blocked until CSV catalog imported per FR-MAT-006 (Explore App allowed without orders).
+- Validation method: Tell Us Continue opens Skip/Complete KYC dialog; Skip routes to Profile Verification with pending KYC note; Complete KYC opens form; KYC Skip on form routes to Profile Verification with skipped state; Continue disabled until all mandatory fields and uploads complete when user completes KYC; successful submit stores KYC and routes to Materials Profile Verification; material orders blocked until CSV catalog imported per FR-MAT-006 (Explore App allowed without orders); order intake blocked until KYC complete per policy.
 - Requirement ID: FR-MAT-004
 - Description: Materials Vendor KYC UPI / linked-payment field must show inline validation feedback (green checkmark when valid, red warning when invalid) and block Continue until UPI validation passes.
 - Source (persona/feature/story): Materials vendor UPI validation on KYC
@@ -2396,9 +2396,10 @@ flowchart TD
 - Primary action:
   - **Continue** — full-width orange when all mandatory fields valid including UPI validation; disabled (grey) until complete
 - Validation/policy:
-  - **No Skip for now** on Materials KYC per current design (unlike Rental Vendor KYC Skip)
-  - All mandatory fields and uploads required before Continue enables
-  - Order eligibility remains locked until KYC is completed and verified
+  - **Skip KYC** supported after Tell Us About Yourself (dialog) and on KYC screen (top bar Skip), parallel to Rental Vendor KYC Skip
+  - Skip defers capture; Profile Verification shows KYC & Payment Details **Pending** with note to complete from profile
+  - All mandatory fields and uploads required before Continue enables when user chooses Complete KYC
+  - Order eligibility remains locked until KYC is completed and verified **and** catalog CSV imported (FR-MAT-006)
 - Output/state change:
   - Continue -> **Materials Vendor Profile Verification Status** (FR-MAT-005)
 - Open items (TBD):
@@ -2413,7 +2414,7 @@ flowchart TD
 - Applies to roles: Materials Vendor
 - Purpose: Show section-wise verification status for profile and KYC while backend review completes
 - Related FR: FR-MAT-005
-- Entry path: Materials Vendor KYC → Continue
+- Entry path: Materials Vendor KYC → Continue **or** Tell Us About Yourself → Skip KYC dialog → Profile Verification (skipped path)
 - Presentation:
   - Title: **Profile Verification**
   - Instruction: We are currently verifying your profile and documents. This process usually takes 24 hours (or per policy).

@@ -40,6 +40,7 @@ import com.l2b.vendor.core.designsystem.theme.L2BColors
 object OnboardingSuccessDialogTitles {
     const val MACHINE = "Congrats! Machine successfully added"
     const val SKILLS = "Congrats! Skills successfully added"
+    const val MATERIALS_PROFILE = "Profile details saved"
 }
 
 private object MachineSuccessDialogLayout {

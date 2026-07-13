@@ -26,10 +26,6 @@ class RentalVendorFleetViewModel @Inject constructor() : ViewModel() {
     )
     val uiState: StateFlow<RentalVendorFleetUiState> = _uiState.asStateFlow()
 
-    fun onAddMachineClick() {
-        // Navigates to machine listing flow when wired.
-    }
-
     fun onMachineActionsRevealed(machineId: String) {
         _uiState.update { it.copy(revealedActionMachineId = machineId) }
     }

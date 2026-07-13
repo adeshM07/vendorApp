@@ -44,6 +44,20 @@ class VendorSessionRepositoryImpl @Inject constructor(
         preferences.saveMaterialsOnboardingComplete(complete)
     }
 
+    override suspend fun isRentalOnboardingComplete(): Boolean =
+        preferences.isRentalOnboardingComplete()
+
+    override suspend fun saveRentalOnboardingComplete(complete: Boolean) {
+        preferences.saveRentalOnboardingComplete(complete)
+    }
+
+    override suspend fun isOperatorOnboardingComplete(): Boolean =
+        preferences.isOperatorOnboardingComplete()
+
+    override suspend fun saveOperatorOnboardingComplete(complete: Boolean) {
+        preferences.saveOperatorOnboardingComplete(complete)
+    }
+
     override suspend fun getOperatorAffiliation(): StoredOperatorAffiliation? =
         preferences.getOperatorAffiliation()
 

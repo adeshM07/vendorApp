@@ -22,6 +22,9 @@ class RentalMachineListingViewModel @Inject constructor(
     private val machineCount: Int =
         savedStateHandle.get<Int>("machineCount")?.coerceAtLeast(1) ?: 1
 
+    private val fromOnboarding: Boolean =
+        savedStateHandle.get<Boolean>("fromOnboarding") ?: true
+
     private val _uiState = MutableStateFlow(
         RentalMachineListingUiState(
             machines = List(machineCount) { RentalMachineEntry() },
@@ -79,9 +82,13 @@ class RentalMachineListingViewModel @Inject constructor(
         updateMachine(machineIndex) { it.copy(hasTpiCertificate = true) }
     }
 
-    fun onContinue() {
+    fun onContinue(onFleetAddComplete: () -> Unit = {}) {
         if (!_uiState.value.canContinue) return
-        _uiState.update { it.copy(showSelfOperatorDialog = true) }
+        if (fromOnboarding) {
+            _uiState.update { it.copy(showSelfOperatorDialog = true) }
+        } else {
+            onFleetAddComplete()
+        }
     }
 
     fun onSelfOperatorNoSkill() {

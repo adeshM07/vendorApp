@@ -21,15 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.FileDownload
-import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -72,7 +68,7 @@ import com.l2b.vendor.core.ui.layout.SectionHeader
 import com.l2b.vendor.core.ui.sheet.DateRangeBottomSheet
 import com.l2b.vendor.feature.materials.data.mock.MaterialsEarningMockData
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningMetricCard
-import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningWithdrawalItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningTransactionFilter
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHealthVendorProgress
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsVendorEarningUiState
 import com.l2b.vendor.feature.materials.presentation.viewmodel.MaterialsVendorEarningViewModel
@@ -100,7 +96,6 @@ private object MaterialsEarningLayout {
     val walletBaseAmountSp = 24f
     val grabProgressPanelRadius = 12.dp
     val grabProgressPanelPadding = 12.dp
-    val withdrawalIconSize = 36.dp
 }
 
 private object MaterialsEarningTypography {
@@ -192,7 +187,7 @@ fun MaterialsVendorEarningScreen(
     onBackClick: (() -> Unit)? = null,
     onDownloadReport: (startDate: LocalDate, endDate: LocalDate) -> Unit = { _, _ -> },
     onWithdrawClick: () -> Unit = {},
-    onSeeAllWithdrawalsClick: () -> Unit = {},
+    onSeeAllTransactionsClick: (MaterialsEarningTransactionFilter) -> Unit = {},
     viewModel: MaterialsVendorEarningViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -202,7 +197,7 @@ fun MaterialsVendorEarningScreen(
         onBackClick = onBackClick,
         onDownloadReport = onDownloadReport,
         onWithdrawClick = onWithdrawClick,
-        onSeeAllWithdrawalsClick = onSeeAllWithdrawalsClick,
+        onSeeAllTransactionsClick = onSeeAllTransactionsClick,
         modifier = modifier,
     )
 }
@@ -213,10 +208,24 @@ private fun MaterialsVendorEarningContent(
     onBackClick: (() -> Unit)?,
     onDownloadReport: (startDate: LocalDate, endDate: LocalDate) -> Unit,
     onWithdrawClick: () -> Unit,
-    onSeeAllWithdrawalsClick: () -> Unit,
+    onSeeAllTransactionsClick: (MaterialsEarningTransactionFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showDownloadReportSheet by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedFilter by remember { mutableStateOf(MaterialsEarningTransactionFilter.All) }
+    var filterChipsVisible by remember { mutableStateOf(false) }
+    val filteredTransactions = remember(uiState.transactions, searchQuery, selectedFilter) {
+        uiState.transactions
+            .asSequence()
+            .filter { selectedFilter.matches(it.type) }
+            .filter { transaction ->
+                searchQuery.isBlank() ||
+                    transaction.title.contains(searchQuery, ignoreCase = true) ||
+                    transaction.subtitle.contains(searchQuery, ignoreCase = true)
+            }
+            .toList()
+    }
 
     Box(
         modifier = modifier
@@ -257,10 +266,25 @@ private fun MaterialsVendorEarningContent(
                 )
             }
             item {
+                MaterialsEarningSearchFilterSection(
+                    searchQuery = searchQuery,
+                    onSearchQueryChange = { searchQuery = it },
+                    selectedFilter = selectedFilter,
+                    onFilterSelected = { selectedFilter = it },
+                    filterChipsVisible = filterChipsVisible,
+                    onFilterToggle = { filterChipsVisible = !filterChipsVisible },
+                    modifier = Modifier.padding(
+                        start = MaterialsEarningLayout.screenPadding,
+                        end = MaterialsEarningLayout.screenPadding,
+                        top = L2BDimens.spacingLg,
+                    ),
+                )
+            }
+            item {
                 SectionHeader(
-                    title = "Recent Withdrawals",
+                    title = selectedFilter.label,
                     actionLabel = "See all",
-                    onActionClick = onSeeAllWithdrawalsClick,
+                    onActionClick = { onSeeAllTransactionsClick(selectedFilter) },
                     modifier = Modifier.padding(
                         start = MaterialsEarningLayout.screenPadding,
                         end = MaterialsEarningLayout.screenPadding,
@@ -270,11 +294,11 @@ private fun MaterialsVendorEarningContent(
                 )
             }
             items(
-                items = uiState.recentWithdrawals,
+                items = filteredTransactions,
                 key = { it.id },
-            ) { withdrawal ->
-                MaterialsEarningWithdrawalRow(
-                    item = withdrawal,
+            ) { transaction ->
+                MaterialsEarningTransactionRow(
+                    transaction = transaction,
                     modifier = Modifier.padding(
                         horizontal = MaterialsEarningLayout.screenPadding,
                         vertical = L2BDimens.spacingXs,
@@ -662,7 +686,7 @@ private fun MaterialsEarningWithdrawButton(
 ) {
     Box(
         modifier = modifier,
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.CenterStart,
     ) {
         Surface(
             onClick = onClick,
@@ -716,56 +740,6 @@ private fun MaterialsEarningWithdrawButton(
     }
 }
 
-@Composable
-private fun MaterialsEarningWithdrawalRow(
-    item: MaterialsEarningWithdrawalItem,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(MaterialsEarningLayout.withdrawalIconSize)
-                .clip(CircleShape)
-                .background(
-                    if (item.isCredit) L2BColors.Success4 else L2BColors.Primary5,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = if (item.isCredit) Icons.Filled.Add else Icons.Outlined.Remove,
-                contentDescription = null,
-                tint = if (item.isCredit) L2BColors.Success1 else L2BColors.Primary1,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = L2BDimens.spacingMd),
-        ) {
-            Text(
-                text = item.bankName,
-                style = L2BTheme.typography.subTitle,
-                color = L2BColors.Neutral1,
-            )
-            Text(
-                text = item.timestamp,
-                style = L2BTheme.typography.subHeading,
-                color = L2BColors.Neutral3,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        Text(
-            text = item.amount,
-            style = L2BTheme.typography.subTitle,
-            color = L2BColors.Neutral1,
-        )
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 private fun MaterialsVendorEarningScreenPreview() {
@@ -775,7 +749,7 @@ private fun MaterialsVendorEarningScreenPreview() {
             onBackClick = {},
             onDownloadReport = { _, _ -> },
             onWithdrawClick = {},
-            onSeeAllWithdrawalsClick = {},
+            onSeeAllTransactionsClick = {},
         )
     }
 }

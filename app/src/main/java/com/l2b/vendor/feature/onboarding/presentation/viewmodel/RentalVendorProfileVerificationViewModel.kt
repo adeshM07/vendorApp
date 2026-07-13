@@ -2,22 +2,26 @@ package com.l2b.vendor.feature.onboarding.presentation.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.l2b.vendor.feature.onboarding.data.session.RentalVendorOnboardingSession
 import com.l2b.vendor.feature.onboarding.domain.model.ProfileVerificationPersona
 import com.l2b.vendor.feature.onboarding.domain.model.ProfileVerificationStatus
 import com.l2b.vendor.feature.onboarding.domain.model.RentalProfileVerificationSection
 import com.l2b.vendor.feature.onboarding.domain.model.RentalProfileVerificationSectionState
+import com.l2b.vendor.feature.onboarding.domain.repository.VendorSessionRepository
 import com.l2b.vendor.feature.onboarding.presentation.state.RentalVendorProfileVerificationUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class RentalVendorProfileVerificationViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val rentalOnboardingSession: RentalVendorOnboardingSession,
+    private val vendorSessionRepository: VendorSessionRepository,
 ) : ViewModel() {
 
     private val kycSkipped: Boolean = savedStateHandle.get<Boolean>("kycSkipped") ?: false
@@ -29,7 +33,15 @@ class RentalVendorProfileVerificationViewModel @Inject constructor(
 
     fun onContinue(onSuccess: () -> Unit) {
         if (_uiState.value.showRejectionRecovery) return
-        onSuccess()
+        viewModelScope.launch {
+            when (persona) {
+                ProfileVerificationPersona.RentalVendor ->
+                    vendorSessionRepository.saveRentalOnboardingComplete(true)
+                ProfileVerificationPersona.Operator ->
+                    vendorSessionRepository.saveOperatorOnboardingComplete(true)
+            }
+            onSuccess()
+        }
     }
 
     fun onEdit(onNavigate: (List<RentalProfileVerificationSection>) -> Unit) {

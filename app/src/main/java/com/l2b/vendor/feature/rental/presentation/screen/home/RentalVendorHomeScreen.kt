@@ -120,6 +120,7 @@ import com.l2b.vendor.feature.rental.presentation.state.RentalHomeBookingOrder
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeFleetItem
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeKpiCard
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomePeriodFilter
+import com.l2b.vendor.feature.rental.presentation.state.RentalHomeMaterialDelivery
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeUpcomingBooking
 import com.l2b.vendor.feature.rental.presentation.state.RentalVendorHomeUiState
 import com.l2b.vendor.feature.rental.presentation.viewmodel.RentalVendorHomeViewModel
@@ -283,6 +284,7 @@ private val bottomNavItems = listOf(
 @Composable
 fun RentalVendorHomeScreen(
     onSeeAllUpcomingBookings: () -> Unit = {},
+    onSeeAllMaterialDeliveries: () -> Unit = {},
     onAddMoneyClick: () -> Unit = {},
     onWithdrawClick: () -> Unit = {},
     onTransferClick: () -> Unit = {},
@@ -294,6 +296,7 @@ fun RentalVendorHomeScreen(
     onHelpClick: () -> Unit = {},
     onReferClick: () -> Unit = {},
     onManageTeamClick: () -> Unit = {},
+    onAddMachineClick: () -> Unit = {},
     onPoliciesClick: () -> Unit = {},
     onTermsClick: () -> Unit = {},
     onFaqClick: () -> Unit = {},
@@ -309,6 +312,7 @@ fun RentalVendorHomeScreen(
         onBottomNavSelected = viewModel::onBottomNavSelected,
         onPeriodFilterSelected = viewModel::onPeriodFilterSelected,
         onSeeAllUpcomingBookings = onSeeAllUpcomingBookings,
+        onSeeAllMaterialDeliveries = onSeeAllMaterialDeliveries,
         onAddMoneyClick = onAddMoneyClick,
         onWithdrawClick = onWithdrawClick,
         onTransferClick = onTransferClick,
@@ -320,6 +324,7 @@ fun RentalVendorHomeScreen(
         onHelpClick = onHelpClick,
         onReferClick = onReferClick,
         onManageTeamClick = onManageTeamClick,
+        onAddMachineClick = onAddMachineClick,
         onPoliciesClick = onPoliciesClick,
         onTermsClick = onTermsClick,
         onFaqClick = onFaqClick,
@@ -336,6 +341,7 @@ private fun RentalVendorHomeContent(
     onBottomNavSelected: (Int) -> Unit,
     onPeriodFilterSelected: (RentalHomePeriodFilter) -> Unit,
     onSeeAllUpcomingBookings: () -> Unit,
+    onSeeAllMaterialDeliveries: () -> Unit,
     onAddMoneyClick: () -> Unit,
     onWithdrawClick: () -> Unit,
     onTransferClick: () -> Unit,
@@ -347,6 +353,7 @@ private fun RentalVendorHomeContent(
     onHelpClick: () -> Unit,
     onReferClick: () -> Unit,
     onManageTeamClick: () -> Unit,
+    onAddMachineClick: () -> Unit,
     onPoliciesClick: () -> Unit,
     onTermsClick: () -> Unit,
     onFaqClick: () -> Unit,
@@ -445,13 +452,18 @@ private fun RentalVendorHomeContent(
         ) { innerPadding ->
             when (uiState.selectedBottomNavIndex) {
                 0 -> RentalVendorScheduleScreen(
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier.padding(
+                        start = innerPadding.calculateLeftPadding(layoutDirection),
+                        end = innerPadding.calculateRightPadding(layoutDirection),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
                     onBackClick = { onBottomNavSelected(1) },
                 )
                 1 -> RentalVendorHomeDashboard(
                     uiState = uiState,
                     onPeriodFilterSelected = onPeriodFilterSelected,
                     onSeeAllUpcomingBookings = onSeeAllUpcomingBookings,
+                    onSeeAllMaterialDeliveries = onSeeAllMaterialDeliveries,
                     onSeeAllFleetClick = { onBottomNavSelected(3) },
                     onNotificationClick = onNotificationClick,
                     onProfileClick = { scope.launch { drawerState.open() } },
@@ -467,11 +479,20 @@ private fun RentalVendorHomeContent(
                     onWithdrawClick = onWithdrawClick,
                     onTransferClick = onTransferClick,
                     onAddMoneyClick = onAddMoneyClick,
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier.padding(
+                        start = innerPadding.calculateLeftPadding(layoutDirection),
+                        end = innerPadding.calculateRightPadding(layoutDirection),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
                 )
                 3 -> RentalVendorFleetScreen(
                     onBackClick = { onBottomNavSelected(1) },
-                    modifier = Modifier.padding(innerPadding),
+                    onAddMachineClick = onAddMachineClick,
+                    modifier = Modifier.padding(
+                        start = innerPadding.calculateLeftPadding(layoutDirection),
+                        end = innerPadding.calculateRightPadding(layoutDirection),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
                 )
             }
         }
@@ -495,6 +516,7 @@ private fun RentalVendorHomeDashboard(
     uiState: RentalVendorHomeUiState,
     onPeriodFilterSelected: (RentalHomePeriodFilter) -> Unit,
     onSeeAllUpcomingBookings: () -> Unit,
+    onSeeAllMaterialDeliveries: () -> Unit,
     onSeeAllFleetClick: () -> Unit,
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit,
@@ -527,12 +549,46 @@ private fun RentalVendorHomeDashboard(
                     Spacer(modifier = Modifier.height(HomeLayout.upcomingSectionGap))
                 }
             }
+            if (uiState.materialDeliveries.isNotEmpty()) {
+                item {
+                    SectionHeader(
+                        title = "Material Delivery",
+                        actionLabel = "See all",
+                        onActionClick = onSeeAllMaterialDeliveries,
+                        modifier = Modifier.padding(horizontal = HomeLayout.screenPadding),
+                    )
+                }
+                item {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = HomeLayout.upcomingTitleToCardsGap),
+                        contentPadding = PaddingValues(horizontal = HomeLayout.screenPadding),
+                        horizontalArrangement = Arrangement.spacedBy(HomeLayout.kpiGridGap),
+                    ) {
+                        items(uiState.materialDeliveries, key = { it.id }) { delivery ->
+                            RentalMaterialDeliveryCard(
+                                delivery = delivery,
+                                modifier = Modifier.fillParentMaxWidth(HomeLayout.upcomingCardWidthFraction),
+                            )
+                        }
+                    }
+                }
+            }
             item {
                 SectionHeader(
                     title = "Upcoming Booking",
                     actionLabel = "See all",
                     onActionClick = onSeeAllUpcomingBookings,
-                    modifier = Modifier.padding(horizontal = HomeLayout.screenPadding),
+                    modifier = Modifier
+                        .padding(horizontal = HomeLayout.screenPadding)
+                        .padding(
+                            top = if (uiState.materialDeliveries.isNotEmpty()) {
+                                HomeLayout.sectionGap
+                            } else {
+                                0.dp
+                            },
+                        ),
                 )
             }
             item {
@@ -1164,6 +1220,15 @@ private fun RentalVendorHomeScreenPreview() {
                     ),
                     RentalHomeKpiCard("Total Completed Task", "12", "+14% Last Months", true),
                 ),
+                materialDeliveries = listOf(
+                    RentalHomeMaterialDelivery(
+                        id = "md-1",
+                        title = "14 Ft Truck · 10 Items",
+                        dateTimeLabel = "12 Aug 2026 · 10:30 AM",
+                        pickupAddress = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
+                        dropAddress = "9th Cross Road MG Road Bengaluru 560001 KA IND",
+                    ),
+                ),
                 upcomingBookings = listOf(
                     RentalHomeUpcomingBooking(
                         id = "1",
@@ -1240,6 +1305,7 @@ private fun RentalVendorHomeScreenPreview() {
             onBottomNavSelected = {},
             onPeriodFilterSelected = {},
             onSeeAllUpcomingBookings = {},
+            onSeeAllMaterialDeliveries = {},
             onAddMoneyClick = {},
             onWithdrawClick = {},
             onTransferClick = {},
@@ -1251,6 +1317,7 @@ private fun RentalVendorHomeScreenPreview() {
             onHelpClick = {},
             onReferClick = {},
             onManageTeamClick = {},
+            onAddMachineClick = {},
             onPoliciesClick = {},
             onTermsClick = {},
             onFaqClick = {},

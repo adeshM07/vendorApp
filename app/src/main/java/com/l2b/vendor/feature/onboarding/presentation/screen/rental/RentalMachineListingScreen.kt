@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -54,6 +53,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
 import com.l2b.vendor.core.designsystem.components.input.L2BInputFieldGap
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.core.designsystem.components.input.L2BOutlinedTextField
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
@@ -85,8 +85,6 @@ private object RentalMachineListingLayout {
     val gapContactUsToBottom = 8.dp
     val bottomBarPaddingHorizontal = 24.dp
     val bottomBarPaddingBottom = 24.dp
-    val uploadHintTop = 2.dp
-    val uploadIconSize = 22.dp
     /** SSOT: step 2 of rental onboarding (after Tell us about yourself) */
     val onboardingProgress = 2f / 3f
 }
@@ -122,18 +120,6 @@ private object RentalMachineListingTypography {
         fontSize = 14.sp,
         lineHeight = 18.sp,
     )
-    val uploadTitle = TextStyle(
-        fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
-    )
-    val uploadHint = TextStyle(
-        fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
-    )
     val contactUs = TextStyle(
         fontFamily = ExoFontFamily,
         fontWeight = FontWeight.Normal,
@@ -150,6 +136,7 @@ fun RentalMachineListingScreen(
     onCompleteKyc: () -> Unit,
     onNavigateToSkillsListing: () -> Unit,
     onContactUsToRegister: () -> Unit,
+    onFleetMachineAdded: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RentalMachineListingViewModel = hiltViewModel(),
 ) {
@@ -171,7 +158,7 @@ fun RentalMachineListingScreen(
             onContactUsToRegister()
             openSupportContact(context)
         },
-        onContinue = viewModel::onContinue,
+        onContinue = { viewModel.onContinue(onFleetAddComplete = onFleetMachineAdded) },
         onSelfOperatorNoSkill = viewModel::onSelfOperatorNoSkill,
         onSelfOperatorHasSkill = { viewModel.onSelfOperatorHasSkill(onNavigateToSkillsListing) },
         onSkipKyc = { viewModel.onSkipKyc(onSkipKyc) },
@@ -366,31 +353,26 @@ private fun MachineEntrySection(
             modifier = Modifier.padding(top = RentalMachineListingLayout.gapBetweenFields),
         )
 
-        DocumentUploadField(
-            title = if (machine.hasRcDocument) "RC document uploaded" else "Upload RC document *",
+        L2BDocumentUploadField(
+            label = "Upload RC document *",
             uploaded = machine.hasRcDocument,
+            uploadedLabel = if (machine.hasRcDocument) "RC document uploaded" else null,
             onClick = { onRcDocumentUploaded(index) },
             modifier = Modifier.padding(top = RentalMachineListingLayout.gapBetweenFields),
         )
 
-        DocumentUploadField(
-            title = if (machine.hasInsuranceDocument) {
-                "Insurance document uploaded"
-            } else {
-                "Upload Insurance document *"
-            },
+        L2BDocumentUploadField(
+            label = "Upload Insurance document *",
             uploaded = machine.hasInsuranceDocument,
+            uploadedLabel = if (machine.hasInsuranceDocument) "Insurance document uploaded" else null,
             onClick = { onInsuranceDocumentUploaded(index) },
             modifier = Modifier.padding(top = RentalMachineListingLayout.gapBetweenFields),
         )
 
-        DocumentUploadField(
-            title = if (machine.hasTpiCertificate) {
-                "TPI certificate document uploaded"
-            } else {
-                "Upload TPI certificate document *"
-            },
+        L2BDocumentUploadField(
+            label = "Upload TPI certificate document *",
             uploaded = machine.hasTpiCertificate,
+            uploadedLabel = if (machine.hasTpiCertificate) "TPI certificate document uploaded" else null,
             onClick = { onTpiCertificateUploaded(index) },
             modifier = Modifier.padding(top = RentalMachineListingLayout.gapBetweenFields),
         )
@@ -533,55 +515,6 @@ private fun MachineExposedDropdown(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun DocumentUploadField(
-    title: String,
-    uploaded: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(L2BDimens.inputFieldHeight)
-            .clip(L2BShapes.inputField)
-            .border(
-                width = L2BDimens.inputFieldBorder,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral5,
-                shape = L2BShapes.inputField,
-            )
-            .background(L2BColors.White)
-            .clickable(onClick = onClick)
-            .padding(L2BDimens.inputFieldPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = RentalMachineListingTypography.uploadTitle,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral4,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!uploaded) {
-                Text(
-                    text = "( upto 6mb jpeg, pdf )",
-                    style = RentalMachineListingTypography.uploadHint,
-                    color = L2BColors.Neutral4,
-                    modifier = Modifier.padding(top = RentalMachineListingLayout.uploadHintTop),
-                )
-            }
-        }
-        Icon(
-            imageVector = Icons.Outlined.FileUpload,
-            contentDescription = "Upload document",
-            tint = if (uploaded) L2BColors.Success1 else L2BColors.Neutral3,
-            modifier = Modifier.size(RentalMachineListingLayout.uploadIconSize),
-        )
     }
 }
 

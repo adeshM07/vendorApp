@@ -1,5 +1,6 @@
 package com.l2b.vendor.core.ui.details
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,8 @@ fun L2BCustomerReviewBlock(
     reviewText: String,
     modifier: Modifier = Modifier,
     title: String = "How was your experience ?",
+    @DrawableRes deliveryProofImageRes: Int? = null,
+    onDeliveryProofViewClick: (() -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -34,5 +37,12 @@ fun L2BCustomerReviewBlock(
             color = L2BColors.Neutral3,
             modifier = Modifier.padding(top = L2BDimens.spacingSm),
         )
+        if (deliveryProofImageRes != null && onDeliveryProofViewClick != null) {
+            L2BDeliveryProofImageSection(
+                imageRes = deliveryProofImageRes,
+                onViewClick = onDeliveryProofViewClick,
+                modifier = Modifier.padding(top = L2BDimens.spacingLg),
+            )
+        }
     }
 }

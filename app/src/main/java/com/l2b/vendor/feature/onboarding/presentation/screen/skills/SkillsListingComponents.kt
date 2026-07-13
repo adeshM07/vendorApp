@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import com.l2b.vendor.core.designsystem.components.navigation.L2BTopBarBackButton
 import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -76,7 +75,6 @@ internal object SkillsListingLayout {
     val gapAddSkillsToBottom = 24.dp
     val bottomBarPaddingHorizontal = 24.dp
     val bottomBarPaddingBottom = 24.dp
-    val uploadIconSize = 22.dp
 }
 
 internal object SkillsListingTypography {
@@ -111,12 +109,6 @@ internal object SkillsListingTypography {
         lineHeight = 18.sp,
     )
     val dropdownOptionSelected = TextStyle(
-        fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
-    )
-    val uploadTitle = TextStyle(
         fontFamily = ExoFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
@@ -393,47 +385,5 @@ internal fun SkillExposedDropdown(
                 )
             }
         }
-    }
-}
-
-@Composable
-internal fun DlDocumentUploadField(
-    uploaded: Boolean,
-    onClick: () -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    uploadedLabel: String = "File name .pdf",
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(L2BDimens.inputFieldHeight)
-            .clip(L2BShapes.inputField)
-            .border(
-                width = L2BDimens.inputFieldBorder,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral5,
-                shape = L2BShapes.inputField,
-            )
-            .background(L2BColors.White)
-            .clickable(onClick = onClick)
-            .padding(L2BDimens.inputFieldPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (uploaded) uploadedLabel else placeholder,
-                style = SkillsListingTypography.uploadTitle,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral4,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Icon(
-            imageVector = Icons.Outlined.FileUpload,
-            contentDescription = placeholder,
-            tint = if (uploaded) L2BColors.Success1 else L2BColors.Neutral3,
-            modifier = Modifier.size(SkillsListingLayout.uploadIconSize),
-        )
     }
 }

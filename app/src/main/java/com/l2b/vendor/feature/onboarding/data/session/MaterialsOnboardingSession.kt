@@ -78,6 +78,17 @@ class MaterialsOnboardingSession @Inject constructor() {
     var isOnboardingComplete: Boolean = false
         private set
 
+    var isKycSkipped: Boolean = false
+        private set
+
+    fun markKycSkipped() {
+        isKycSkipped = true
+    }
+
+    fun markKycCompleted() {
+        isKycSkipped = false
+    }
+
     fun markOnboardingComplete() {
         isOnboardingComplete = true
     }
@@ -96,5 +107,6 @@ class MaterialsOnboardingSession @Inject constructor() {
         bankLinkedMobile = ""
         upiId = ""
         isOnboardingComplete = false
+        isKycSkipped = false
     }
 }

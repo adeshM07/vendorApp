@@ -11,6 +11,7 @@ import com.l2b.vendor.feature.rental.presentation.state.OperatorHomeUiState
 import com.l2b.vendor.feature.rental.presentation.state.OperatorUpcomingOrder
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeBookingOrder
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeKpiCard
+import com.l2b.vendor.feature.rental.presentation.state.RentalHomeMaterialDelivery
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomePeriodFilter
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeUpcomingBooking
 import com.l2b.vendor.feature.rental.presentation.state.QuickBookingRequest
@@ -166,9 +167,28 @@ class OperatorHomeViewModel @Inject constructor(
                     machineImageRes = R.drawable.ic_upcoming_machine_bulldozer,
                 ),
             ),
+            materialDeliveries = materialDeliveryMockItems(),
             selectedBottomNavIndex = 1,
         )
     }
+
+    /** Material Delivery cards for company-associated operators (FR-DRV-006). */
+    private fun materialDeliveryMockItems(): List<RentalHomeMaterialDelivery> = listOf(
+        RentalHomeMaterialDelivery(
+            id = "md-1",
+            title = "14 Ft Truck · 10 Items",
+            dateTimeLabel = "12 Aug 2026 · 10:30 AM",
+            pickupAddress = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
+            dropAddress = "9th Cross Road MG, Secunderabad 500094, TS IND",
+        ),
+        RentalHomeMaterialDelivery(
+            id = "md-2",
+            title = "Tata Ace · 6 Items",
+            dateTimeLabel = "14 Aug 2026 · 2:00 PM",
+            pickupAddress = "Plot 22 HITEC City Madhapur Hyderabad 500081 TS IND",
+            dropAddress = "Whitefield Main Road Bengaluru 560066 KA IND",
+        ),
+    )
 
     private fun buildIndependentMockState(
         l2bId: String,

@@ -16,7 +16,8 @@ object OnboardingRoutes {
     const val VENDOR_CATEGORY_SELECTION = "onboarding/vendor_category_selection"
     const val MATERIALS_VENDOR_TELL_US_ABOUT_YOURSELF = "onboarding/materials/tell_us"
     const val MATERIALS_VENDOR_KYC = "onboarding/materials/kyc"
-    const val MATERIALS_VENDOR_PROFILE_VERIFICATION = "onboarding/materials/profile_verification"
+    const val MATERIALS_VENDOR_PROFILE_VERIFICATION =
+        "onboarding/materials/profile_verification?kycSkipped={kycSkipped}"
     const val RENTAL_VENDOR_BASIC_INFO = "onboarding/rental/basic_info"
     const val RENTAL_MACHINE_LISTING =
         "onboarding/rental/machine_listing/{machineCount}/{isCompany}"
@@ -41,5 +42,8 @@ object OnboardingRoutes {
 
     fun operatorProfileVerification(kycSkipped: Boolean = false): String =
         "onboarding/operator/profile_verification?kycSkipped=$kycSkipped&persona=operator"
+
+    fun materialsVendorProfileVerification(kycSkipped: Boolean = false): String =
+        "onboarding/materials/profile_verification?kycSkipped=$kycSkipped"
 }
 

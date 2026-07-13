@@ -28,7 +28,9 @@ fun BillSummaryBlock(
     totalLabel: String,
     totalAmount: String,
     modifier: Modifier = Modifier,
+    boldTotal: Boolean = false,
 ) {
+    val totalWeight = if (boldTotal) FontWeight.SemiBold else FontWeight.Medium
     Column(modifier = modifier.fillMaxWidth()) {
         items.forEach { item ->
             BillSummaryRow(
@@ -43,7 +45,7 @@ fun BillSummaryBlock(
                 text = totalLabel,
                 style = L2BTheme.typography.subTitle.copy(
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = totalWeight,
                 ),
                 color = L2BColors.Neutral1,
                 modifier = Modifier.weight(1f),
@@ -52,7 +54,7 @@ fun BillSummaryBlock(
                 text = totalAmount,
                 style = L2BTheme.typography.subTitle.copy(
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = totalWeight,
                 ),
                 color = L2BColors.Neutral1,
             )

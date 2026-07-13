@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
 
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.core.designsystem.components.input.L2BOutlinedTextField
 
 import com.l2b.vendor.core.designsystem.theme.AppTheme
@@ -270,16 +271,12 @@ private fun RentalVendorKycContent(
 
 
 
-                KycDocumentUploadField(
-
-                    title = if (uiState.hasAadharCard) "Aadhar card uploaded" else "Upload Aadhar Card *",
-
+                L2BDocumentUploadField(
+                    label = "Upload Aadhar Card *",
                     uploaded = uiState.hasAadharCard,
-
+                    uploadedLabel = if (uiState.hasAadharCard) "Aadhar card uploaded" else null,
                     onClick = onAadharCardUploaded,
-
                     modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
-
                 )
 
 
@@ -300,16 +297,12 @@ private fun RentalVendorKycContent(
 
 
 
-                KycDocumentUploadField(
-
-                    title = if (uiState.hasPanCard) "PAN card uploaded" else "Upload PAN Card *",
-
+                L2BDocumentUploadField(
+                    label = "Upload PAN Card *",
                     uploaded = uiState.hasPanCard,
-
+                    uploadedLabel = if (uiState.hasPanCard) "PAN card uploaded" else null,
                     onClick = onPanCardUploaded,
-
                     modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
-
                 )
 
 
@@ -464,10 +457,10 @@ internal fun RentalKycBankFields(
 
 
 
-    KycDocumentUploadField(
-        title = "Upload Cancelled Check *",
+    L2BDocumentUploadField(
+        label = "Upload Cancelled Check *",
         uploaded = hasCancelledCheque,
-        uploadedFileName = cancelledChequeFileName,
+        uploadedLabel = cancelledChequeFileName,
         onClick = onCancelledChequeUploaded,
         modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
     )

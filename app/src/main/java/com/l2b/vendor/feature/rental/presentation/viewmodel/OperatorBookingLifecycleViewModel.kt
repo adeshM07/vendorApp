@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.l2b.vendor.app.R
 import com.l2b.vendor.core.ui.sheet.OdometerLogSamples
+import com.l2b.vendor.feature.rental.data.mock.RentalMaterialDeliveryBookingMockData
 import com.l2b.vendor.feature.rental.presentation.state.ActiveBookingMapOverlay
 import com.l2b.vendor.feature.rental.presentation.state.RentalUpcomingBookingListItem
 import com.l2b.vendor.feature.rental.presentation.state.RentalVendorUpcomingBookingListUiState
@@ -102,6 +103,30 @@ class OperatorBookingLifecycleViewModel @Inject constructor(
         _uiState.update { it.copy(showResumeTaskSuccessDialog = false) }
     }
 
+    fun onBookingCompleted(bookingId: String, showSuccessDialog: Boolean = true) {
+        _uiState.update { state ->
+            state.copy(
+                selectedTab = UpcomingBookingLifecycleTab.Completed,
+                showEndTaskSuccessDialog = showSuccessDialog,
+                bookings = state.bookings.map { booking ->
+                    if (booking.id != bookingId) {
+                        booking
+                    } else {
+                        booking.copy(
+                            lifecycleTab = UpcomingBookingLifecycleTab.Completed,
+                            initiallyExpanded = true,
+                            isTaskPaused = false,
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    fun onEndTaskSuccessAcknowledged() {
+        _uiState.update { it.copy(showEndTaskSuccessDialog = false) }
+    }
+
     private fun buildOperatorMockState(expandedBookingId: String? = null): RentalVendorUpcomingBookingListUiState {
         val address =
             "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094, TS IND"
@@ -110,6 +135,18 @@ class OperatorBookingLifecycleViewModel @Inject constructor(
 
         return RentalVendorUpcomingBookingListUiState(
             bookings = listOf(
+                RentalMaterialDeliveryBookingMockData.upcomingDelivery(
+                    id = "md-up-1",
+                    operatorName = "Samadhan",
+                    operatorIsSelf = true,
+                    showChangeOperator = false,
+                ),
+                RentalMaterialDeliveryBookingMockData.upcomingDelivery(
+                    id = "md-up-2",
+                    operatorName = "Samadhan",
+                    operatorIsSelf = true,
+                    showChangeOperator = false,
+                ),
                 RentalUpcomingBookingListItem(
                     id = "up-1",
                     title = "Tipper · 6 wheel",
@@ -151,6 +188,27 @@ class OperatorBookingLifecycleViewModel @Inject constructor(
                     machineImageRes = R.drawable.ic_upcoming_machine_bulldozer,
                     lifecycleTab = UpcomingBookingLifecycleTab.Upcoming,
                     initiallyExpanded = expandedBookingId == "up-3",
+                ),
+                RentalMaterialDeliveryBookingMockData.activeDelivery(
+                    id = "md-op-act-1",
+                    orderLabel = "#ORD-987654 · 05 items",
+                    amountLabel = "Amount Online Mode · 12 Aug 2026",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
+                ),
+                RentalMaterialDeliveryBookingMockData.activeDelivery(
+                    id = "md-op-act-2",
+                    orderLabel = "#ORD-987654 · 05 items",
+                    amountLabel = "Amount Online Mode · 12 Aug 2026",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
+                ),
+                RentalMaterialDeliveryBookingMockData.activeDelivery(
+                    id = "md-op-act-3",
+                    orderLabel = "#ORD-987654 · 05 items",
+                    amountLabel = "Amount Online Mode · 12 Aug 2026",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
                 ),
                 RentalUpcomingBookingListItem(
                     id = "act-1",
@@ -223,7 +281,10 @@ class OperatorBookingLifecycleViewModel @Inject constructor(
             } else {
                 state.copy(
                     selectedTab = when {
-                        expandedBookingId.startsWith("act-") -> UpcomingBookingLifecycleTab.Active
+                        expandedBookingId.startsWith("act-") ||
+                            expandedBookingId.startsWith("md-act-") ||
+                            expandedBookingId.startsWith("md-op-act-") ->
+                            UpcomingBookingLifecycleTab.Active
                         expandedBookingId.startsWith("comp-") -> UpcomingBookingLifecycleTab.Completed
                         else -> UpcomingBookingLifecycleTab.Upcoming
                     },

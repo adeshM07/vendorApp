@@ -9,7 +9,8 @@ import javax.inject.Singleton
 
 /**
  * In-memory onboarding decisions for the active rental vendor registration.
- * Persists self-operator eligibility from FR-VENDOR-004 until backend session exists.
+ * Persists self-operator eligibility from FR-VENDOR-004 and company vs individual
+ * vendor type until backend session exists.
  */
 @Singleton
 class RentalVendorOnboardingSession @Inject constructor() {
@@ -19,6 +20,17 @@ class RentalVendorOnboardingSession @Inject constructor() {
 
     private val _listedSkills = MutableStateFlow<List<RentalSkillEntry>>(emptyList())
     val listedSkills: StateFlow<List<RentalSkillEntry>> = _listedSkills.asStateFlow()
+
+    /** `true` = company rental vendor; `false` = individual rental vendor. */
+    private var _isRentalCompany: Boolean? = null
+    val isRentalCompany: Boolean?
+        get() = _isRentalCompany
+
+    fun setIsRentalCompany(isCompany: Boolean) {
+        _isRentalCompany = isCompany
+    }
+
+    fun isIndividualVendor(): Boolean = _isRentalCompany == false
 
     fun setSelfOperatorEligible(eligible: Boolean) {
         _selfOperatorEligible.value = eligible
@@ -31,5 +43,6 @@ class RentalVendorOnboardingSession @Inject constructor() {
     fun clear() {
         _selfOperatorEligible.value = null
         _listedSkills.value = emptyList()
+        _isRentalCompany = null
     }
 }

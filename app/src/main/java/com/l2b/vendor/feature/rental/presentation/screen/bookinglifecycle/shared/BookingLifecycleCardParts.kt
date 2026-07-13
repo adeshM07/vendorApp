@@ -73,6 +73,7 @@ fun BookingLifecycleScaffold(
     onHelpClick: () -> Unit,
     onTabSelected: (UpcomingBookingLifecycleTab) -> Unit,
     onCompletedBookingClick: (String) -> Unit,
+    onMaterialDeliveryCompletedOrderClick: (String) -> Unit = onCompletedBookingClick,
     upcomingCard: @Composable (RentalUpcomingBookingListItem) -> Unit,
     activeCard: @Composable (RentalUpcomingBookingListItem, onViewLogsClick: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
@@ -127,6 +128,7 @@ fun BookingLifecycleScaffold(
                     BookingLifecycleCompletedList(
                         bookings = uiState.filteredBookings,
                         onBookingClick = onCompletedBookingClick,
+                        onMaterialDeliveryCompletedClick = onMaterialDeliveryCompletedOrderClick,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -350,6 +352,7 @@ fun BookingMapPreview(
     modifier: Modifier = Modifier,
     overlay: ActiveBookingMapOverlay = ActiveBookingMapOverlay.GetDirection,
     timeRemainingLabel: String? = null,
+    distanceLabel: String? = null,
     onGetDirectionClick: () -> Unit = {},
     onTrackClick: () -> Unit = {},
 ) {
@@ -364,6 +367,25 @@ fun BookingMapPreview(
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
+        distanceLabel?.let { label ->
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(L2BDimens.spacingSm),
+                shape = RoundedCornerShape(L2BDimens.spacingSm),
+                color = L2BColors.Success1,
+            ) {
+                Text(
+                    text = label,
+                    style = L2BTheme.typography.subTitle,
+                    color = L2BColors.White,
+                    modifier = Modifier.padding(
+                        horizontal = L2BDimens.spacingSm,
+                        vertical = 6.dp,
+                    ),
+                )
+            }
+        }
         when (overlay) {
             ActiveBookingMapOverlay.TimeRemaining -> {
                 timeRemainingLabel?.let { label ->
@@ -551,22 +573,57 @@ fun BookingOperatorRow(
 private fun BookingLifecycleCompletedList(
     bookings: List<RentalUpcomingBookingListItem>,
     onBookingClick: (String) -> Unit,
+    onMaterialDeliveryCompletedClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val materialDeliveries = bookings.filter { it.isMaterialDelivery }
+    val equipmentBookings = bookings.filter { !it.isMaterialDelivery }
+
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(bottom = L2BDimens.spacingXl),
     ) {
+        if (materialDeliveries.isNotEmpty()) {
+            items(
+                count = materialDeliveries.size,
+                key = { index -> materialDeliveries[index].id },
+            ) { index ->
+                val booking = materialDeliveries[index]
+                MaterialDeliveryCompletedOrderCard(
+                    booking = booking,
+                    onClick = { onMaterialDeliveryCompletedClick(booking.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = L2BDimens.screenPadding)
+                        .padding(
+                            top = if (index == 0) L2BDimens.spacingMd else L2BDimens.spacingSm,
+                            bottom = if (index == materialDeliveries.lastIndex) {
+                                if (equipmentBookings.isEmpty()) 0.dp else L2BDimens.spacingMd
+                            } else {
+                                L2BDimens.spacingSm
+                            },
+                        ),
+                )
+            }
+        }
+        if (materialDeliveries.isNotEmpty() && equipmentBookings.isNotEmpty()) {
+            item {
+                HorizontalDivider(
+                    thickness = L2BDimens.inputFieldBorder,
+                    color = L2BColors.Neutral5,
+                )
+            }
+        }
         items(
-            count = bookings.size,
-            key = { index -> bookings[index].id },
+            count = equipmentBookings.size,
+            key = { index -> equipmentBookings[index].id },
         ) { index ->
-            val booking = bookings[index]
+            val booking = equipmentBookings[index]
             BookingCompletedListRow(
                 booking = booking,
                 onClick = { onBookingClick(booking.id) },
             )
-            if (index < bookings.lastIndex) {
+            if (index < equipmentBookings.lastIndex) {
                 HorizontalDivider(
                     thickness = L2BDimens.inputFieldBorder,
                     color = L2BColors.Neutral5,

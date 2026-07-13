@@ -7,9 +7,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,88 +31,227 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.l2b.vendor.core.designsystem.components.button.L2BOutlinedButton
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
-import com.l2b.vendor.core.designsystem.components.input.L2BNumericStepper
 import com.l2b.vendor.core.designsystem.components.input.L2BSearchField
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryStockFilter
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlinx.coroutines.coroutineScope
 
 internal object MaterialsInventoryItemLayout {
     val listGap = 12.dp
     val searchToListGap = 16.dp
     val filterButtonSize = 44.dp
     val filterButtonRadius = 8.dp
+    val filterChipsTopGap = 12.dp
     val itemImageSize = 48.dp
     val itemImageRadius = 8.dp
     val itemPadding = 12.dp
     val itemRadius = 12.dp
     val swipeActionWidth = 88.dp
     val swipeSettleDurationMs = 200
+    val statusDotSize = 8.dp
+    val sectionHeaderTopGap = 16.dp
+}
+
+private data class MaterialsInventoryCardPresentation(
+    val quantityAmount: String,
+    val quantityUnit: String,
+    val isInStock: Boolean,
+)
+
+private fun MaterialsInventoryItem.cardPresentation(): MaterialsInventoryCardPresentation {
+    val unit = when (id) {
+        "inv-cement" -> "Bags"
+        "inv-steel" -> "Tons"
+        "inv-pvc" -> "Piece"
+        else -> "Pieces"
+    }
+    val displayQuantity = when (id) {
+        "inv-cement" -> "50"
+        else -> quantity.toString()
+    }
+    return MaterialsInventoryCardPresentation(
+        quantityAmount = displayQuantity,
+        quantityUnit = unit,
+        isInStock = quantity > 0,
+    )
+}
+
+@Composable
+fun MaterialsInventoryAddProductButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    L2BOutlinedButton(
+        text = "+ Add Product",
+        onClick = onClick,
+        modifier = modifier.height(L2BDimens.buttonHeightSmall),
+        contentColor = L2BColors.Neutral1,
+        textStyle = L2BTheme.typography.title.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
+@Composable
+fun MaterialsInventoryCatalogHeader(
+    onSeeAllClick: () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "All Material Inventory",
+            style = L2BTheme.typography.subTitle.copy(fontWeight = FontWeight.SemiBold),
+            color = L2BColors.Neutral1,
+        )
+        Text(
+            text = "See All",
+            style = L2BTheme.typography.subHeading.copy(fontWeight = FontWeight.Medium),
+            color = L2BColors.Success1,
+            modifier = Modifier.clickable(onClick = onSeeAllClick),
+        )
+    }
 }
 
 @Composable
 fun MaterialsInventorySearchRow(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    onFilterClick: () -> Unit,
+    selectedFilter: MaterialsInventoryStockFilter,
+    onFilterSelected: (MaterialsInventoryStockFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(L2BDimens.spacingSm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        L2BSearchField(
-            value = searchQuery,
-            onValueChange = onSearchQueryChange,
-            placeholder = "Search Item..",
-            modifier = Modifier.weight(1f),
-        )
-        Surface(
-            onClick = onFilterClick,
-            modifier = Modifier.size(MaterialsInventoryItemLayout.filterButtonSize),
-            shape = RoundedCornerShape(MaterialsInventoryItemLayout.filterButtonRadius),
-            color = L2BColors.White,
-            border = BorderStroke(L2BDimens.inputFieldBorder, L2BColors.Neutral5),
+    var filterChipsVisible by remember { mutableStateOf(false) }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(L2BDimens.spacingSm),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Outlined.FilterList,
-                    contentDescription = "Filter",
-                    tint = L2BColors.Neutral1,
-                )
+            L2BSearchField(
+                value = searchQuery,
+                onValueChange = onSearchQueryChange,
+                placeholder = "Search material",
+                modifier = Modifier.weight(1f),
+            )
+            Surface(
+                onClick = { filterChipsVisible = !filterChipsVisible },
+                modifier = Modifier.size(MaterialsInventoryItemLayout.filterButtonSize),
+                shape = RoundedCornerShape(MaterialsInventoryItemLayout.filterButtonRadius),
+                color = if (filterChipsVisible) L2BColors.Primary5 else L2BColors.White,
+                border = BorderStroke(L2BDimens.inputFieldBorder, L2BColors.Neutral5),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Outlined.FilterList,
+                        contentDescription = "Filter",
+                        tint = L2BColors.Neutral1,
+                    )
+                }
             }
+        }
+        if (filterChipsVisible) {
+            MaterialsInventoryStockFilterChips(
+                selectedFilter = selectedFilter,
+                onFilterSelected = onFilterSelected,
+                modifier = Modifier.padding(top = MaterialsInventoryItemLayout.filterChipsTopGap),
+            )
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun MaterialsInventoryStockFilterChips(
+    selectedFilter: MaterialsInventoryStockFilter,
+    onFilterSelected: (MaterialsInventoryStockFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val chipShape = RoundedCornerShape(L2BDimens.pillTabHeight / 2)
+    val scrollState = rememberScrollState()
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(scrollState),
+        horizontalArrangement = Arrangement.spacedBy(L2BDimens.spacingSm),
+    ) {
+        MaterialsInventoryStockFilter.entries.forEach { filter ->
+            val selected = filter == selectedFilter
+            FilterChip(
+                selected = selected,
+                onClick = { onFilterSelected(filter) },
+                modifier = Modifier.height(L2BDimens.pillTabHeight),
+                shape = chipShape,
+                label = {
+                    Text(
+                        text = filter.label,
+                        style = if (selected) {
+                            L2BTheme.typography.switcher
+                        } else {
+                            L2BTheme.typography.subTitle
+                        },
+                        color = if (selected) L2BColors.Neutral1 else L2BColors.Neutral3,
+                    )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = L2BColors.White,
+                    labelColor = L2BColors.Neutral3,
+                    selectedContainerColor = L2BColors.Primary5,
+                    selectedLabelColor = L2BColors.Neutral1,
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = selected,
+                    borderColor = L2BColors.Neutral5,
+                    selectedBorderColor = Color.Transparent,
+                    disabledBorderColor = L2BColors.Neutral5,
+                    borderWidth = L2BDimens.inputFieldBorder,
+                    selectedBorderWidth = L2BDimens.inputFieldBorder,
+                ),
+            )
+        }
+    }
+}
+
 @Composable
 fun MaterialsInventorySwipeableItem(
     item: MaterialsInventoryItem,
@@ -119,8 +259,7 @@ fun MaterialsInventorySwipeableItem(
     onRevealRequest: () -> Unit,
     onHideRequest: () -> Unit,
     onDeleteClick: () -> Unit,
-    onIncrementQuantity: () -> Unit,
-    onDecrementQuantity: () -> Unit,
+    onItemClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -195,7 +334,7 @@ fun MaterialsInventorySwipeableItem(
                 .offset { IntOffset(offsetX.value.roundToInt(), 0) }
                 .clip(foregroundShape)
                 .background(
-                    color = if (item.hasQuantityWarning) L2BColors.Danger4 else L2BColors.White,
+                    color = L2BColors.White,
                     shape = foregroundShape,
                 )
                 .border(
@@ -204,37 +343,45 @@ fun MaterialsInventorySwipeableItem(
                     shape = foregroundShape,
                 )
                 .pointerInput(revealed, actionWidthPx) {
-                    detectHorizontalDragGestures(
-                        onDragEnd = {
-                            scope.launch {
-                                val shouldReveal = -offsetX.value > actionWidthPx / 2f
-                                if (shouldReveal) onRevealRequest() else onHideRequest()
-                                offsetX.animateTo(
-                                    targetValue = if (shouldReveal) -actionWidthPx else 0f,
-                                    animationSpec = tween(MaterialsInventoryItemLayout.swipeSettleDurationMs),
-                                )
-                            }
-                        },
-                        onHorizontalDrag = { _, dragAmount ->
-                            scope.launch {
-                                offsetX.snapTo(
-                                    (offsetX.value + dragAmount).coerceIn(-actionWidthPx, 0f),
-                                )
-                            }
-                        },
-                    )
+                    coroutineScope {
+                        launch {
+                            detectTapGestures(
+                                onTap = {
+                                    if (revealed) {
+                                        onHideRequest()
+                                    } else {
+                                        onItemClick()
+                                    }
+                                },
+                                onLongPress = { onRevealRequest() },
+                            )
+                        }
+                        launch {
+                            detectHorizontalDragGestures(
+                                onDragEnd = {
+                                    scope.launch {
+                                        val shouldReveal = -offsetX.value > actionWidthPx / 2f
+                                        if (shouldReveal) onRevealRequest() else onHideRequest()
+                                        offsetX.animateTo(
+                                            targetValue = if (shouldReveal) -actionWidthPx else 0f,
+                                            animationSpec = tween(MaterialsInventoryItemLayout.swipeSettleDurationMs),
+                                        )
+                                    }
+                                },
+                                onHorizontalDrag = { _, dragAmount ->
+                                    scope.launch {
+                                        offsetX.snapTo(
+                                            (offsetX.value + dragAmount).coerceIn(-actionWidthPx, 0f),
+                                        )
+                                    }
+                                },
+                            )
+                        }
+                    }
                 }
-                .combinedClickable(
-                    onClick = { if (revealed) onHideRequest() },
-                    onLongClick = onRevealRequest,
-                )
                 .padding(MaterialsInventoryItemLayout.itemPadding),
         ) {
-            MaterialsInventoryItemContent(
-                item = item,
-                onIncrementQuantity = onIncrementQuantity,
-                onDecrementQuantity = onDecrementQuantity,
-            )
+            MaterialsInventoryItemContent(item = item)
         }
     }
 }
@@ -242,10 +389,12 @@ fun MaterialsInventorySwipeableItem(
 @Composable
 private fun MaterialsInventoryItemContent(
     item: MaterialsInventoryItem,
-    onIncrementQuantity: () -> Unit,
-    onDecrementQuantity: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val presentation = item.cardPresentation()
+    val statusDotColor = if (presentation.isInStock) L2BColors.Success1 else L2BColors.Danger1
+    val statusLabel = if (presentation.isInStock) "In stock" else "Out of Stock"
+
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -279,11 +428,48 @@ private fun MaterialsInventoryItemContent(
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
-        L2BNumericStepper(
-            value = item.quantity,
-            onIncrement = onIncrementQuantity,
-            onDecrement = onDecrementQuantity,
-        )
+        Column(
+            horizontalAlignment = Alignment.End,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(MaterialsInventoryItemLayout.statusDotSize)
+                        .clip(CircleShape)
+                        .background(statusDotColor),
+                )
+                Text(
+                    text = statusLabel,
+                    style = L2BTheme.typography.subHeading,
+                    color = L2BColors.Neutral3,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(
+                        SpanStyle(
+                            fontWeight = FontWeight.SemiBold,
+                            color = L2BColors.Neutral1,
+                        ),
+                    ) {
+                        append(presentation.quantityAmount)
+                    }
+                    withStyle(
+                        SpanStyle(
+                            fontWeight = FontWeight.Normal,
+                            color = L2BColors.Neutral3,
+                        ),
+                    ) {
+                        append("/${presentation.quantityUnit}")
+                    }
+                },
+                style = L2BTheme.typography.subHeading,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
     }
 }
 

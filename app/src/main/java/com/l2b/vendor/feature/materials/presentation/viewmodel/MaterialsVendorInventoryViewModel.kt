@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.l2b.vendor.feature.materials.data.mock.MaterialsInventoryMockData
 import com.l2b.vendor.feature.materials.data.session.MaterialsInventorySession
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryDeletePrompt
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryStockFilter
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsVendorInventoryUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,8 +49,8 @@ class MaterialsVendorInventoryViewModel @Inject constructor(
         _uiState.update { it.copy(searchQuery = query) }
     }
 
-    fun onFilterClick() {
-        // TODO: filter behavior TBD (FR-MAT-008).
+    fun onStockFilterSelected(filter: MaterialsInventoryStockFilter) {
+        _uiState.update { it.copy(stockFilter = filter) }
     }
 
     fun onRevealItemRequest(itemId: String) {

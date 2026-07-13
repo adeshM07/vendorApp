@@ -10,8 +10,9 @@ object AppDevFlags {
     /**
      * When `true`, app opens with a short splash then Materials Home (skips onboarding).
      * Onboarding graph remains registered; only the entry route is bypassed for dev testing.
+     * Set back to `false` to reconnect the full onboarding flow.
      */
-    const val START_ON_MATERIALS_HOME_FOR_TESTING = true
+    const val START_ON_MATERIALS_HOME_FOR_TESTING = false
 
     /**
      * When `true`, app opens with a short splash then Operator Home (skips onboarding).
@@ -24,6 +25,15 @@ object AppDevFlags {
 
     /** Set to `true` to re-enable global Quick Booking takeover (FR-VENDOR-012). */
     const val QUICK_BOOKING_TAKEOVER_ENABLED = true
+
+    /** Set to `true` to surface Material Delivery request takeover for all rental vendors on Home. */
+    const val DELIVERY_REQUEST_TAKEOVER_ENABLED = true
+
+    /**
+     * Dev-only: when [START_ON_RENTAL_HOME_FOR_TESTING] is `true`, seed an individual
+     * rental vendor session (not a company) so Home reflects solo-vendor flows.
+     */
+    const val RENTAL_INDIVIDUAL_VENDOR_FOR_TESTING = false
 
     /** Set to `true` to re-enable Materials vendor urgent-order Quick Booking takeover. */
     const val MATERIALS_QUICK_ORDER_TAKEOVER_ENABLED = true

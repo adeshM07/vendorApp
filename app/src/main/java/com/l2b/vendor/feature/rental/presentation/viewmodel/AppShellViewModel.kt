@@ -28,6 +28,14 @@ import com.l2b.vendor.feature.rental.data.session.OperatorBookingIntakeSession
 
 import com.l2b.vendor.feature.rental.data.session.QuickBookingSession
 
+import com.l2b.vendor.feature.onboarding.data.session.RentalVendorOnboardingSession
+
+import com.l2b.vendor.feature.rental.data.mock.AssignVehicleMockData
+
+import com.l2b.vendor.feature.rental.data.mock.RentalDeliveryRequestMockData
+
+import com.l2b.vendor.feature.rental.data.session.RentalDeliveryRequestSession
+
 import com.l2b.vendor.feature.rental.presentation.state.AssignMachineSheetSource
 
 import com.l2b.vendor.feature.rental.presentation.state.AssignMachineSheetUiState
@@ -39,6 +47,12 @@ import com.l2b.vendor.feature.rental.presentation.state.ExtensionRequest
 import com.l2b.vendor.feature.rental.presentation.state.QuickBookingIntakeAudience
 
 import com.l2b.vendor.feature.rental.presentation.state.QuickBookingRequest
+
+import com.l2b.vendor.feature.rental.presentation.state.AssignVehicleSheetUiState
+
+import com.l2b.vendor.feature.rental.presentation.state.AssignableDeliveryVehicle
+
+import com.l2b.vendor.feature.rental.presentation.state.RentalDeliveryRequest
 
 import kotlinx.coroutines.Job
 
@@ -72,6 +86,8 @@ class AppShellViewModel @Inject constructor(
 
     private val quickBookingSession: QuickBookingSession,
 
+    private val deliveryRequestSession: RentalDeliveryRequestSession,
+
     private val materialsQuickOrderSession: MaterialsQuickOrderSession,
 
     private val extensionRequestSession: ExtensionRequestSession,
@@ -79,6 +95,8 @@ class AppShellViewModel @Inject constructor(
     private val operatorBookingIntakeSession: OperatorBookingIntakeSession,
 
     private val operatorOnboardingSession: OperatorOnboardingSession,
+
+    private val rentalVendorOnboardingSession: RentalVendorOnboardingSession,
 
 ) : ViewModel() {
 
@@ -101,6 +119,34 @@ class AppShellViewModel @Inject constructor(
     val isQuickBookingTakeoverVisible: StateFlow<Boolean> =
 
         quickBookingSession.isTakeoverVisible.stateIn(
+
+            scope = viewModelScope,
+
+            started = SharingStarted.WhileSubscribed(5_000),
+
+            initialValue = false,
+
+        )
+
+
+
+    val deliveryRequests: StateFlow<List<RentalDeliveryRequest>> =
+
+        deliveryRequestSession.pendingRequests.stateIn(
+
+            scope = viewModelScope,
+
+            started = SharingStarted.WhileSubscribed(5_000),
+
+            initialValue = emptyList(),
+
+        )
+
+
+
+    val isDeliveryRequestTakeoverVisible: StateFlow<Boolean> =
+
+        deliveryRequestSession.isTakeoverVisible.stateIn(
 
             scope = viewModelScope,
 
@@ -166,6 +212,14 @@ class AppShellViewModel @Inject constructor(
 
 
 
+    private val _assignVehicleState = MutableStateFlow<AssignVehicleSheetUiState?>(null)
+
+    val assignVehicleState: StateFlow<AssignVehicleSheetUiState?> =
+
+        _assignVehicleState.asStateFlow()
+
+
+
     private var devExtensionDialogJob: Job? = null
 
 
@@ -190,6 +244,16 @@ class AppShellViewModel @Inject constructor(
 
     fun onRentalHomeVisibleForDevTest() {
 
+        if (AppDevFlags.DELIVERY_REQUEST_TAKEOVER_ENABLED) {
+
+            deliveryRequestSession.seedPendingRequests(
+
+                requests = RentalDeliveryRequestMockData.pendingRequests(),
+
+            )
+
+        }
+
         if (AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED) {
 
             quickBookingSession.seedPendingRequests(
@@ -202,7 +266,9 @@ class AppShellViewModel @Inject constructor(
 
         }
 
-        if (!AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED &&
+        if (!AppDevFlags.DELIVERY_REQUEST_TAKEOVER_ENABLED &&
+
+            !AppDevFlags.QUICK_BOOKING_TAKEOVER_ENABLED &&
 
             AppDevFlags.EXTENSION_REQUEST_DIALOG_DEV_TEST_ENABLED
 
@@ -244,11 +310,15 @@ class AppShellViewModel @Inject constructor(
 
         quickBookingSession.clear()
 
+        deliveryRequestSession.clear()
+
         materialsQuickOrderSession.clear()
 
         extensionRequestSession.clear()
 
         _assignMachineState.value = null
+
+        _assignVehicleState.value = null
 
     }
 
@@ -291,6 +361,14 @@ class AppShellViewModel @Inject constructor(
 
 
 
+    fun onDismissDeliveryRequestOverlay() {
+
+        deliveryRequestSession.dismissOverlay()
+
+    }
+
+
+
     fun onDismissMaterialsQuickOrderOverlay() {
 
         materialsQuickOrderSession.dismissOverlay()
@@ -326,6 +404,50 @@ class AppShellViewModel @Inject constructor(
         }
 
         quickBookingSession.removeRequest(requestId)
+
+    }
+
+    fun onQuickBookingExpired(requestId: String) {
+        if (_assignMachineState.value?.requestId == requestId) {
+            _assignMachineState.value = null
+        }
+        quickBookingSession.removeRequest(requestId)
+    }
+
+
+
+    fun onDeliveryRequestDecline(requestId: String) {
+
+        if (_assignVehicleState.value?.requestId == requestId) {
+
+            _assignVehicleState.value = null
+
+        }
+
+        deliveryRequestSession.removeRequest(requestId)
+
+    }
+
+
+
+    fun onDeliveryRequestAccept(requestId: String) {
+
+        val request = deliveryRequests.value.find { it.id == requestId } ?: return
+
+        val isRentalCompany = rentalVendorOnboardingSession.isRentalCompany ?: true
+
+        openAssignVehicleSheet(
+
+            requestId = requestId,
+
+            request = request,
+
+            vehicles = AssignVehicleMockData.vehiclesForRequest(
+                request = request,
+                isRentalCompany = isRentalCompany,
+            ),
+
+        )
 
     }
 
@@ -528,6 +650,128 @@ class AppShellViewModel @Inject constructor(
         _assignMachineState.value = null
 
         quickBookingSession.removeRequest(requestId)
+
+    }
+
+
+
+    private fun openAssignVehicleSheet(
+
+        requestId: String,
+
+        request: RentalDeliveryRequest,
+
+        vehicles: List<AssignableDeliveryVehicle>,
+
+    ) {
+
+        _assignVehicleState.value = AssignVehicleSheetUiState(
+
+            requestId = requestId,
+
+            selectedVehicleSummary = AssignVehicleMockData.vehicleSummaryFor(request),
+
+            vehicles = vehicles,
+
+            selectedVehicleId = vehicles.firstOrNull()?.id,
+
+            selectedDriverByVehicleId = AssignVehicleSheetUiState.initialSelections(vehicles),
+
+        )
+
+    }
+
+
+
+    fun onAssignVehicleDismiss() {
+
+        _assignVehicleState.value = null
+
+    }
+
+
+
+    fun onAssignVehicleSkip() {
+
+        finalizeDeliveryRequestAccept()
+
+    }
+
+
+
+    fun onAssignVehicleSelected(vehicleId: String) {
+
+        _assignVehicleState.update { state ->
+
+            state ?: return
+
+            val vehicle = state.vehicles.find { it.id == vehicleId }
+
+            val defaultDriverId = state.selectedDriverByVehicleId[vehicleId]
+
+                ?: vehicle?.defaultDriverId
+
+            state.copy(
+
+                selectedVehicleId = vehicleId,
+
+                selectedDriverByVehicleId = if (defaultDriverId != null) {
+
+                    state.selectedDriverByVehicleId + (vehicleId to defaultDriverId)
+
+                } else {
+
+                    state.selectedDriverByVehicleId
+
+                },
+
+            )
+
+        }
+
+    }
+
+
+
+    fun onAssignVehicleDriverSelected(vehicleId: String, driverId: String) {
+
+        _assignVehicleState.update { state ->
+
+            state?.copy(
+
+                selectedVehicleId = vehicleId,
+
+                selectedDriverByVehicleId = state.selectedDriverByVehicleId + (vehicleId to driverId),
+
+            )
+
+        }
+
+    }
+
+
+
+    fun onAssignVehicleConfirm() {
+
+        val state = _assignVehicleState.value ?: return
+
+        if (!state.isConfirmEnabled) return
+
+        // TODO: persist vehicle/driver assignment for material delivery via API.
+
+        finalizeDeliveryRequestAccept()
+
+    }
+
+
+
+    private fun finalizeDeliveryRequestAccept() {
+
+        val requestId = _assignVehicleState.value?.requestId ?: return
+
+        _assignVehicleState.value = null
+
+        deliveryRequestSession.removeRequest(requestId)
 
     }
 

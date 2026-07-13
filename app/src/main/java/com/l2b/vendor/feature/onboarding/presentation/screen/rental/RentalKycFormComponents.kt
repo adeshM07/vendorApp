@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -61,8 +60,6 @@ internal object RentalKycLayout {
     val bottomBarPaddingBottom = 24.dp
     val dropdownLabelToChevron = 12.dp
     val dropdownMenuGap = 1.dp
-    val uploadHintTop = 2.dp
-    val uploadIconSize = 22.dp
     val onboardingProgress = 0.85f
 }
 
@@ -96,18 +93,6 @@ internal object RentalKycTypography {
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         lineHeight = 18.sp,
-    )
-    val uploadTitle = TextStyle(
-        fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
-    )
-    val uploadHint = TextStyle(
-        fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
     )
 }
 
@@ -260,61 +245,6 @@ internal fun KycExposedDropdown(
                 )
             }
         }
-    }
-}
-
-@Composable
-internal fun KycDocumentUploadField(
-    title: String,
-    uploaded: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    uploadedFileName: String? = null,
-) {
-    val displayTitle = when {
-        uploaded && !uploadedFileName.isNullOrBlank() -> uploadedFileName
-        uploaded -> title
-        else -> title
-    }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(L2BDimens.inputFieldHeight)
-            .clip(L2BShapes.inputField)
-            .border(
-                width = L2BDimens.inputFieldBorder,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral5,
-                shape = L2BShapes.inputField,
-            )
-            .background(L2BColors.White)
-            .clickable(onClick = onClick)
-            .padding(L2BDimens.inputFieldPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = displayTitle,
-                style = RentalKycTypography.uploadTitle,
-                color = if (uploaded) L2BColors.Neutral1 else L2BColors.Neutral4,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!uploaded) {
-                Text(
-                    text = "( upto 6mb jpeg, pdf )",
-                    style = RentalKycTypography.uploadHint,
-                    color = L2BColors.Neutral4,
-                    modifier = Modifier.padding(top = RentalKycLayout.uploadHintTop),
-                )
-            }
-        }
-        Icon(
-            imageVector = Icons.Outlined.FileUpload,
-            contentDescription = "Upload document",
-            tint = if (uploaded) L2BColors.Neutral3 else L2BColors.Neutral3,
-            modifier = Modifier.size(RentalKycLayout.uploadIconSize),
-        )
     }
 }
 

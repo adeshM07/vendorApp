@@ -16,9 +16,17 @@ import com.l2b.vendor.core.navigation.routes.AppRoutes
 import com.l2b.vendor.core.navigation.routes.OnboardingRoutes
 import com.l2b.vendor.feature.materials.presentation.screen.MaterialsVendorHomeScreen
 import com.l2b.vendor.feature.materials.presentation.screen.MaterialsVendorInventoryScreen
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsVendorAddProductScreen
+import com.l2b.vendor.feature.materials.presentation.screen.lifecycle.MaterialsVendorActiveOrderDetailScreen
+import com.l2b.vendor.feature.materials.presentation.screen.lifecycle.MaterialsVendorActiveOrderTrackScreen
+import com.l2b.vendor.feature.materials.presentation.screen.lifecycle.MaterialsVendorSelectVehicleScreen
 import com.l2b.vendor.feature.materials.presentation.screen.lifecycle.MaterialsVendorOrderLifecycleScreen
 import com.l2b.vendor.feature.materials.presentation.screen.completed.MaterialsVendorCompletedOrderDetailScreen
 import com.l2b.vendor.feature.materials.presentation.screen.taxation.MaterialsVendorTaxationScreen
+import com.l2b.vendor.feature.materials.presentation.screen.earning.MaterialsVendorEarningHistoryScreen
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningTransactionFilter
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsVendorProductDetailScreen
+import com.l2b.vendor.feature.onboarding.presentation.screen.rental.RentalMachineListingScreen
 import com.l2b.vendor.feature.onboarding.presentation.screen.splash.SplashScreen
 import com.l2b.vendor.feature.rental.presentation.screen.completed.RentalVendorCompletedBookingDetailScreen
 import com.l2b.vendor.feature.rental.presentation.screen.earning.RentalVendorAddMoneyScreen
@@ -31,7 +39,11 @@ import com.l2b.vendor.feature.rental.presentation.state.EarningWalletQuickAction
 import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.operator.OperatorBookingLifecycleScreen
 import com.l2b.vendor.feature.rental.presentation.screen.pausetask.OperatorPauseTaskScreen
 import com.l2b.vendor.feature.rental.presentation.screen.resumetask.OperatorResumeTaskScreen
+import com.l2b.vendor.feature.rental.presentation.screen.starttask.OperatorEndTaskGpsLocationScreen
+import com.l2b.vendor.feature.rental.presentation.screen.starttask.OperatorStartTaskGpsLocationScreen
 import com.l2b.vendor.feature.rental.presentation.screen.starttask.OperatorStartTaskScreen
+import com.l2b.vendor.feature.rental.presentation.screen.endtask.OperatorEndTaskScreen
+import com.l2b.vendor.feature.rental.data.session.OperatorEndTaskSession
 import com.l2b.vendor.feature.rental.data.session.OperatorPauseTaskSession
 import com.l2b.vendor.feature.rental.data.session.OperatorResumeTaskSession
 import com.l2b.vendor.feature.onboarding.presentation.screen.operator.OperatorSkillsListingScreen
@@ -47,13 +59,15 @@ import com.l2b.vendor.feature.helplegal.presentation.screen.TermsAndServicesScre
 import com.l2b.vendor.feature.helplegal.presentation.screen.ReferAndEarnScreen
 import com.l2b.vendor.feature.helplegal.presentation.screen.RaiseSupportTicketScreen
 import com.l2b.vendor.feature.helplegal.presentation.screen.TicketHistoryScreen
-import com.l2b.vendor.feature.rental.presentation.screen.kyc.RentalVendorKycScreen
+import com.l2b.vendor.feature.rental.presentation.screen.kyc.RentalVendorKycViewScreen
 import com.l2b.vendor.feature.rental.presentation.screen.language.RentalVendorLanguageScreen
 import com.l2b.vendor.feature.rental.presentation.screen.notification.RentalVendorNotificationScreen
 import com.l2b.vendor.feature.rental.presentation.screen.settings.RentalVendorSettingsScreen
 import com.l2b.vendor.feature.rental.presentation.screen.team.InviteTeamMemberScreen
 import com.l2b.vendor.feature.rental.presentation.screen.team.ManageTeamScreen
 import com.l2b.vendor.feature.rental.presentation.screen.team.TeamMemberDetailScreen
+import com.l2b.vendor.feature.rental.presentation.screen.materialdelivery.RentalVendorMaterialDeliveryActiveOrderDetailScreen
+import com.l2b.vendor.feature.rental.presentation.screen.materialdelivery.RentalVendorMaterialDeliveryCompletedOrderDetailScreen
 import com.l2b.vendor.feature.rental.presentation.screen.upcoming.RentalVendorUpcomingBookingListScreen
 
 /** Short splash before Home for returning logged-in vendors. */
@@ -163,6 +177,12 @@ fun AppNavHost(
                 onSeeAllUpcomingOrders = {
                     navController.navigate(AppRoutes.materialsOrderLifecycle())
                 },
+                onCompletedOrderClick = { orderId ->
+                    navController.navigate(AppRoutes.materialsCompletedOrderDetail(orderId))
+                },
+                onActiveOrderClick = { orderId ->
+                    navController.navigate(AppRoutes.materialsActiveOrderDetail(orderId))
+                },
                 onAccountClick = {
                     navController.navigate(AppRoutes.RENTAL_ACCOUNT)
                 },
@@ -199,8 +219,17 @@ fun AppNavHost(
                 onWithdrawClick = {
                     navController.navigate(AppRoutes.RENTAL_WITHDRAW_MONEY)
                 },
+                onAddProductClick = {
+                    navController.navigate(AppRoutes.materialsAddProduct())
+                },
+                onProductClick = { productId ->
+                    navController.navigate(AppRoutes.materialsProductDetail(productId))
+                },
                 onLogoutClick = {
                     navigationViewModel.onLogout(onSessionEnded)
+                },
+                onSeeAllEarningTransactionsClick = { filter ->
+                    navController.navigate(AppRoutes.materialsEarningHistory(filter))
                 },
             )
         }
@@ -219,6 +248,50 @@ fun AppNavHost(
                 onHelpClick = { navController.navigate(AppRoutes.HELP_SUPPORT) },
                 onCompletedOrderClick = { orderId ->
                     navController.navigate(AppRoutes.materialsCompletedOrderDetail(orderId))
+                },
+                onActiveOrderClick = { orderId ->
+                    navController.navigate(AppRoutes.materialsActiveOrderDetail(orderId))
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.MATERIALS_ACTIVE_ORDER_DETAIL,
+            arguments = listOf(
+                navArgument("orderId") { type = NavType.StringType },
+            ),
+        ) {
+            MaterialsVendorActiveOrderDetailScreen(
+                onBackClick = { navController.popBackStack() },
+                onHelpClick = { navController.navigate(AppRoutes.HELP_SUPPORT) },
+                onNavigateToSelectVehicle = { orderId ->
+                    navController.navigate(AppRoutes.materialsSelectVehicle(orderId))
+                },
+                onNavigateToTrack = { orderId ->
+                    navController.navigate(AppRoutes.materialsActiveOrderTrack(orderId))
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.MATERIALS_ACTIVE_ORDER_TRACK,
+            arguments = listOf(
+                navArgument("orderId") { type = NavType.StringType },
+            ),
+        ) {
+            MaterialsVendorActiveOrderTrackScreen(
+                onBackClick = { navController.popBackStack() },
+                onHelpClick = { navController.navigate(AppRoutes.HELP_SUPPORT) },
+            )
+        }
+        composable(
+            route = AppRoutes.MATERIALS_SELECT_VEHICLE,
+            arguments = listOf(
+                navArgument("orderId") { type = NavType.StringType },
+            ),
+        ) {
+            MaterialsVendorSelectVehicleScreen(
+                onBackClick = { navController.popBackStack() },
+                onVehicleConfirmed = { _, _ ->
+                    navController.popBackStack()
                 },
             )
         }
@@ -245,11 +318,64 @@ fun AppNavHost(
                         launchSingleTop = true
                     }
                 },
+                onAddProductClick = {
+                    navController.navigate(AppRoutes.materialsAddProduct())
+                },
+                onProductClick = { productId ->
+                    navController.navigate(AppRoutes.materialsProductDetail(productId))
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.MATERIALS_VENDOR_PRODUCT_DETAIL,
+            arguments = listOf(
+                navArgument("productId") { type = NavType.StringType },
+            ),
+        ) { backStackEntry ->
+            val productId = backStackEntry.arguments?.getString("productId").orEmpty()
+            MaterialsVendorProductDetailScreen(
+                productId = productId,
+                onBack = { navController.popBackStack() },
+                onEdit = {
+                    navController.navigate(AppRoutes.materialsAddProduct(edit = true))
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.MATERIALS_VENDOR_ADD_PRODUCT,
+            arguments = listOf(
+                navArgument("edit") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
+        ) { backStackEntry ->
+            val isEditMode = backStackEntry.arguments?.getBoolean("edit") ?: false
+            MaterialsVendorAddProductScreen(
+                isEditMode = isEditMode,
+                onBack = { navController.popBackStack() },
+                onSave = { navController.popBackStack() },
             )
         }
         composable(AppRoutes.MATERIALS_VENDOR_TAXATION) {
             MaterialsVendorTaxationScreen(
                 onBackClick = { navController.popBackStack() },
+            )
+        }
+        composable(
+            route = AppRoutes.MATERIALS_EARNING_HISTORY,
+            arguments = listOf(
+                navArgument("filter") { type = NavType.StringType },
+            ),
+        ) { backStackEntry ->
+            val filterName = backStackEntry.arguments?.getString("filter")
+            val filter = MaterialsEarningTransactionFilter.entries
+                .firstOrNull { it.name == filterName }
+                ?: MaterialsEarningTransactionFilter.All
+            MaterialsVendorEarningHistoryScreen(
+                filter = filter,
+                onBackClick = { navController.popBackStack() },
+                onHelpClick = { navController.navigate(AppRoutes.HELP_SUPPORT) },
             )
         }
         composable(AppRoutes.RENTAL_VENDOR_HOME) {
@@ -293,6 +419,9 @@ fun AppNavHost(
                 onManageTeamClick = {
                     navController.navigate(AppRoutes.RENTAL_MANAGE_TEAM)
                 },
+                onAddMachineClick = {
+                    navController.navigate(AppRoutes.rentalAddMachine(machineCount = 1, isCompany = true))
+                },
                 onPoliciesClick = {
                     navController.navigate(AppRoutes.POLICIES)
                 },
@@ -314,6 +443,9 @@ fun AppNavHost(
             }
             OperatorHomeScreen(
                 onSeeAllUpcomingOrders = {
+                    navController.navigate(AppRoutes.operatorBookingLifecycle())
+                },
+                onSeeAllMaterialDeliveries = {
                     navController.navigate(AppRoutes.operatorBookingLifecycle())
                 },
                 onViewOrderDetails = { orderId ->
@@ -355,14 +487,68 @@ fun AppNavHost(
                 onCompletedBookingClick = { bookingId ->
                     navController.navigate(AppRoutes.completedBookingDetail(bookingId))
                 },
+                onMaterialDeliveryActiveOrderClick = { orderId ->
+                    navController.navigate(AppRoutes.rentalMaterialDeliveryActiveOrderDetail(orderId))
+                },
                 onStartTaskClick = { bookingId ->
-                    navController.navigate(AppRoutes.operatorStartTask(bookingId))
+                    navController.navigate(AppRoutes.operatorStartTaskGps(bookingId))
                 },
                 onPauseTaskClick = { bookingId ->
                     navController.navigate(AppRoutes.operatorPauseTask(bookingId))
                 },
                 onResumeTaskClick = { bookingId ->
                     navController.navigate(AppRoutes.operatorResumeTask(bookingId))
+                },
+                onEndTaskClick = { bookingId ->
+                    navController.navigate(AppRoutes.operatorEndTaskGps(bookingId))
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.OPERATOR_END_TASK_GPS,
+            arguments = listOf(
+                navArgument("bookingId") { type = NavType.StringType },
+            ),
+        ) { backStackEntry ->
+            val bookingId = backStackEntry.arguments?.getString("bookingId").orEmpty()
+            OperatorEndTaskGpsLocationScreen(
+                bookingId = bookingId,
+                onBackClick = { navController.popBackStack() },
+                onContinueClick = { id ->
+                    navController.navigate(AppRoutes.operatorEndTask(id)) {
+                        popUpTo(AppRoutes.OPERATOR_END_TASK_GPS) { inclusive = true }
+                    }
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.OPERATOR_END_TASK,
+            arguments = listOf(
+                navArgument("bookingId") { type = NavType.StringType },
+            ),
+        ) {
+            OperatorEndTaskScreen(
+                onCloseClick = { navController.popBackStack() },
+                onOtpVerified = { bookingId ->
+                    OperatorEndTaskSession.publishEndTaskSuccess(bookingId)
+                    navController.popBackStack()
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.OPERATOR_START_TASK_GPS,
+            arguments = listOf(
+                navArgument("bookingId") { type = NavType.StringType },
+            ),
+        ) { backStackEntry ->
+            val bookingId = backStackEntry.arguments?.getString("bookingId").orEmpty()
+            OperatorStartTaskGpsLocationScreen(
+                bookingId = bookingId,
+                onBackClick = { navController.popBackStack() },
+                onContinueClick = { id ->
+                    navController.navigate(AppRoutes.operatorStartTask(id)) {
+                        popUpTo(AppRoutes.OPERATOR_START_TASK_GPS) { inclusive = true }
+                    }
                 },
             )
         }
@@ -413,9 +599,6 @@ fun AppNavHost(
                 onBackClick = { navController.popBackStack() },
                 onAddMemberClick = {
                     navController.navigate(AppRoutes.RENTAL_INVITE_TEAM_MEMBER)
-                },
-                onTeamMemberClick = { memberId ->
-                    navController.navigate(AppRoutes.teamMemberDetail(memberId))
                 },
             )
         }
@@ -522,7 +705,7 @@ fun AppNavHost(
             )
         }
         composable(AppRoutes.RENTAL_KYC) {
-            RentalVendorKycScreen(
+            RentalVendorKycViewScreen(
                 onBackClick = { navController.popBackStack() },
             )
         }
@@ -581,6 +764,35 @@ fun AppNavHost(
                 onCompletedBookingClick = { bookingId ->
                     navController.navigate(AppRoutes.completedBookingDetail(bookingId))
                 },
+                onMaterialDeliveryActiveOrderClick = { orderId ->
+                    navController.navigate(AppRoutes.rentalMaterialDeliveryActiveOrderDetail(orderId))
+                },
+                onMaterialDeliveryCompletedOrderClick = { orderId ->
+                    navController.navigate(AppRoutes.rentalMaterialDeliveryCompletedOrderDetail(orderId))
+                },
+            )
+        }
+        composable(
+            route = AppRoutes.RENTAL_MATERIAL_DELIVERY_ACTIVE_ORDER_DETAIL,
+            arguments = listOf(
+                navArgument("orderId") { type = NavType.StringType },
+            ),
+        ) {
+            RentalVendorMaterialDeliveryActiveOrderDetailScreen(
+                onBackClick = { navController.popBackStack() },
+                onHelpClick = { navController.navigate(AppRoutes.HELP_SUPPORT) },
+                onDeliveryCompleted = { navController.popBackStack() },
+            )
+        }
+        composable(
+            route = AppRoutes.RENTAL_MATERIAL_DELIVERY_COMPLETED_ORDER_DETAIL,
+            arguments = listOf(
+                navArgument("orderId") { type = NavType.StringType },
+            ),
+        ) {
+            RentalVendorMaterialDeliveryCompletedOrderDetailScreen(
+                onBackClick = { navController.popBackStack() },
+                onHelpClick = { navController.navigate(AppRoutes.HELP_SUPPORT) },
             )
         }
         composable(
@@ -591,6 +803,26 @@ fun AppNavHost(
         ) {
             RentalVendorCompletedBookingDetailScreen(
                 onBackClick = { navController.popBackStack() },
+            )
+        }
+        composable(
+            route = AppRoutes.RENTAL_ADD_MACHINE,
+            arguments = listOf(
+                navArgument("machineCount") { type = NavType.IntType },
+                navArgument("isCompany") { type = NavType.BoolType },
+                navArgument("fromOnboarding") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
+        ) {
+            RentalMachineListingScreen(
+                onBack = { navController.popBackStack() },
+                onSkipKyc = { navController.popBackStack() },
+                onCompleteKyc = { navController.popBackStack() },
+                onNavigateToSkillsListing = { navController.popBackStack() },
+                onContactUsToRegister = { navController.navigate(AppRoutes.HELP_SUPPORT) },
+                onFleetMachineAdded = { navController.popBackStack() },
             )
         }
     }

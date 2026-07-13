@@ -20,6 +20,7 @@ data class MaterialsVendorHomeUiState(
     val slaLabel: String = "SLA : 0% on time",
     val periodChangeLabel: String = "",
     val periodChangePositive: Boolean = false,
+    val earningBreakdown: MaterialsCurrentEarningBreakdown? = null,
     val kpiCards: List<MaterialsHomeKpiCard> = emptyList(),
     val upcomingOrders: List<MaterialsHomeUpcomingOrder> = emptyList(),
     val orderPlacedQueue: List<MaterialsHomeOrderPlaced> = emptyList(),
@@ -33,6 +34,17 @@ data class MaterialsHomeKpiCard(
     val value: String,
     val trendLabel: String? = null,
     val trendPositive: Boolean? = null,
+)
+
+data class MaterialsEarningBreakdownLine(
+    val label: String,
+    val amount: String,
+)
+
+data class MaterialsCurrentEarningBreakdown(
+    val lines: List<MaterialsEarningBreakdownLine>,
+    val netRevenueAmount: String,
+    val netRevenueLabel: String = "Net Revenue",
 )
 
 data class MaterialsHomeUpcomingOrder(
@@ -57,9 +69,16 @@ data class MaterialsHomeOrderPlaced(
     val isFastDelivery: Boolean = false,
 )
 
+data class MaterialsOrderLineItemSubEntry(
+    val brandLabel: String,
+    val quantityLabel: String,
+    val priceLabel: String,
+)
+
 data class MaterialsOrderLineItem(
     val name: String,
     val quantityLabel: String,
     val brandLabel: String? = null,
     val priceLabel: String? = null,
+    val subEntries: List<MaterialsOrderLineItemSubEntry> = emptyList(),
 )

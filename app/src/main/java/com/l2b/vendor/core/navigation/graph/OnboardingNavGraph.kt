@@ -58,8 +58,11 @@ fun NavGraphBuilder.onboardingGraph(
             onEditNumber = onEditNumber,
         )
     },
-    roleSelectionContent: @Composable (onContinue: (UserRole) -> Unit) -> Unit = {
-        RoleSelectionScreen(onContinue = it)
+    roleSelectionContent: @Composable (onContinue: (UserRole) -> Unit) -> Unit = { onContinue ->
+        RoleSelectionScreen(
+            onContinue = onContinue,
+            onContactUsToRegister = onContactUsToRegister,
+        )
     },
     operatorTellUsAboutYourselfContent: @Composable (
         onBack: () -> Unit,
@@ -75,11 +78,13 @@ fun NavGraphBuilder.onboardingGraph(
     },
     materialsVendorTellUsContent: @Composable (
         onBack: () -> Unit,
-        onContinue: () -> Unit,
-    ) -> Unit = { onBack, onContinue ->
+        onSkipKyc: () -> Unit,
+        onCompleteKyc: () -> Unit,
+    ) -> Unit = { onBack, onSkipKyc, onCompleteKyc ->
         MaterialsVendorTellUsAboutYourselfScreen(
             onBack = onBack,
-            onContinue = onContinue,
+            onSkipKyc = onSkipKyc,
+            onCompleteKyc = onCompleteKyc,
         )
     },
     rentalVendorBasicInfoContent: @Composable (
@@ -294,6 +299,13 @@ fun NavGraphBuilder.onboardingGraph(
             materialsVendorTellUsContent(
                 { navController.popBackStack() },
                 {
+                    navController.navigate(
+                        OnboardingRoutes.materialsVendorProfileVerification(kycSkipped = true),
+                    ) {
+                        launchSingleTop = true
+                    }
+                },
+                {
                     navController.navigate(OnboardingRoutes.MATERIALS_VENDOR_KYC) {
                         launchSingleTop = true
                     }
@@ -304,13 +316,30 @@ fun NavGraphBuilder.onboardingGraph(
             MaterialsVendorKycScreen(
                 onBack = { navController.popBackStack() },
                 onContinue = {
-                    navController.navigate(OnboardingRoutes.MATERIALS_VENDOR_PROFILE_VERIFICATION) {
+                    navController.navigate(
+                        OnboardingRoutes.materialsVendorProfileVerification(kycSkipped = false),
+                    ) {
+                        launchSingleTop = true
+                    }
+                },
+                onSkipKyc = {
+                    navController.navigate(
+                        OnboardingRoutes.materialsVendorProfileVerification(kycSkipped = true),
+                    ) {
                         launchSingleTop = true
                     }
                 },
             )
         }
-        composable(OnboardingRoutes.MATERIALS_VENDOR_PROFILE_VERIFICATION) {
+        composable(
+            route = OnboardingRoutes.MATERIALS_VENDOR_PROFILE_VERIFICATION,
+            arguments = listOf(
+                navArgument("kycSkipped") {
+                    type = NavType.BoolType
+                    defaultValue = false
+                },
+            ),
+        ) {
             materialsVendorProfileVerificationContent(
                 onMaterialsVendorHome,
                 onMaterialsVendorInventory,

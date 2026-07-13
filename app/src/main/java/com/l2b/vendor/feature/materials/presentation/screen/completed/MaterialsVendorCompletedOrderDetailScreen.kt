@@ -12,6 +12,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -28,11 +31,12 @@ import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
 import com.l2b.vendor.core.ui.details.L2BBillSummaryCard
 import com.l2b.vendor.core.ui.details.L2BCustomerReviewBlock
+import com.l2b.vendor.core.ui.details.L2BFullScreenImageDialog
 import com.l2b.vendor.feature.materials.data.mock.MaterialsCompletedOrderDetailMockData
 import com.l2b.vendor.feature.materials.presentation.screen.shared.MaterialsDisputeStatusLabel
+import com.l2b.vendor.feature.materials.presentation.screen.shared.MaterialsOrderLineItemsBlock
 import com.l2b.vendor.feature.materials.presentation.screen.shared.MaterialsOrderLocationRow
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsCompletedOrderDetailUiState
-import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItem
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderTicketConcern
 import com.l2b.vendor.feature.materials.presentation.viewmodel.MaterialsCompletedOrderDetailViewModel
 
@@ -61,6 +65,8 @@ private fun MaterialsVendorCompletedOrderDetailContent(
     onHelpClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showDeliveryProofImage by remember { mutableStateOf(false) }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = L2BColors.White,
@@ -118,9 +124,22 @@ private fun MaterialsVendorCompletedOrderDetailContent(
                     L2BCustomerReviewBlock(
                         rating = uiState.rating,
                         reviewText = uiState.reviewText,
+                        deliveryProofImageRes = uiState.deliveryProofImageRes,
+                        onDeliveryProofViewClick = uiState.deliveryProofImageRes?.let {
+                            { showDeliveryProofImage = true }
+                        },
                     )
                 }
             }
+        }
+    }
+
+    uiState.deliveryProofImageRes?.let { imageRes ->
+        if (showDeliveryProofImage) {
+            L2BFullScreenImageDialog(
+                imageRes = imageRes,
+                onDismiss = { showDeliveryProofImage = false },
+            )
         }
     }
 }
@@ -156,39 +175,6 @@ private fun MaterialsOrderTicketConcernCard(
             color = L2BColors.Neutral3,
             modifier = Modifier.padding(top = L2BDimens.spacingSm),
         )
-    }
-}
-
-@Composable
-private fun MaterialsOrderLineItemsBlock(
-    lineItems: List<MaterialsOrderLineItem>,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        lineItems.forEach { item ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
-            ) {
-                Text(
-                    text = item.name,
-                    style = L2BTheme.typography.subTitle,
-                    color = L2BColors.Neutral1,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 12.dp),
-                )
-                Text(
-                    text = item.quantityLabel,
-                    style = L2BTheme.typography.subHeading,
-                    color = L2BColors.Neutral3,
-                    textAlign = TextAlign.End,
-                )
-            }
-        }
     }
 }
 

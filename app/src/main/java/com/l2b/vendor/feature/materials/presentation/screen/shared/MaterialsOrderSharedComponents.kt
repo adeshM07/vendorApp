@@ -1,6 +1,7 @@
 package com.l2b.vendor.feature.materials.presentation.screen.shared
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,12 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItemSubEntry
 
 @Composable
 fun MaterialsOrderLocationRow(
@@ -73,6 +77,93 @@ fun MaterialsOrderLocationRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+fun MaterialsOrderLineItemsBlock(
+    lineItems: List<MaterialsOrderLineItem>,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        lineItems.forEach { item ->
+            MaterialsOrderLineItemBlock(item = item)
+        }
+    }
+}
+
+@Composable
+private fun MaterialsOrderLineItemBlock(
+    item: MaterialsOrderLineItem,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp),
+    ) {
+        if (item.subEntries.isNotEmpty()) {
+            Text(
+                text = item.name,
+                style = L2BTheme.typography.subTitle.copy(fontWeight = FontWeight.SemiBold),
+                color = L2BColors.Neutral1,
+            )
+            item.subEntries.forEach { subEntry ->
+                MaterialsOrderLineItemBrandRow(subEntry = subEntry)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Text(
+                    text = item.name,
+                    style = L2BTheme.typography.subTitle.copy(fontWeight = FontWeight.SemiBold),
+                    color = L2BColors.Neutral1,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 12.dp),
+                )
+                if (item.quantityLabel.isNotBlank()) {
+                    Text(
+                        text = item.quantityLabel,
+                        style = L2BTheme.typography.subHeading,
+                        color = L2BColors.Neutral3,
+                        textAlign = TextAlign.End,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MaterialsOrderLineItemBrandRow(
+    subEntry: MaterialsOrderLineItemSubEntry,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = subEntry.brandLabel,
+            style = L2BTheme.typography.subHeading,
+            color = L2BColors.Neutral3,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp),
+        )
+        Text(
+            text = subEntry.quantityLabel,
+            style = L2BTheme.typography.subHeading,
+            color = L2BColors.Neutral3,
+            textAlign = TextAlign.End,
+        )
     }
 }
 

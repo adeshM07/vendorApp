@@ -41,6 +41,7 @@ import com.l2b.vendor.core.designsystem.components.chip.L2BStatusChipStyle
 import com.l2b.vendor.core.designsystem.components.control.L2BCheckbox
 import com.l2b.vendor.core.designsystem.components.control.L2BRadio
 import com.l2b.vendor.core.designsystem.components.control.L2BSwitch
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.core.designsystem.components.input.L2BAmountChipRow
 import com.l2b.vendor.core.designsystem.components.input.L2BNumericStepper
 import com.l2b.vendor.core.designsystem.components.input.L2BOtpField
@@ -107,6 +108,18 @@ fun ComponentCatalog(modifier: Modifier = Modifier) {
                 value = stepperValue,
                 onIncrement = { stepperValue += 100 },
                 onDecrement = { stepperValue = (stepperValue - 100).coerceAtLeast(0) },
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            L2BDocumentUploadField(
+                label = "Upload PAN Card *",
+                onClick = {},
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            L2BDocumentUploadField(
+                label = "Upload Aadhar Card *",
+                uploaded = true,
+                uploadedLabel = "aadhar_front.pdf",
+                onClick = {},
                 modifier = Modifier.padding(top = 8.dp),
             )
         }

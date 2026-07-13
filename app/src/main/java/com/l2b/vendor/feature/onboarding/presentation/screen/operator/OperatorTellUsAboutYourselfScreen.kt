@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -46,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
 import com.l2b.vendor.core.designsystem.components.control.L2BCheckbox
 import com.l2b.vendor.core.designsystem.components.input.L2BInputFieldGap
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.core.designsystem.components.input.L2BOutlinedTextField
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
@@ -72,8 +72,6 @@ private object OperatorTellUsLayout {
     val gapCompanyHelperTop = 4.dp
     val bottomBarPaddingHorizontal = 24.dp
     val bottomBarPaddingBottom = 24.dp
-    val uploadHintTop = 2.dp
-    val uploadIconSize = 22.dp
     val checkboxToLabelGap = 12.dp
     /** Step 1 of operator onboarding (FR-DRV-002). */
     val onboardingProgress = 1f / 3f
@@ -103,18 +101,6 @@ private object OperatorTellUsTypography {
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-    )
-    val uploadTitle = TextStyle(
-        fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
-    )
-    val uploadHint = TextStyle(
-        fontFamily = ExoFontFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
     )
 }
 
@@ -234,8 +220,10 @@ private fun OperatorTellUsAboutYourselfContent(
                         .padding(top = OperatorTellUsLayout.gapBetweenFields),
                 )
 
-                TpiDocumentUploadField(
+                L2BDocumentUploadField(
+                    label = "Upload TPI certificate document *",
                     uploaded = uiState.hasTpiDocument,
+                    uploadedLabel = if (uiState.hasTpiDocument) "TPI certificate document uploaded" else null,
                     onClick = onTpiDocumentUploaded,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -401,57 +389,6 @@ private fun OperatorProfilePhotoSection(
                 modifier = Modifier.size(18.dp),
             )
         }
-    }
-}
-
-@Composable
-private fun TpiDocumentUploadField(
-    uploaded: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .height(L2BDimens.inputFieldHeight)
-            .clip(L2BShapes.inputField)
-            .border(
-                width = L2BDimens.inputFieldBorder,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral5,
-                shape = L2BShapes.inputField,
-            )
-            .background(L2BColors.White)
-            .clickable(onClick = onClick)
-            .padding(L2BDimens.inputFieldPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = if (uploaded) {
-                    "TPI certificate document uploaded"
-                } else {
-                    "Upload TPI certificate document *"
-                },
-                style = OperatorTellUsTypography.uploadTitle,
-                color = if (uploaded) L2BColors.Success1 else L2BColors.Neutral4,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (!uploaded) {
-                Text(
-                    text = "( upto 6mb jpeg, pdf )",
-                    style = OperatorTellUsTypography.uploadHint,
-                    color = L2BColors.Neutral4,
-                    modifier = Modifier.padding(top = OperatorTellUsLayout.uploadHintTop),
-                )
-            }
-        }
-        Icon(
-            imageVector = Icons.Outlined.FileUpload,
-            contentDescription = "Upload TPI certificate",
-            tint = if (uploaded) L2BColors.Success1 else L2BColors.Neutral3,
-            modifier = Modifier.size(OperatorTellUsLayout.uploadIconSize),
-        )
     }
 }
 

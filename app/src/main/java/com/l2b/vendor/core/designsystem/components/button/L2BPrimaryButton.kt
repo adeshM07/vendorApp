@@ -10,6 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BShapes
@@ -25,6 +28,7 @@ fun L2BPrimaryButton(
     fillWidth: Boolean = true,
     contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     containerColor: Color = MaterialTheme.colorScheme.primary,
+    textStyle: TextStyle = L2BTheme.typography.title,
 ) {
     Button(
         onClick = onClick,
@@ -49,8 +53,11 @@ fun L2BPrimaryButton(
         } else {
             Text(
                 text = text,
-                style = L2BTheme.typography.title,
+                style = textStyle,
                 color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
             )
         }
     }

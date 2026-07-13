@@ -9,6 +9,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,12 +35,16 @@ import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,8 +71,13 @@ import com.l2b.vendor.core.designsystem.theme.L2BTheme
 import com.l2b.vendor.core.ui.details.L2BBookingLocationRow
 import com.l2b.vendor.core.ui.details.L2BDetailRow
 import com.l2b.vendor.core.ui.details.L2BPhotoThumbnailRow
+import com.l2b.vendor.core.ui.dialog.DeclineBookingDialogHost
 import com.l2b.vendor.feature.rental.data.mock.QuickBookingMockData
 import com.l2b.vendor.feature.rental.presentation.state.QuickBookingRequest
+import kotlinx.coroutines.delay
+
+/** Vendor must accept or decline within this window; the card is removed when it elapses. */
+const val QUICK_BOOKING_ACCEPT_WINDOW_SECONDS = 30
 
 private val cardExpandSizeAnimation = tween<IntSize>(
     durationMillis = 300,
@@ -89,16 +99,27 @@ private object QuickBookingLayout {
         fontSize = 14.sp,
         lineHeight = 18.sp,
     )
+    val timerCount = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.5.sp,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
 fun QuickBookingScreen(
     requests: List<QuickBookingRequest>,
     onCloseClick: () -> Unit,
-    onDecline: (String) -> Unit,
+    onDeclineConfirmed: (requestId: String, reason: String) -> Unit = { _, _ -> },
     onAccept: (String) -> Unit,
+    onExpired: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    var decliningRequestId by remember { mutableStateOf<String?>(null) }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = L2BColors.White,
@@ -119,12 +140,22 @@ fun QuickBookingScreen(
             items(requests, key = { it.id }) { request ->
                 QuickBookingRequestCard(
                     request = request,
-                    onDecline = { onDecline(request.id) },
+                    onDecline = { decliningRequestId = request.id },
                     onAccept = { onAccept(request.id) },
+                    onExpired = { onExpired(request.id) },
                 )
             }
         }
     }
+
+    DeclineBookingDialogHost(
+        requestId = decliningRequestId,
+        onDismiss = { decliningRequestId = null },
+        onDeclineConfirmed = { requestId, reason ->
+            onDeclineConfirmed(requestId, reason)
+            decliningRequestId = null
+        },
+    )
 }
 
 @Composable
@@ -153,6 +184,7 @@ private fun QuickBookingRequestCard(
     request: QuickBookingRequest,
     onDecline: () -> Unit,
     onAccept: () -> Unit,
+    onExpired: () -> Unit,
 ) {
     var expanded by rememberSaveable(request.id) {
         mutableStateOf(request.initiallyExpanded)
@@ -179,8 +211,10 @@ private fun QuickBookingRequestCard(
                         .fillMaxWidth()
                         .padding(top = L2BDimens.spacingSm),
                 )
-                L2BBookingLocationRow(
+                QuickBookingLocationWithTimerRow(
                     address = request.bookingForAddress,
+                    requestId = request.id,
+                    onExpired = onExpired,
                     modifier = Modifier.padding(top = L2BDimens.spacingMd),
                 )
                 L2BAcceptDeclineRow(
@@ -244,6 +278,81 @@ private fun QuickBookingRequestCard(
             }
         }
     }
+}
+
+@Composable
+private fun QuickBookingLocationWithTimerRow(
+    address: String,
+    requestId: String,
+    onExpired: () -> Unit,
+    modifier: Modifier = Modifier,
+    totalSeconds: Int = QUICK_BOOKING_ACCEPT_WINDOW_SECONDS,
+) {
+    var remainingSeconds by remember(requestId) { mutableIntStateOf(totalSeconds) }
+    var hasExpired by remember(requestId) { mutableStateOf(false) }
+
+    LaunchedEffect(requestId, totalSeconds) {
+        remainingSeconds = totalSeconds
+        hasExpired = false
+        while (remainingSeconds > 0) {
+            delay(1_000L)
+            remainingSeconds -= 1
+        }
+        if (!hasExpired) {
+            hasExpired = true
+            onExpired()
+        }
+    }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        L2BBookingLocationRow(
+            address = address,
+            modifier = Modifier.weight(1f),
+        )
+        QuickBookingAcceptTimer(
+            remainingSeconds = remainingSeconds,
+            modifier = Modifier.padding(start = L2BDimens.spacingSm),
+        )
+    }
+}
+
+@Composable
+private fun QuickBookingAcceptTimer(
+    remainingSeconds: Int,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(L2BDimens.spacingSm),
+        color = L2BColors.White,
+        border = BorderStroke(L2BDimens.inputFieldBorder, L2BColors.Neutral5),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = "Timer",
+                style = L2BTheme.typography.subTitle,
+                color = L2BColors.Neutral3,
+            )
+            Text(
+                text = formatQuickBookingTimer(remainingSeconds),
+                style = QuickBookingLayout.timerCount,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
+}
+
+private fun formatQuickBookingTimer(remainingSeconds: Int): String {
+    val minutes = remainingSeconds / 60
+    val seconds = remainingSeconds % 60
+    return "%02d:%02d".format(minutes, seconds)
 }
 
 @Composable
@@ -371,7 +480,7 @@ private fun QuickBookingScreenPreview() {
         QuickBookingScreen(
             requests = QuickBookingMockData.pendingRequests(),
             onCloseClick = {},
-            onDecline = {},
+            onDeclineConfirmed = { _, _ -> },
             onAccept = {},
         )
     }

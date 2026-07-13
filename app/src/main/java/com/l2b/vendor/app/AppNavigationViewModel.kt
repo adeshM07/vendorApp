@@ -54,6 +54,9 @@ class AppNavigationViewModel @Inject constructor(
             if (AppDevFlags.START_ON_OPERATOR_HOME_FOR_TESTING) {
                 seedOperatorDevAffiliationIfNeeded()
             }
+            if (AppDevFlags.START_ON_RENTAL_HOME_FOR_TESTING) {
+                seedRentalVendorDevSessionIfNeeded()
+            }
             restoreOperatorAffiliationFromSession()
             resolveLaunchDestination()
         }
@@ -73,37 +76,67 @@ class AppNavigationViewModel @Inject constructor(
     }
 
     private suspend fun resolveLaunchDestination() {
-        val hasSession = vendorSessionRepository.hasActiveSession() ||
-            AppDevFlags.START_ON_RENTAL_HOME_FOR_TESTING ||
-            AppDevFlags.START_ON_MATERIALS_HOME_FOR_TESTING
+        if (AppDevFlags.START_ON_OPERATOR_HOME_FOR_TESTING) {
+            _onboardingStartRoute.value = OnboardingRoutes.SPLASH
+            _startDestination.value = AppStartDestination.ReturningOperator
+            return
+        }
+        if (AppDevFlags.START_ON_MATERIALS_HOME_FOR_TESTING) {
+            _onboardingStartRoute.value = OnboardingRoutes.SPLASH
+            _startDestination.value = AppStartDestination.ReturningMaterials
+            return
+        }
+        if (AppDevFlags.START_ON_RENTAL_HOME_FOR_TESTING) {
+            _onboardingStartRoute.value = OnboardingRoutes.SPLASH
+            _startDestination.value = AppStartDestination.ReturningUser
+            return
+        }
+
+        val hasSession = vendorSessionRepository.hasActiveSession()
+        if (!hasSession) {
+            _onboardingStartRoute.value = OnboardingRoutes.SPLASH
+            _startDestination.value = AppStartDestination.Onboarding
+            return
+        }
+
         val userRole = vendorSessionRepository.getUserRole()
         val vendorCategory = vendorSessionRepository.getVendorCategory()
-        val materialsOnboardingComplete = vendorSessionRepository.isMaterialsOnboardingComplete()
+        val onboardingComplete = isOnboardingComplete(userRole, vendorCategory)
 
-        _onboardingStartRoute.value = when {
-            userRole == UserRole.VendorOwner &&
-                vendorCategory == VendorCategory.Materials &&
-                !materialsOnboardingComplete ->
-                OnboardingRoutes.MATERIALS_VENDOR_TELL_US_ABOUT_YOURSELF
-            userRole == UserRole.VendorOwner && vendorCategory == null ->
-                OnboardingRoutes.VENDOR_CATEGORY_SELECTION
-            else -> OnboardingRoutes.SPLASH
+        if (onboardingComplete) {
+            _onboardingStartRoute.value = OnboardingRoutes.SPLASH
+            _startDestination.value = homeDestinationFor(userRole, vendorCategory)
+        } else {
+            // Always run the full onboarding chain from splash when signup is not finished.
+            // Partial session data (OTP, role, category) is kept so later steps can pre-fill.
+            _onboardingStartRoute.value = OnboardingRoutes.SPLASH
+            _startDestination.value = AppStartDestination.Onboarding
         }
+    }
 
-        _startDestination.value = when {
-            AppDevFlags.START_ON_OPERATOR_HOME_FOR_TESTING ->
-                AppStartDestination.ReturningOperator
-            AppDevFlags.START_ON_MATERIALS_HOME_FOR_TESTING ->
-                AppStartDestination.ReturningMaterials
-            userRole == UserRole.OperatorDriver && hasSession ->
-                AppStartDestination.ReturningOperator
-            hasSession &&
-                vendorCategory == VendorCategory.Materials &&
-                materialsOnboardingComplete ->
-                AppStartDestination.ReturningMaterials
-            hasSession -> AppStartDestination.ReturningUser
-            else -> AppStartDestination.Onboarding
+    private suspend fun isOnboardingComplete(
+        userRole: UserRole?,
+        vendorCategory: VendorCategory?,
+    ): Boolean = when (userRole) {
+        null -> false
+        UserRole.OperatorDriver -> vendorSessionRepository.isOperatorOnboardingComplete()
+        UserRole.VendorOwner -> when (vendorCategory) {
+            VendorCategory.Materials -> vendorSessionRepository.isMaterialsOnboardingComplete()
+            VendorCategory.Rental -> vendorSessionRepository.isRentalOnboardingComplete()
+            null -> false
         }
+    }
+
+    private fun homeDestinationFor(
+        userRole: UserRole?,
+        vendorCategory: VendorCategory?,
+    ): AppStartDestination = when (userRole) {
+        UserRole.OperatorDriver -> AppStartDestination.ReturningOperator
+        UserRole.VendorOwner -> when (vendorCategory) {
+            VendorCategory.Materials -> AppStartDestination.ReturningMaterials
+            VendorCategory.Rental, null -> AppStartDestination.ReturningUser
+        }
+        null -> AppStartDestination.Onboarding
     }
 
     private suspend fun restoreOperatorAffiliationFromSession() {
@@ -127,5 +160,12 @@ class AppNavigationViewModel @Inject constructor(
             companyId = if (affiliationMode == OperatorAffiliationMode.UnderVendor) "10298" else null,
         )
         operatorOnboardingSession.setListedSkills(OperatorYourSkillsMockData.sessionSkills())
+    }
+
+    private fun seedRentalVendorDevSessionIfNeeded() {
+        if (rentalVendorOnboardingSession.isRentalCompany != null) return
+        rentalVendorOnboardingSession.setIsRentalCompany(
+            isCompany = !AppDevFlags.RENTAL_INDIVIDUAL_VENDOR_FOR_TESTING,
+        )
     }
 }

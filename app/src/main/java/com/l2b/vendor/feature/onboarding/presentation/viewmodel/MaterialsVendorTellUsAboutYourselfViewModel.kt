@@ -45,7 +45,7 @@ class MaterialsVendorTellUsAboutYourselfViewModel @Inject constructor(
         }
     }
 
-    fun onContinue(onSuccess: () -> Unit) {
+    fun onContinue() {
         val state = _uiState.value
         val companyType = state.companyType ?: return
         if (!state.canContinue) return
@@ -56,6 +56,21 @@ class MaterialsVendorTellUsAboutYourselfViewModel @Inject constructor(
             hasProfilePhoto = state.hasProfilePhoto,
             companyType = companyType,
         )
-        onSuccess()
+        _uiState.update { it.copy(showKycPromptDialog = true) }
+    }
+
+    fun onDismissKycPromptDialog() {
+        _uiState.update { it.copy(showKycPromptDialog = false) }
+    }
+
+    fun onSkipKyc(onNavigate: () -> Unit) {
+        materialsOnboardingSession.markKycSkipped()
+        _uiState.update { it.copy(showKycPromptDialog = false) }
+        onNavigate()
+    }
+
+    fun onCompleteKyc(onNavigate: () -> Unit) {
+        _uiState.update { it.copy(showKycPromptDialog = false) }
+        onNavigate()
     }
 }

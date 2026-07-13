@@ -94,6 +94,7 @@ private object RoleSelectionTypography {
 @Composable
 fun RoleSelectionScreen(
     onContinue: (UserRole) -> Unit,
+    onContactUsToRegister: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: RoleSelectionViewModel = hiltViewModel(),
 ) {
@@ -105,7 +106,11 @@ fun RoleSelectionScreen(
         onRegisterYourself = viewModel::onRegisterYourself,
         onContactUsToRegister = {
             viewModel.onContactUsToRegister {
-                openSupportContact(context)
+                if (onContactUsToRegister != null) {
+                    onContactUsToRegister()
+                } else {
+                    openSupportContact(context)
+                }
             }
         },
         onRoleSelected = viewModel::onRoleSelected,

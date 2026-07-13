@@ -31,6 +31,7 @@ data class MaterialsOrderLifecycleItem(
     val secondaryLabel: String? = null,
     val amountLabel: String? = null,
     val disputeOpen: Boolean = false,
+    val showLiveTrackOrder: Boolean = false,
 )
 
 data class MaterialsOrderLifecycleUiState(

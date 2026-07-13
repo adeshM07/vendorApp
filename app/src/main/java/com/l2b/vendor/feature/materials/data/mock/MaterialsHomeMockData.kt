@@ -3,6 +3,8 @@ package com.l2b.vendor.feature.materials.data.mock
 import com.l2b.vendor.app.R
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.ui.details.BillLineItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsCurrentEarningBreakdown
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningBreakdownLine
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeKpiCard
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeOrderPlaced
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeUpcomingOrder
@@ -35,6 +37,15 @@ object MaterialsHomeMockData {
         slaLabel = "SLA : 19% on time",
         periodChangeLabel = "-20.89 % • from 20 Feb",
         periodChangePositive = false,
+        earningBreakdown = MaterialsCurrentEarningBreakdown(
+            lines = listOf(
+                MaterialsEarningBreakdownLine("Gross Revenue", "₹ 6,50,000"),
+                MaterialsEarningBreakdownLine("Platform Fee", "₹ 20,000"),
+                MaterialsEarningBreakdownLine("Tax Deduction", "₹ 25,000"),
+                MaterialsEarningBreakdownLine("Penalties", "₹ 5,000"),
+            ),
+            netRevenueAmount = "₹ 6,00,000",
+        ),
         kpiCards = kpiCards(),
         upcomingOrders = if (hasCatalog) upcomingOrders() else emptyList(),
         orderPlacedQueue = if (hasCatalog) orderPlacedQueue() else emptyList(),
@@ -115,7 +126,7 @@ object MaterialsHomeMockData {
             billSummary = listOf(
                 BillLineItem("Materials Item Total", "₹ 6,600"),
                 BillLineItem("Delivery Fee", "₹ 100"),
-                BillLineItem("Applied Offer", "- ₹ 500", amountColor = L2BColors.Success1),
+                BillLineItem("Applied Offer", "₹ 500", amountColor = L2BColors.Success1),
             ),
             totalBill = "₹ 7,200",
         )

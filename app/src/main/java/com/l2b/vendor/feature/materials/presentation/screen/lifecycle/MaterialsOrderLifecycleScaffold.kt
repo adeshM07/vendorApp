@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.l2b.vendor.core.designsystem.components.chip.L2BSegmentedChips
+import com.l2b.vendor.core.designsystem.components.navigation.L2BTopBar
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
@@ -61,19 +62,29 @@ fun MaterialsOrderLifecycleScaffold(
     onHelpClick: () -> Unit,
     onTabSelected: (MaterialsOrderLifecycleTab) -> Unit,
     onCompletedOrderClick: (String) -> Unit,
+    onActiveOrderClick: (String) -> Unit = {},
     onEnterOtpClick: (String) -> Unit,
     onGetDirectionClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    showBackButton: Boolean = true,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = L2BColors.White,
         topBar = {
-            BookingLifecycleTopBar(
-                title = uiState.selectedTab.screenTitle(),
-                onBackClick = onBackClick,
-                onHelpClick = onHelpClick,
-            )
+            if (showBackButton) {
+                BookingLifecycleTopBar(
+                    title = uiState.selectedTab.screenTitle(),
+                    onBackClick = onBackClick,
+                    onHelpClick = onHelpClick,
+                )
+            } else {
+                L2BTopBar(
+                    title = uiState.selectedTab.screenTitle(),
+                    onHelpClick = onHelpClick,
+                    containerColor = L2BColors.White,
+                )
+            }
         },
     ) { innerPadding ->
         Column(
@@ -126,8 +137,7 @@ fun MaterialsOrderLifecycleScaffold(
                             MaterialsOrderLifecycleTab.Active -> {
                                 MaterialsActiveOrderLifecycleCard(
                                     order = order,
-                                    onEnterOtpClick = { onEnterOtpClick(order.id) },
-                                    onGetDirectionClick = { onGetDirectionClick(order.id) },
+                                    onClick = { onActiveOrderClick(order.id) },
                                 )
                             }
                             MaterialsOrderLifecycleTab.Completed -> {
@@ -181,49 +191,58 @@ fun MaterialsUpcomingOrderLifecycleCard(
 @Composable
 fun MaterialsActiveOrderLifecycleCard(
     order: MaterialsOrderLifecycleItem,
-    onEnterOtpClick: () -> Unit,
-    onGetDirectionClick: () -> Unit,
+    onClick: () -> Unit,
 ) {
-    var expanded by rememberSaveable(order.id) {
-        mutableStateOf(order.initiallyExpanded)
-    }
+    val cardShape = RoundedCornerShape(L2BDimens.spacingMd)
 
-    BookingLifecycleCardShell(
-        expanded = expanded,
-        onToggleExpanded = { expanded = !expanded },
-        header = {
-            MaterialsOrderLifecycleCardHeader(
-                order = order,
-                onEnterOtpClick = onEnterOtpClick,
-                showPickupSchedule = false,
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = cardShape,
+        color = L2BColors.White,
+        border = BorderStroke(L2BDimens.inputFieldBorder, L2BColors.Neutral5),
+    ) {
+        Column(modifier = Modifier.padding(BookingLifecycleLayout.cardPadding)) {
+            Text(
+                text = order.statusLabel,
+                style = BookingLifecycleLayout.productCardTitle,
+                color = L2BColors.Neutral1,
+                modifier = Modifier.fillMaxWidth(),
             )
-            order.secondaryLabel?.let { label ->
+            order.amountLabel?.let { amount ->
                 Text(
-                    text = label,
+                    text = amount,
                     style = L2BTheme.typography.subTitle,
                     color = L2BColors.Neutral2,
                     modifier = Modifier.padding(top = 4.dp),
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            MaterialsOrderLifecycleThumbnailSection(
-                order = order,
+            MaterialsThumbnailStrip(
+                thumbnailRes = order.thumbnailRes,
+                overflowCount = order.overflowCount,
+                useCircularThumbnails = true,
+                showCircularThumbnailBorder = false,
+                showCircularThumbnailShadow = true,
                 modifier = Modifier.padding(top = L2BDimens.spacingSm),
             )
-            BookingListCardDivider()
-            MaterialsOrderLocationRow(
-                address = order.deliveryAddress,
-                onGetDirectionClick = onGetDirectionClick,
-            )
-            MaterialsEwayBillNote(
-                modifier = Modifier.padding(top = L2BDimens.spacingSm),
-            )
-        },
-        expandedContent = {
-            MaterialsOrderExpandedDetailsSection(order = order)
-        },
-    )
+            if (order.showLiveTrackOrder) {
+                Column(modifier = Modifier.padding(top = L2BDimens.spacingMd)) {
+                    BookingListCardDivider()
+                    Text(
+                        text = "live Track order",
+                        style = L2BTheme.typography.subTitle.copy(fontWeight = FontWeight.Medium),
+                        color = L2BColors.Success1,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = L2BDimens.spacingMd),
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

@@ -79,6 +79,28 @@ class VendorSessionPreferences @Inject constructor(
         }
     }
 
+    suspend fun isRentalOnboardingComplete(): Boolean =
+        dataStore.data
+            .map { prefs -> prefs[RENTAL_ONBOARDING_COMPLETE_KEY] ?: false }
+            .first()
+
+    suspend fun saveRentalOnboardingComplete(complete: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[RENTAL_ONBOARDING_COMPLETE_KEY] = complete
+        }
+    }
+
+    suspend fun isOperatorOnboardingComplete(): Boolean =
+        dataStore.data
+            .map { prefs -> prefs[OPERATOR_ONBOARDING_COMPLETE_KEY] ?: false }
+            .first()
+
+    suspend fun saveOperatorOnboardingComplete(complete: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[OPERATOR_ONBOARDING_COMPLETE_KEY] = complete
+        }
+    }
+
     suspend fun getOperatorAffiliation(): StoredOperatorAffiliation? =
         dataStore.data
             .map { prefs ->
@@ -107,6 +129,8 @@ class VendorSessionPreferences @Inject constructor(
             prefs.remove(USER_ROLE_KEY)
             prefs.remove(VENDOR_CATEGORY_KEY)
             prefs.remove(MATERIALS_ONBOARDING_COMPLETE_KEY)
+            prefs.remove(RENTAL_ONBOARDING_COMPLETE_KEY)
+            prefs.remove(OPERATOR_ONBOARDING_COMPLETE_KEY)
             prefs.remove(OPERATOR_AFFILIATION_MODE_KEY)
             prefs.remove(OPERATOR_COMPANY_ID_KEY)
         }
@@ -118,6 +142,10 @@ class VendorSessionPreferences @Inject constructor(
         private val VENDOR_CATEGORY_KEY = stringPreferencesKey("vendor_category")
         private val MATERIALS_ONBOARDING_COMPLETE_KEY =
             booleanPreferencesKey("materials_onboarding_complete")
+        private val RENTAL_ONBOARDING_COMPLETE_KEY =
+            booleanPreferencesKey("rental_onboarding_complete")
+        private val OPERATOR_ONBOARDING_COMPLETE_KEY =
+            booleanPreferencesKey("operator_onboarding_complete")
         private val OPERATOR_AFFILIATION_MODE_KEY = stringPreferencesKey("operator_affiliation_mode")
         private val OPERATOR_COMPANY_ID_KEY = stringPreferencesKey("operator_company_id")
     }

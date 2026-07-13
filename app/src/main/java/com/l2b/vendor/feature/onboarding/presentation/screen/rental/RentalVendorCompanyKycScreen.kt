@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.designsystem.components.button.L2BPrimaryButton
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.core.designsystem.components.input.L2BOutlinedTextField
 import com.l2b.vendor.core.designsystem.components.input.L2BUpiIdTextField
 import com.l2b.vendor.core.designsystem.theme.AppTheme
@@ -132,9 +133,10 @@ private fun RentalVendorCompanyKycContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                 )
 
-                KycDocumentUploadField(
-                    title = if (uiState.hasPanCard) "PAN card uploaded" else "Upload PAN Card *",
+                L2BDocumentUploadField(
+                    label = "Upload PAN Card *",
                     uploaded = uiState.hasPanCard,
+                    uploadedLabel = if (uiState.hasPanCard) "PAN card uploaded" else null,
                     onClick = onPanCardUploaded,
                     modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
                 )

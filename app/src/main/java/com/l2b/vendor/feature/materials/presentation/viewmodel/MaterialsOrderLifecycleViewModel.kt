@@ -32,18 +32,19 @@ class MaterialsOrderLifecycleViewModel @Inject constructor(
 
     fun onEnterOtpClick(orderId: String) {
         val order = _uiState.value.orders.find { it.id == orderId } ?: return
-        val mode = when (order.lifecycleTab) {
-            MaterialsOrderLifecycleTab.Upcoming -> MaterialsOrderOtpMode.Start
-            MaterialsOrderLifecycleTab.Active -> MaterialsOrderOtpMode.Completion
-            MaterialsOrderLifecycleTab.Completed -> return
-        }
-        _uiState.update {
-            it.copy(
-                otpSheet = MaterialsOrderOtpSheetState(
-                    orderId = orderId,
-                    mode = mode,
-                ),
-            )
+        when (order.lifecycleTab) {
+            MaterialsOrderLifecycleTab.Upcoming -> {
+                _uiState.update {
+                    it.copy(
+                        otpSheet = MaterialsOrderOtpSheetState(
+                            orderId = orderId,
+                            mode = MaterialsOrderOtpMode.Start,
+                        ),
+                    )
+                }
+            }
+            MaterialsOrderLifecycleTab.Active -> Unit
+            MaterialsOrderLifecycleTab.Completed -> Unit
         }
     }
 
@@ -66,6 +67,7 @@ class MaterialsOrderLifecycleViewModel @Inject constructor(
     fun onSubmitOtp() {
         val sheet = _uiState.value.otpSheet ?: return
         if (!sheet.canContinue) return
+        if (sheet.mode != MaterialsOrderOtpMode.Start) return
 
         if (sheet.otp.length < OTP_MIN_LENGTH) {
             _uiState.update { state ->
@@ -78,16 +80,24 @@ class MaterialsOrderLifecycleViewModel @Inject constructor(
             return
         }
 
-        val targetTab = when (sheet.mode) {
-            MaterialsOrderOtpMode.Start -> MaterialsOrderLifecycleTab.Active
-            MaterialsOrderOtpMode.Completion -> MaterialsOrderLifecycleTab.Completed
-        }
+        moveOrderToTab(sheet.orderId, MaterialsOrderLifecycleTab.Active)
+        _uiState.update { it.copy(otpSheet = null) }
+    }
 
+    fun onDeliveryConfirmed(
+        orderId: String,
+        @Suppress("UNUSED_PARAMETER") otp: String,
+        @Suppress("UNUSED_PARAMETER") deliveryPhotoUri: String,
+    ) {
+        moveOrderToTab(orderId, MaterialsOrderLifecycleTab.Completed)
+    }
+
+    private fun moveOrderToTab(orderId: String, targetTab: MaterialsOrderLifecycleTab) {
         _uiState.update { state ->
             state.copy(
                 selectedTab = targetTab,
                 orders = state.orders.map { order ->
-                    if (order.id != sheet.orderId) {
+                    if (order.id != orderId) {
                         order
                     } else {
                         order.copy(
@@ -96,7 +106,6 @@ class MaterialsOrderLifecycleViewModel @Inject constructor(
                         )
                     }
                 },
-                otpSheet = null,
             )
         }
     }

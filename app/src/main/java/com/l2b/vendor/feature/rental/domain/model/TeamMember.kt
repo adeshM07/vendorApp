@@ -9,6 +9,12 @@ enum class TeamMachinePriority(val label: String) {
     Tertiary("Tertiary Machine"),
 }
 
+enum class TeamMemberStatus(val label: String) {
+    Active("Active"),
+    TemporarilyDisabled("Disabled"),
+    Suspended("Suspended"),
+}
+
 data class TeamMemberMachineAssignment(
     val name: String,
     val capacity: String,
@@ -21,6 +27,7 @@ data class TeamMember(
     val phone: String,
     val completedOrderCount: Int,
     @param:DrawableRes val photoRes: Int,
+    val status: TeamMemberStatus = TeamMemberStatus.Active,
     val machines: List<TeamMemberMachineAssignment> = emptyList(),
 )
 

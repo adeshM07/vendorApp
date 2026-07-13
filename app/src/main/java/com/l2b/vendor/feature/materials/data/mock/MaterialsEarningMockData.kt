@@ -1,7 +1,10 @@
 package com.l2b.vendor.feature.materials.data.mock
 
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningMetricCard
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningTransaction
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningTransactionFilter
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningWithdrawalItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningTransactionType
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHealthVendorProgress
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsVendorEarningUiState
 
@@ -65,6 +68,56 @@ object MaterialsEarningMockData {
                 timestamp = "10 nov 25, 12.30 PM",
                 amount = "₹ 2,000",
                 isCredit = false,
+            ),
+        ),
+        transactions = listOf(
+            MaterialsEarningTransaction(
+                id = "t-1",
+                type = MaterialsEarningTransactionType.Earning,
+                title = "Order Earnings",
+                subtitle = "Order #ORD12345",
+                amount = "₹ 1,200",
+                timestamp = "2 nov, 12:30 PM",
+            ),
+            MaterialsEarningTransaction(
+                id = "t-2",
+                type = MaterialsEarningTransactionType.Penalty,
+                title = "Late Delivery Penalty",
+                subtitle = "Order #ORD12340",
+                amount = "₹ 500",
+                timestamp = "1 nov, 12:30 PM",
+            ),
+            MaterialsEarningTransaction(
+                id = "t-3",
+                type = MaterialsEarningTransactionType.Withdrawal,
+                title = "Withdrawal Request",
+                subtitle = "HDFC Bank",
+                amount = "₹ 2,000",
+                timestamp = "30 oct, 12:30 PM",
+            ),
+            MaterialsEarningTransaction(
+                id = "t-4",
+                type = MaterialsEarningTransactionType.Earning,
+                title = "Order Earnings",
+                subtitle = "Order #ORD12312",
+                amount = "₹ 3,400",
+                timestamp = "28 oct, 9:15 AM",
+            ),
+            MaterialsEarningTransaction(
+                id = "t-5",
+                type = MaterialsEarningTransactionType.Withdrawal,
+                title = "HDFC Bank",
+                subtitle = "Withdrawal processed",
+                amount = "₹ 2,000",
+                timestamp = "10 nov 25, 12.30 PM",
+            ),
+            MaterialsEarningTransaction(
+                id = "t-6",
+                type = MaterialsEarningTransactionType.Penalty,
+                title = "SLA Penalty",
+                subtitle = "Order #ORD12298",
+                amount = "₹ 300",
+                timestamp = "8 nov, 4:45 PM",
             ),
         ),
     )

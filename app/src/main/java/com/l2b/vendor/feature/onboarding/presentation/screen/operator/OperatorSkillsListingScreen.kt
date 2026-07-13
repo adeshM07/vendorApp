@@ -19,7 +19,7 @@ import com.l2b.vendor.feature.onboarding.domain.model.OperatorSkillEntry
 import com.l2b.vendor.feature.onboarding.domain.model.SkillCatalog
 import com.l2b.vendor.feature.onboarding.presentation.screen.rental.MachineSuccessfullyAddedDialog
 import com.l2b.vendor.feature.onboarding.presentation.screen.rental.OnboardingSuccessDialogTitles
-import com.l2b.vendor.feature.onboarding.presentation.screen.skills.DlDocumentUploadField
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.feature.onboarding.presentation.screen.skills.SkillExposedDropdown
 import com.l2b.vendor.feature.onboarding.presentation.screen.skills.SkillSectionHeader
 import com.l2b.vendor.feature.onboarding.presentation.screen.skills.SkillsListingConfig
@@ -181,17 +181,19 @@ private fun OperatorSkillEntrySection(
             modifier = Modifier.padding(top = SkillsListingLayout.gapBetweenFields),
         )
 
-        DlDocumentUploadField(
+        L2BDocumentUploadField(
+            label = "Upload front side DL document *",
             uploaded = skill.hasDlFrontDocument,
+            uploadedLabel = if (skill.hasDlFrontDocument) "File name .pdf" else null,
             onClick = { onDlFrontDocumentUploaded(index) },
-            placeholder = "Upload front side DL document *",
             modifier = Modifier.padding(top = SkillsListingLayout.gapBetweenFields),
         )
 
-        DlDocumentUploadField(
+        L2BDocumentUploadField(
+            label = "Upload back side DL document *",
             uploaded = skill.hasDlBackDocument,
+            uploadedLabel = if (skill.hasDlBackDocument) "File name .pdf" else null,
             onClick = { onDlBackDocumentUploaded(index) },
-            placeholder = "Upload back side DL document *",
             modifier = Modifier.padding(top = SkillsListingLayout.gapBetweenFields),
         )
     }

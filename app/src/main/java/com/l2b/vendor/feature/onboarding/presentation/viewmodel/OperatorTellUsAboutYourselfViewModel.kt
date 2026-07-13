@@ -109,11 +109,7 @@ class OperatorTellUsAboutYourselfViewModel @Inject constructor(
         }
     }
 
+    // TODO(FR-DRV-002): validate company ID against backend when API is integrated.
     private fun isValidCompanyId(companyId: String): Boolean =
-        companyId.trim() == MOCK_VALID_COMPANY_ID
-
-    companion object {
-        /** Mock vendor Company Id from Rental Vendor Profile Menu badge. */
-        private const val MOCK_VALID_COMPANY_ID = "10298"
-    }
+        companyId.trim().isNotBlank()
 }

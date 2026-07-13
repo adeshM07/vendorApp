@@ -50,6 +50,7 @@ import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeOrderPla
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeUpcomingOrder
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderCardDisplayMode
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItemSubEntry
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.BookingProductCardDivider
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.HomeBookingCardLayout
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.HomeBookingCardTypography
@@ -298,11 +299,22 @@ fun MaterialsOrderPlacedCard(
                     showPricing = isTakeover,
                 )
             }
-            MaterialsOrderBillSummarySection(
-                items = order.billSummary,
-                totalAmount = order.totalBill,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            if (isTakeover && order.billSummary.isNotEmpty()) {
+                HorizontalDivider(
+                    color = L2BColors.Neutral6,
+                    modifier = Modifier.padding(top = 6.dp, bottom = HomeBookingCardLayout.sectionGap),
+                )
+                MaterialsOrderBillSummarySection(
+                    items = order.billSummary,
+                    totalAmount = order.totalBill,
+                )
+            } else if (!isTakeover && order.billSummary.isNotEmpty()) {
+                MaterialsOrderBillSummarySection(
+                    items = order.billSummary,
+                    totalAmount = order.totalBill,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
         }
     }
@@ -337,61 +349,101 @@ private fun MaterialsOrderLineItemRow(
     showPricing: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
         ) {
             Text(
                 text = item.name,
-                style = HomeBookingCardTypography.cardSubtitle,
+                style = HomeBookingCardTypography.cardSubtitle.copy(
+                    fontWeight = if (showPricing) FontWeight.SemiBold else FontWeight.Normal,
+                ),
                 color = L2BColors.Neutral1,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp),
             )
-            val subline = when {
-                showPricing && item.brandLabel != null -> item.brandLabel
-                else -> null
-            }
-            subline?.let { brand ->
-                Text(
-                    text = brand,
-                    style = HomeBookingCardTypography.location,
-                    color = L2BColors.Neutral3,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-            if (showPricing) {
-                Text(
-                    text = item.quantityLabel,
-                    style = HomeBookingCardTypography.location,
-                    color = L2BColors.Neutral3,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
+            when {
+                showPricing && item.priceLabel != null -> {
+                    Text(
+                        text = item.priceLabel,
+                        style = HomeBookingCardTypography.cardSubtitle.copy(fontWeight = FontWeight.Medium),
+                        color = L2BColors.Neutral1,
+                        textAlign = TextAlign.End,
+                    )
+                }
+                !showPricing -> {
+                    Text(
+                        text = item.quantityLabel,
+                        style = HomeBookingCardTypography.location,
+                        color = L2BColors.Neutral3,
+                        textAlign = TextAlign.End,
+                    )
+                }
             }
         }
-        when {
-            showPricing && item.priceLabel != null -> {
-                Text(
-                    text = item.priceLabel,
-                    style = HomeBookingCardTypography.cardSubtitle.copy(fontWeight = FontWeight.Medium),
-                    color = L2BColors.Neutral1,
-                    textAlign = TextAlign.End,
-                )
+        if (showPricing && item.subEntries.isNotEmpty()) {
+            item.subEntries.forEach { subEntry ->
+                MaterialsOrderLineItemSubRow(subEntry = subEntry)
             }
-            !showPricing -> {
-                Text(
-                    text = item.quantityLabel,
-                    style = HomeBookingCardTypography.location,
-                    color = L2BColors.Neutral3,
-                    textAlign = TextAlign.End,
+        } else if (showPricing) {
+            item.brandLabel?.let { brand ->
+                MaterialsOrderLineItemSubRow(
+                    subEntry = MaterialsOrderLineItemSubEntry(
+                        brandLabel = brand,
+                        quantityLabel = item.quantityLabel,
+                        priceLabel = item.priceLabel.orEmpty(),
+                    ),
+                    showSubPrice = false,
                 )
+            } ?: run {
+                if (item.quantityLabel.isNotBlank()) {
+                    Text(
+                        text = item.quantityLabel,
+                        style = HomeBookingCardTypography.location,
+                        color = L2BColors.Neutral3,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun MaterialsOrderLineItemSubRow(
+    subEntry: MaterialsOrderLineItemSubEntry,
+    modifier: Modifier = Modifier,
+    showSubPrice: Boolean = true,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = "${subEntry.brandLabel} ${subEntry.quantityLabel}",
+            style = HomeBookingCardTypography.location,
+            color = L2BColors.Neutral3,
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 12.dp),
+        )
+        if (showSubPrice && subEntry.priceLabel.isNotBlank()) {
+            Text(
+                text = subEntry.priceLabel,
+                style = HomeBookingCardTypography.location,
+                color = L2BColors.Neutral3,
+                textAlign = TextAlign.End,
+            )
         }
     }
 }
@@ -424,6 +476,7 @@ internal fun MaterialsOrderBillSummarySection(
             items = items,
             totalLabel = "Total Bill",
             totalAmount = totalAmount,
+            boldTotal = true,
             modifier = Modifier.padding(top = L2BDimens.spacingMd),
         )
     }

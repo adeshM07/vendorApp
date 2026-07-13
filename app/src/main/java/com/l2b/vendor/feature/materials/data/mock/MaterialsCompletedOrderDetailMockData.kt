@@ -1,8 +1,10 @@
 package com.l2b.vendor.feature.materials.data.mock
 
+import com.l2b.vendor.app.R
 import com.l2b.vendor.core.ui.details.BillLineItem
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsCompletedOrderDetailUiState
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItemSubEntry
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderTicketConcern
 
 object MaterialsCompletedOrderDetailMockData {
@@ -13,15 +15,19 @@ object MaterialsCompletedOrderDetailMockData {
     private val lineItems = listOf(
         MaterialsOrderLineItem(
             name = "GVD PVC & FR Insulated 3 Core Flexible Copper Wires &...",
-            quantityLabel = "Units :- 100 bags",
-        ),
-        MaterialsOrderLineItem(
-            name = "Ambuja Cement",
-            quantityLabel = "Units :- 100 bags",
-        ),
-        MaterialsOrderLineItem(
-            name = "Birla Cement",
-            quantityLabel = "Units :- 100 bags",
+            quantityLabel = "",
+            subEntries = listOf(
+                MaterialsOrderLineItemSubEntry(
+                    brandLabel = "Ambuja Cement",
+                    quantityLabel = "Units :- 100 bags",
+                    priceLabel = "",
+                ),
+                MaterialsOrderLineItemSubEntry(
+                    brandLabel = "Birla Cement",
+                    quantityLabel = "Units :- 100 bags",
+                    priceLabel = "",
+                ),
+            ),
         ),
     )
 
@@ -47,6 +53,7 @@ object MaterialsCompletedOrderDetailMockData {
             totalAmount = "₹20,000",
             rating = 3.5f,
             reviewText = reviewText,
+            deliveryProofImageRes = R.drawable.ic_site_photo_1,
             ticketConcern = MaterialsOrderTicketConcern(
                 category = "Payments & Billing issue",
                 issueDescription = "Issue : $reviewText",
@@ -60,6 +67,7 @@ object MaterialsCompletedOrderDetailMockData {
             totalAmount = "₹20,000",
             rating = 3.5f,
             reviewText = reviewText,
+            deliveryProofImageRes = R.drawable.ic_site_photo_1,
         )
     }
 }

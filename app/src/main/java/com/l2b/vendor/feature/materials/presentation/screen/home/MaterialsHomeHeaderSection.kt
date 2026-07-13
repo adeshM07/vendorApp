@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -47,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
@@ -60,8 +62,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.l2b.vendor.app.R
 import com.l2b.vendor.core.designsystem.components.chart.L2BLineGraph
+import com.l2b.vendor.core.designsystem.icons.L2BInfoIcon
 import com.l2b.vendor.core.designsystem.theme.ExoFontFamily
 import com.l2b.vendor.core.designsystem.theme.L2BColors
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsCurrentEarningBreakdown
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.SharedHomeLayout
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.SharedHomeTypography
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomePeriodFilter
@@ -109,6 +113,7 @@ fun MaterialsHomeHeroPanel(
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
+    earningBreakdown: MaterialsCurrentEarningBreakdown? = null,
     horizontalPadding: Dp = MaterialsHeaderLayout.screenPadding,
     sectionGap: Dp = MaterialsHomeShellConfig.dashboardSectionGap,
 ) {
@@ -139,6 +144,7 @@ fun MaterialsHomeHeroPanel(
                 slaLabel = slaLabel,
                 periodChangeLabel = periodChangeLabel,
                 periodChangePositive = periodChangePositive,
+                earningBreakdown = earningBreakdown,
                 modifier = Modifier.padding(horizontal = horizontalPadding),
             )
             Spacer(modifier = Modifier.height(sectionGap))
@@ -202,6 +208,7 @@ private fun MaterialsHomeProfileToolbar(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MaterialsEarningHeroCard(
     currentEarning: String,
@@ -210,7 +217,10 @@ fun MaterialsEarningHeroCard(
     periodChangeLabel: String,
     periodChangePositive: Boolean,
     modifier: Modifier = Modifier,
+    earningBreakdown: MaterialsCurrentEarningBreakdown? = null,
 ) {
+    var showBreakdown by remember { mutableStateOf(false) }
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(MaterialsHeaderLayout.earningCardCorner),
@@ -218,30 +228,51 @@ fun MaterialsEarningHeroCard(
         shadowElevation = 4.dp,
     ) {
         Column(modifier = Modifier.padding(MaterialsHeaderLayout.earningCardPadding)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Current Earning",
-                        style = SharedHomeTypography.earningLabel,
-                        color = L2BColors.Neutral3,
-                    )
-                    Text(
-                        text = currentEarning,
-                        style = SharedHomeTypography.earningAmount,
-                        color = L2BColors.Neutral1,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Current Earning",
+                            style = SharedHomeTypography.earningLabel,
+                            color = L2BColors.Neutral3,
+                        )
+                        Text(
+                            text = currentEarning,
+                            style = SharedHomeTypography.earningAmount,
+                            color = L2BColors.Neutral1,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    if (trendPoints.isNotEmpty()) {
+                        L2BLineGraph(
+                            points = trendPoints,
+                            modifier = Modifier
+                                .width(MaterialsHeaderLayout.sparklineWidth)
+                                .height(MaterialsHeaderLayout.sparklineHeight)
+                                .padding(end = if (earningBreakdown != null) 20.dp else 0.dp),
+                        )
+                    }
                 }
-                if (trendPoints.isNotEmpty()) {
-                    L2BLineGraph(
-                        points = trendPoints,
-                        modifier = Modifier
-                            .width(MaterialsHeaderLayout.sparklineWidth)
-                            .height(MaterialsHeaderLayout.sparklineHeight),
-                    )
+                if (earningBreakdown != null) {
+                    Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                        L2BInfoIcon(
+                            contentDescription = "View earning breakdown",
+                            modifier = Modifier.clickable { showBreakdown = !showBreakdown },
+                        )
+                        DropdownMenu(
+                            expanded = showBreakdown,
+                            onDismissRequest = { showBreakdown = false },
+                            offset = DpOffset(x = (-148).dp, y = 4.dp),
+                            containerColor = Color.Transparent,
+                            tonalElevation = 0.dp,
+                            shadowElevation = 0.dp,
+                        ) {
+                            MaterialsEarningBreakdownPopup(breakdown = earningBreakdown)
+                        }
+                    }
                 }
             }
             Row(

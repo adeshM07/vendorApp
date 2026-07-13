@@ -83,7 +83,13 @@ class MaterialsVendorKycViewModel @Inject constructor(
             bankLinkedMobile = state.bankLinkedMobile,
             upiId = state.upiId.trim(),
         )
+        materialsOnboardingSession.markKycCompleted()
         onSuccess()
+    }
+
+    fun onSkipKyc(onNavigate: () -> Unit) {
+        materialsOnboardingSession.markKycSkipped()
+        onNavigate()
     }
 
     companion object {

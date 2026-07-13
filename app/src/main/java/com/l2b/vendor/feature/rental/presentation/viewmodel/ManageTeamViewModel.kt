@@ -5,9 +5,11 @@ import com.l2b.vendor.feature.rental.data.mock.ManageTeamMockData
 import com.l2b.vendor.feature.rental.data.mock.SelectTeamMachineMockData
 import com.l2b.vendor.feature.rental.domain.model.TeamMachinePriority
 import com.l2b.vendor.feature.rental.domain.model.TeamMemberMachineAssignment
+import com.l2b.vendor.feature.rental.domain.model.TeamMemberStatus
 import com.l2b.vendor.feature.rental.presentation.state.FleetMachineCard
 import com.l2b.vendor.feature.rental.presentation.state.ManageTeamUiState
 import com.l2b.vendor.feature.rental.presentation.state.SelectTeamMachineSheetState
+import com.l2b.vendor.feature.rental.presentation.state.TeamMemberAction
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,20 +94,72 @@ class ManageTeamViewModel @Inject constructor() : ViewModel() {
         }
     }
 
-    fun onMemberActionsRevealed(memberId: String) {
-        _uiState.update { it.copy(revealedActionMemberId = memberId) }
+    fun onMemberActionsSheetDismiss() {
+        _uiState.update { it.copy(memberActionsSheetMemberId = null) }
     }
 
-    fun onMemberActionsHidden() {
-        _uiState.update { it.copy(revealedActionMemberId = null) }
+    fun onTeamMemberCardClick(memberId: String) {
+        _uiState.update { it.copy(memberActionsSheetMemberId = memberId) }
+    }
+
+    fun onMemberActionContinue(
+        memberId: String,
+        action: TeamMemberAction,
+        disableReason: String?,
+    ) {
+        when (action) {
+            TeamMemberAction.TemporarilyDisable -> {
+                if (disableReason.isNullOrBlank()) return
+                _uiState.update {
+                    it.copy(
+                        memberActionsSheetMemberId = null,
+                        disableMemberConfirmationMemberId = memberId,
+                        pendingDisableReason = disableReason,
+                    )
+                }
+            }
+            TeamMemberAction.Resume -> {
+                updateMemberStatus(memberId, TeamMemberStatus.Active)
+                onMemberActionsSheetDismiss()
+            }
+            TeamMemberAction.Suspend -> {
+                updateMemberStatus(memberId, TeamMemberStatus.Suspended)
+                onMemberActionsSheetDismiss()
+            }
+            TeamMemberAction.RemoveFromTeam -> {
+                _uiState.update {
+                    it.copy(
+                        memberActionsSheetMemberId = null,
+                        removeMemberConfirmationMemberId = memberId,
+                    )
+                }
+            }
+        }
+    }
+
+    fun onDismissDisableMemberConfirmation() {
+        _uiState.update {
+            it.copy(
+                disableMemberConfirmationMemberId = null,
+                pendingDisableReason = null,
+            )
+        }
+    }
+
+    fun onConfirmDisableMember() {
+        val memberId = _uiState.value.disableMemberConfirmationMemberId ?: return
+        updateMemberStatus(memberId, TeamMemberStatus.TemporarilyDisabled)
+        _uiState.update {
+            it.copy(
+                disableMemberConfirmationMemberId = null,
+                pendingDisableReason = null,
+            )
+        }
     }
 
     fun onRemoveMemberConfirmationRequested(memberId: String) {
         _uiState.update {
-            it.copy(
-                removeMemberConfirmationMemberId = memberId,
-                revealedActionMemberId = null,
-            )
+            it.copy(removeMemberConfirmationMemberId = memberId)
         }
     }
 
@@ -119,7 +173,17 @@ class ManageTeamViewModel @Inject constructor() : ViewModel() {
             state.copy(
                 teamMembers = state.teamMembers.filterNot { it.id == memberId },
                 removeMemberConfirmationMemberId = null,
-                revealedActionMemberId = null,
+                memberActionsSheetMemberId = null,
+            )
+        }
+    }
+
+    private fun updateMemberStatus(memberId: String, status: TeamMemberStatus) {
+        _uiState.update { state ->
+            state.copy(
+                teamMembers = state.teamMembers.map { member ->
+                    if (member.id == memberId) member.copy(status = status) else member
+                },
             )
         }
     }

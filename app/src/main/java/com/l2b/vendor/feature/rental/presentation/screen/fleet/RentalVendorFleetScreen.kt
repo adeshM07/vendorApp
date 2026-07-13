@@ -50,6 +50,7 @@ private object FleetLayout {
 @Composable
 fun RentalVendorFleetScreen(
     onBackClick: (() -> Unit)? = null,
+    onAddMachineClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RentalVendorFleetViewModel = hiltViewModel(),
 ) {
@@ -58,7 +59,7 @@ fun RentalVendorFleetScreen(
     RentalVendorFleetContent(
         uiState = uiState,
         onBackClick = onBackClick,
-        onAddMachineClick = viewModel::onAddMachineClick,
+        onAddMachineClick = onAddMachineClick,
         onAssignmentActionClick = viewModel::onAssignmentActionClick,
         onOperatorSheetDismiss = viewModel::onOperatorSheetDismiss,
         onOperatorSelected = viewModel::onOperatorSelected,

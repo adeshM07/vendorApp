@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BShapes
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
@@ -32,6 +34,12 @@ fun L2BOutlinedButton(
         ),
         border = ButtonDefaults.outlinedButtonBorder(enabled = enabled),
     ) {
-        Text(text = text, style = textStyle)
+        Text(
+            text = text,
+            style = textStyle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
     }
 }

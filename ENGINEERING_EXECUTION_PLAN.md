@@ -442,3 +442,4 @@ Policy details (caps, OTP, wallet actions, team limits, etc.) — implement from
 2. Phase 1 `feature.onboarding` — Language Selection onward; add `domain` / `data` only when a screen needs persistence (splash stays presentation-only).
 3. Scaffold other `feature.*` packages as screens ship; do not add `core.network` / `core.storage` / `core.common` until Phase 6 or 2+ feature duplication.
 4. Track progress by FR ID in SSOT (Section 7 index), not a duplicate matrix in this file.
+5. Known engineering debt (refactors deferred): [`TECH_DEBT.md`](TECH_DEBT.md).

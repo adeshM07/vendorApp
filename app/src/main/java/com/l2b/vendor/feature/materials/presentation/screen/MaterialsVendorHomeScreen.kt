@@ -53,9 +53,11 @@ import com.l2b.vendor.feature.materials.presentation.screen.home.MaterialsHomeSh
 import com.l2b.vendor.feature.materials.presentation.screen.home.MaterialsKpiGrid
 import com.l2b.vendor.feature.materials.presentation.screen.home.MaterialsOrderPlacedCard
 import com.l2b.vendor.feature.materials.presentation.screen.home.MaterialsUpcomingOrderCard
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningTransactionFilter
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsVendorHomeUiState
 import com.l2b.vendor.feature.materials.presentation.viewmodel.MaterialsVendorHomeViewModel
 import com.l2b.vendor.feature.materials.presentation.screen.earning.MaterialsVendorEarningScreen
+import com.l2b.vendor.feature.materials.presentation.screen.lifecycle.MaterialsVendorOrderLifecycleScreen
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.overlapPrevious
 import kotlinx.coroutines.launch
 
@@ -71,6 +73,8 @@ private object MaterialsHomeLayout {
 @Composable
 fun MaterialsVendorHomeScreen(
     onSeeAllUpcomingOrders: () -> Unit = {},
+    onCompletedOrderClick: (String) -> Unit = {},
+    onActiveOrderClick: (String) -> Unit = {},
     onNotificationClick: () -> Unit = {},
     onAccountClick: () -> Unit = {},
     onKycClick: () -> Unit = {},
@@ -83,6 +87,9 @@ fun MaterialsVendorHomeScreen(
     onPoliciesClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWithdrawClick: () -> Unit = {},
+    onSeeAllEarningTransactionsClick: (MaterialsEarningTransactionFilter) -> Unit = {},
+    onAddProductClick: () -> Unit = {},
+    onProductClick: (String) -> Unit = {},
     onLogoutClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MaterialsVendorHomeViewModel = hiltViewModel(),
@@ -101,6 +108,8 @@ fun MaterialsVendorHomeScreen(
         onAcceptOrder = viewModel::onAcceptOrder,
         onDeclineOrder = viewModel::onDeclineOrder,
         onSeeAllUpcomingOrders = onSeeAllUpcomingOrders,
+        onCompletedOrderClick = onCompletedOrderClick,
+        onActiveOrderClick = onActiveOrderClick,
         onNotificationClick = onNotificationClick,
         onAccountClick = onAccountClick,
         onKycClick = onKycClick,
@@ -113,6 +122,9 @@ fun MaterialsVendorHomeScreen(
         onPoliciesClick = onPoliciesClick,
         onSettingsClick = onSettingsClick,
         onWithdrawClick = onWithdrawClick,
+        onSeeAllEarningTransactionsClick = onSeeAllEarningTransactionsClick,
+        onAddProductClick = onAddProductClick,
+        onProductClick = onProductClick,
         onLogoutClick = onLogoutClick,
         modifier = modifier,
     )
@@ -128,6 +140,8 @@ private fun MaterialsVendorHomeContent(
     onAcceptOrder: (String) -> Unit,
     onDeclineOrder: (String) -> Unit,
     onSeeAllUpcomingOrders: () -> Unit,
+    onCompletedOrderClick: (String) -> Unit,
+    onActiveOrderClick: (String) -> Unit,
     onNotificationClick: () -> Unit,
     onAccountClick: () -> Unit,
     onKycClick: () -> Unit,
@@ -140,6 +154,9 @@ private fun MaterialsVendorHomeContent(
     onPoliciesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onWithdrawClick: () -> Unit,
+    onSeeAllEarningTransactionsClick: (MaterialsEarningTransactionFilter) -> Unit,
+    onAddProductClick: () -> Unit,
+    onProductClick: (String) -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -231,8 +248,17 @@ private fun MaterialsVendorHomeContent(
                 },
             ) { innerPadding ->
                 when (uiState.selectedBottomNavIndex) {
-                    0 -> MaterialsOrdersTabPlaceholder(
-                        modifier = Modifier.padding(innerPadding),
+                    0 -> MaterialsVendorOrderLifecycleScreen(
+                        onBackClick = {},
+                        onHelpClick = onHelpClick,
+                        onCompletedOrderClick = onCompletedOrderClick,
+                        onActiveOrderClick = onActiveOrderClick,
+                        showBackButton = false,
+                        modifier = Modifier.padding(
+                            start = innerPadding.calculateLeftPadding(layoutDirection),
+                            end = innerPadding.calculateRightPadding(layoutDirection),
+                            bottom = innerPadding.calculateBottomPadding(),
+                        ),
                     )
                     1 -> MaterialsHomeDashboard(
                         uiState = uiState,
@@ -252,7 +278,7 @@ private fun MaterialsVendorHomeContent(
                     2 -> MaterialsVendorEarningScreen(
                         onBackClick = { onBottomNavSelected(1) },
                         onWithdrawClick = onWithdrawClick,
-                        onSeeAllWithdrawalsClick = { /* TODO: all withdrawals */ },
+                        onSeeAllTransactionsClick = onSeeAllEarningTransactionsClick,
                         modifier = Modifier.padding(
                             start = innerPadding.calculateLeftPadding(layoutDirection),
                             end = innerPadding.calculateRightPadding(layoutDirection),
@@ -262,6 +288,8 @@ private fun MaterialsVendorHomeContent(
                     3 -> MaterialsVendorInventoryScreen(
                         onBack = { onBottomNavSelected(1) },
                         onSaveChanges = { onBottomNavSelected(1) },
+                        onAddProductClick = onAddProductClick,
+                        onProductClick = onProductClick,
                         modifier = Modifier.padding(
                             start = innerPadding.calculateLeftPadding(layoutDirection),
                             end = innerPadding.calculateRightPadding(layoutDirection),
@@ -313,6 +341,7 @@ private fun MaterialsHomeDashboard(
                     slaLabel = uiState.slaLabel,
                     periodChangeLabel = uiState.periodChangeLabel,
                     periodChangePositive = uiState.periodChangePositive,
+                    earningBreakdown = uiState.earningBreakdown,
                     onNotificationClick = onNotificationClick,
                     onProfileClick = onProfileClick,
                     horizontalPadding = MaterialsHomeLayout.screenPadding,
@@ -419,31 +448,6 @@ private fun MaterialsEmptyOrdersMessage(
     }
 }
 
-@Composable
-private fun MaterialsOrdersTabPlaceholder(
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "Orders — coming soon",
-                style = L2BTheme.typography.title,
-                color = L2BColors.Neutral2,
-            )
-            Text(
-                text = "Use the Home tab for Order Placed queue.",
-                style = L2BTheme.typography.subTitle,
-                color = L2BColors.Neutral3,
-                modifier = Modifier.padding(top = 8.dp),
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
 @Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
 @Composable
 private fun MaterialsVendorHomeScreenPreview() {
@@ -456,6 +460,8 @@ private fun MaterialsVendorHomeScreenPreview() {
             onAcceptOrder = {},
             onDeclineOrder = {},
             onSeeAllUpcomingOrders = {},
+            onCompletedOrderClick = {},
+            onActiveOrderClick = {},
             onNotificationClick = {},
             onAccountClick = {},
             onKycClick = {},
@@ -468,6 +474,9 @@ private fun MaterialsVendorHomeScreenPreview() {
             onPoliciesClick = {},
             onSettingsClick = {},
             onWithdrawClick = {},
+            onSeeAllEarningTransactionsClick = {},
+            onAddProductClick = {},
+            onProductClick = {},
             onLogoutClick = {},
         )
     }

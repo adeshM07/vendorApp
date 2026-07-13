@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.feature.onboarding.domain.model.RentalSkillEntry
 import com.l2b.vendor.feature.onboarding.domain.model.SkillCatalog
-import com.l2b.vendor.feature.onboarding.presentation.screen.skills.DlDocumentUploadField
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.feature.onboarding.presentation.screen.skills.SkillExposedDropdown
 import com.l2b.vendor.feature.onboarding.presentation.screen.skills.SkillSectionHeader
 import com.l2b.vendor.feature.onboarding.presentation.screen.skills.SkillsListingConfig
@@ -150,10 +150,11 @@ private fun RentalSkillEntrySection(
             modifier = Modifier.padding(top = SkillsListingLayout.gapBetweenFields),
         )
 
-        DlDocumentUploadField(
+        L2BDocumentUploadField(
+            label = "Upload DL document *",
             uploaded = skill.hasDlDocument,
+            uploadedLabel = if (skill.hasDlDocument) "File name .pdf" else null,
             onClick = { onDlDocumentUploaded(index) },
-            placeholder = "Upload DL document *",
             modifier = Modifier.padding(top = SkillsListingLayout.gapBetweenFields),
         )
     }

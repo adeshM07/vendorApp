@@ -2,6 +2,9 @@ package com.l2b.vendor.feature.materials.presentation.screen.lifecycle
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -20,7 +23,9 @@ fun MaterialsVendorOrderLifecycleScreen(
     onBackClick: () -> Unit,
     onHelpClick: () -> Unit = {},
     onCompletedOrderClick: (String) -> Unit = {},
+    onActiveOrderClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
+    showBackButton: Boolean = true,
     viewModel: MaterialsOrderLifecycleViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -31,11 +36,14 @@ fun MaterialsVendorOrderLifecycleScreen(
         onHelpClick = onHelpClick,
         onTabSelected = viewModel::onTabSelected,
         onCompletedOrderClick = onCompletedOrderClick,
+        onActiveOrderClick = onActiveOrderClick,
         onEnterOtpClick = viewModel::onEnterOtpClick,
         onDismissOtpSheet = viewModel::onDismissOtpSheet,
         onOtpChange = viewModel::onOtpChange,
         onSubmitOtp = viewModel::onSubmitOtp,
+        onDeliveryConfirmed = viewModel::onDeliveryConfirmed,
         modifier = modifier,
+        showBackButton = showBackButton,
     )
 }
 
@@ -46,27 +54,49 @@ private fun MaterialsVendorOrderLifecycleContent(
     onHelpClick: () -> Unit,
     onTabSelected: (MaterialsOrderLifecycleTab) -> Unit,
     onCompletedOrderClick: (String) -> Unit,
+    onActiveOrderClick: (String) -> Unit = {},
     onEnterOtpClick: (String) -> Unit,
     onDismissOtpSheet: () -> Unit,
     onOtpChange: (String) -> Unit,
     onSubmitOtp: () -> Unit,
+    onDeliveryConfirmed: (String, String, String) -> Unit = { _, _, _ -> },
     modifier: Modifier = Modifier,
+    showBackButton: Boolean = true,
 ) {
+    var deliveryVerificationOrderId by remember { mutableStateOf<String?>(null) }
+
     MaterialsOrderLifecycleScaffold(
         uiState = uiState,
         onBackClick = onBackClick,
         onHelpClick = onHelpClick,
         onTabSelected = onTabSelected,
         onCompletedOrderClick = onCompletedOrderClick,
-        onEnterOtpClick = onEnterOtpClick,
+        onActiveOrderClick = onActiveOrderClick,
+        onEnterOtpClick = { orderId ->
+            val order = uiState.orders.find { it.id == orderId }
+            if (order?.lifecycleTab != MaterialsOrderLifecycleTab.Active) {
+                onEnterOtpClick(orderId)
+            }
+        },
         onGetDirectionClick = { /* TODO: maps intent */ },
         modifier = modifier,
+        showBackButton = showBackButton,
     )
-    MaterialsOrderOtpBottomSheet(
-        sheetState = uiState.otpSheet,
-        onDismiss = onDismissOtpSheet,
-        onOtpChange = onOtpChange,
-        onContinue = onSubmitOtp,
+    if (uiState.otpSheet?.mode == MaterialsOrderOtpMode.Start) {
+        MaterialsOrderOtpBottomSheet(
+            sheetState = uiState.otpSheet,
+            onDismiss = onDismissOtpSheet,
+            onOtpChange = onOtpChange,
+            onContinue = onSubmitOtp,
+        )
+    }
+    MaterialsOrderDeliveryVerificationHost(
+        orderId = deliveryVerificationOrderId,
+        onDismiss = { deliveryVerificationOrderId = null },
+        onDeliveryConfirmed = { orderId, otp, photoUri ->
+            onDeliveryConfirmed(orderId, otp, photoUri)
+            deliveryVerificationOrderId = null
+        },
     )
 }
 

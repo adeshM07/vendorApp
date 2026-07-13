@@ -13,6 +13,7 @@ data class OperatorHomeUiState(
     val notificationCount: Int = 0,
     val currentEarning: String = "",
     val kpiCards: List<RentalHomeKpiCard> = emptyList(),
+    val materialDeliveries: List<RentalHomeMaterialDelivery> = emptyList(),
     val upcomingOrders: List<OperatorUpcomingOrder> = emptyList(),
     val upcomingBookings: List<RentalHomeUpcomingBooking> = emptyList(),
     val bookingOrders: List<RentalHomeBookingOrder> = emptyList(),

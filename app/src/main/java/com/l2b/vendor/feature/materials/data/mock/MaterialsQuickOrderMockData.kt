@@ -5,6 +5,7 @@ import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.ui.details.BillLineItem
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeOrderPlaced
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItem
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderLineItemSubEntry
 
 object MaterialsQuickOrderMockData {
 
@@ -29,9 +30,20 @@ object MaterialsQuickOrderMockData {
             lineItems = listOf(
                 MaterialsOrderLineItem(
                     name = "GVD PVC & FR Insulated 3 Core Flexible Copper Wires",
-                    brandLabel = "Ambuja Cement",
-                    quantityLabel = "Units :- 100 bags",
+                    quantityLabel = "",
                     priceLabel = "₹ 3,000",
+                    subEntries = listOf(
+                        MaterialsOrderLineItemSubEntry(
+                            brandLabel = "Ambuja Cement",
+                            quantityLabel = "Units :- 100 bags",
+                            priceLabel = "₹ 1,200",
+                        ),
+                        MaterialsOrderLineItemSubEntry(
+                            brandLabel = "Birla Cement",
+                            quantityLabel = "Units :- 100 bags",
+                            priceLabel = "₹ 1,800",
+                        ),
+                    ),
                 ),
                 MaterialsOrderLineItem(
                     name = "Ambuja Cement",
@@ -47,7 +59,7 @@ object MaterialsQuickOrderMockData {
             billSummary = listOf(
                 BillLineItem("Materials Item Total", "₹ 6,600"),
                 BillLineItem("Delivery Fee", "₹ 100"),
-                BillLineItem("Applied Offer", "- ₹ 500", amountColor = L2BColors.Success1),
+                BillLineItem("Applied Offer", "₹ 500", amountColor = L2BColors.Success1),
             ),
             totalBill = "₹ 7,200",
         )

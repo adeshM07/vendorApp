@@ -20,6 +20,8 @@ import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared
 import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared.BookingMapPreview
 import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared.BookingOperatorRow
 import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared.BookingPickupDropSection
+import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared.MaterialDeliveryActiveOrderCard
+import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared.MaterialDeliveryUpcomingBookingCard
 import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared.bookingCardFadeAnimation
 import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared.bookingCardSizeAnimation
 import com.l2b.vendor.feature.rental.presentation.state.RentalUpcomingBookingListItem
@@ -42,7 +44,18 @@ import com.l2b.vendor.feature.rental.presentation.screen.bookinglifecycle.shared
 @Composable
 fun VendorUpcomingBookingCard(
     booking: RentalUpcomingBookingListItem,
+    onChangeOperatorClick: () -> Unit = {},
+    onGetDirectionClick: () -> Unit = {},
 ) {
+    if (booking.isMaterialDelivery) {
+        MaterialDeliveryUpcomingBookingCard(
+            booking = booking,
+            onChangeOperatorClick = onChangeOperatorClick,
+            onGetDirectionClick = onGetDirectionClick,
+        )
+        return
+    }
+
     var expanded by rememberSaveable(booking.id) {
         mutableStateOf(booking.initiallyExpanded)
     }
@@ -91,7 +104,16 @@ fun VendorActiveBookingCard(
     booking: RentalUpcomingBookingListItem,
     onChangeOperatorClick: () -> Unit,
     onViewLogsClick: () -> Unit,
+    onMaterialDeliveryClick: () -> Unit = {},
 ) {
+    if (booking.isMaterialDelivery) {
+        MaterialDeliveryActiveOrderCard(
+            booking = booking,
+            onClick = onMaterialDeliveryClick,
+        )
+        return
+    }
+
     var expanded by rememberSaveable(booking.id) {
         mutableStateOf(booking.initiallyExpanded)
     }

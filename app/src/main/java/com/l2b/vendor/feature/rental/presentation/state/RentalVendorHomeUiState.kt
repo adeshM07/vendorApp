@@ -7,10 +7,13 @@ data class RentalVendorHomeUiState(
     val greeting: String = "Good Morning!",
     val vendorName: String = "",
     val companyId: String = "",
+    /** `true` = company rental vendor; `false` = individual rental vendor. */
+    val isRentalCompany: Boolean = true,
     val periodFilter: RentalHomePeriodFilter = RentalHomePeriodFilter.Monthly,
     val notificationCount: Int = 0,
     val currentEarning: String = "₹ 0",
     val kpiCards: List<RentalHomeKpiCard> = emptyList(),
+    val materialDeliveries: List<RentalHomeMaterialDelivery> = emptyList(),
     val upcomingBookings: List<RentalHomeUpcomingBooking> = emptyList(),
     val bookingOrders: List<RentalHomeBookingOrder> = emptyList(),
     val selectedBottomNavIndex: Int = 1,
@@ -28,6 +31,15 @@ data class RentalHomeKpiCard(
 data class RentalHomeFleetItem(
     @DrawableRes val imageRes: Int,
     val progress: Float,
+)
+
+data class RentalHomeMaterialDelivery(
+    val id: String,
+    val title: String,
+    val dateTimeLabel: String,
+    val pickupAddress: String,
+    val dropAddress: String,
+    val scheduledLabel: String = "Scheduled Delivery",
 )
 
 data class RentalHomeUpcomingBooking(

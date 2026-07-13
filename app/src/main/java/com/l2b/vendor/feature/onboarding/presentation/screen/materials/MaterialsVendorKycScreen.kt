@@ -1,6 +1,7 @@
 package com.l2b.vendor.feature.onboarding.presentation.screen.materials
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,7 +29,7 @@ import com.l2b.vendor.core.designsystem.theme.AppTheme
 import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
-import com.l2b.vendor.feature.onboarding.presentation.screen.rental.KycDocumentUploadField
+import com.l2b.vendor.core.designsystem.components.input.L2BDocumentUploadField
 import com.l2b.vendor.feature.onboarding.presentation.screen.rental.RentalKycBankFields
 import com.l2b.vendor.feature.onboarding.presentation.screen.rental.RentalKycLayout
 import com.l2b.vendor.feature.onboarding.presentation.screen.rental.RentalKycProgressBar
@@ -42,6 +43,7 @@ import com.l2b.vendor.feature.onboarding.presentation.viewmodel.MaterialsVendorK
 fun MaterialsVendorKycScreen(
     onBack: () -> Unit,
     onContinue: () -> Unit,
+    onSkipKyc: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MaterialsVendorKycViewModel = hiltViewModel(),
 ) {
@@ -50,6 +52,7 @@ fun MaterialsVendorKycScreen(
     MaterialsVendorKycContent(
         uiState = uiState,
         onBack = onBack,
+        onSkipKyc = { viewModel.onSkipKyc(onSkipKyc) },
         onAadharNumberChange = viewModel::onAadharNumberChange,
         onAadharCardUploaded = viewModel::onAadharCardUploaded,
         onPanNumberChange = viewModel::onPanNumberChange,
@@ -71,6 +74,7 @@ fun MaterialsVendorKycScreen(
 private fun MaterialsVendorKycContent(
     uiState: MaterialsVendorKycUiState,
     onBack: () -> Unit,
+    onSkipKyc: () -> Unit,
     onAadharNumberChange: (String) -> Unit,
     onAadharCardUploaded: () -> Unit,
     onPanNumberChange: (String) -> Unit,
@@ -99,7 +103,17 @@ private fun MaterialsVendorKycContent(
                     text = "Kyc",
                     style = RentalKycTypography.screenTitle,
                     color = L2BColors.Neutral1,
-                    modifier = Modifier.padding(start = L2BDimens.topBarBackTitleGap),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = L2BDimens.topBarBackTitleGap),
+                )
+                Text(
+                    text = "Skip",
+                    style = RentalKycTypography.screenTitle,
+                    color = L2BColors.Neutral2,
+                    modifier = Modifier
+                        .clickable(onClick = onSkipKyc)
+                        .padding(end = RentalKycLayout.screenPaddingHorizontal),
                 )
             }
         },
@@ -155,10 +169,10 @@ private fun MaterialsVendorKycContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
 
-                KycDocumentUploadField(
-                    title = "Upload Aadhar Card *",
+                L2BDocumentUploadField(
+                    label = "Upload Aadhar Card *",
                     uploaded = uiState.hasAadharCard,
-                    uploadedFileName = uiState.aadharFileName,
+                    uploadedLabel = uiState.aadharFileName,
                     onClick = onAadharCardUploaded,
                     modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
                 )
@@ -171,10 +185,10 @@ private fun MaterialsVendorKycContent(
                     modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
                 )
 
-                KycDocumentUploadField(
-                    title = "Upload PAN Card *",
+                L2BDocumentUploadField(
+                    label = "Upload PAN Card *",
                     uploaded = uiState.hasPanCard,
-                    uploadedFileName = uiState.panFileName,
+                    uploadedLabel = uiState.panFileName,
                     onClick = onPanCardUploaded,
                     modifier = Modifier.padding(top = RentalKycLayout.gapBetweenFields),
                 )
@@ -248,6 +262,7 @@ private fun MaterialsVendorKycScreenPreview() {
             onCancelledChequeUploaded = {},
             onUpiIdChange = {},
             onContinue = {},
+            onSkipKyc = {},
         )
     }
 }

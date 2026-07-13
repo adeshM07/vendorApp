@@ -9,8 +9,10 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.l2b.vendor.core.ui.sheet.AssignMachineBottomSheet
+import com.l2b.vendor.core.ui.sheet.AssignVehicleBottomSheet
 import com.l2b.vendor.feature.rental.presentation.screen.extension.RentalVendorExtensionRequestDialog
 import com.l2b.vendor.feature.materials.presentation.screen.quickbooking.MaterialsVendorQuickBookingScreen
+import com.l2b.vendor.feature.rental.presentation.screen.deliveryrequest.RentalVendorDeliveryRequestScreen
 import com.l2b.vendor.feature.rental.presentation.screen.quickbooking.QuickBookingScreen
 import com.l2b.vendor.feature.rental.presentation.viewmodel.AppShellViewModel
 
@@ -21,10 +23,14 @@ fun RootSessionRouter(
     val quickBookingRequests by appShellViewModel.quickBookingRequests.collectAsStateWithLifecycle()
     val isQuickBookingTakeoverVisible by appShellViewModel.isQuickBookingTakeoverVisible
         .collectAsStateWithLifecycle()
+    val deliveryRequests by appShellViewModel.deliveryRequests.collectAsStateWithLifecycle()
+    val isDeliveryRequestTakeoverVisible by appShellViewModel.isDeliveryRequestTakeoverVisible
+        .collectAsStateWithLifecycle()
     val materialsQuickOrders by appShellViewModel.materialsQuickOrders.collectAsStateWithLifecycle()
     val isMaterialsQuickOrderTakeoverVisible by appShellViewModel.isMaterialsQuickOrderTakeoverVisible
         .collectAsStateWithLifecycle()
     val assignMachineState by appShellViewModel.assignMachineState.collectAsStateWithLifecycle()
+    val assignVehicleState by appShellViewModel.assignVehicleState.collectAsStateWithLifecycle()
     val extensionRequest by appShellViewModel.extensionRequest.collectAsStateWithLifecycle()
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -40,8 +46,18 @@ fun RootSessionRouter(
             MaterialsVendorQuickBookingScreen(
                 orders = materialsQuickOrders,
                 onCloseClick = appShellViewModel::onDismissMaterialsQuickOrderOverlay,
-                onDecline = appShellViewModel::onMaterialsQuickOrderDecline,
+                onDeclineConfirmed = { id, _ -> appShellViewModel.onMaterialsQuickOrderDecline(id) },
                 onAccept = appShellViewModel::onMaterialsQuickOrderAccept,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(1f),
+            )
+        } else if (AppDevFlags.DELIVERY_REQUEST_TAKEOVER_ENABLED && isDeliveryRequestTakeoverVisible) {
+            RentalVendorDeliveryRequestScreen(
+                requests = deliveryRequests,
+                onCloseClick = appShellViewModel::onDismissDeliveryRequestOverlay,
+                onDeclineConfirmed = { id, _ -> appShellViewModel.onDeliveryRequestDecline(id) },
+                onAccept = appShellViewModel::onDeliveryRequestAccept,
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(1f),
@@ -50,8 +66,9 @@ fun RootSessionRouter(
             QuickBookingScreen(
                 requests = quickBookingRequests,
                 onCloseClick = appShellViewModel::onDismissQuickBookingOverlay,
-                onDecline = appShellViewModel::onQuickBookingDecline,
+                onDeclineConfirmed = { id, _ -> appShellViewModel.onQuickBookingDecline(id) },
                 onAccept = appShellViewModel::onQuickBookingAccept,
+                onExpired = appShellViewModel::onQuickBookingExpired,
                 modifier = Modifier
                     .fillMaxSize()
                     .zIndex(1f),
@@ -70,6 +87,23 @@ fun RootSessionRouter(
                 onMachineSelected = appShellViewModel::onAssignMachineSelected,
                 onDriverSelected = appShellViewModel::onAssignMachineDriverSelected,
                 onConfirmClick = appShellViewModel::onAssignMachineConfirm,
+                modifier = Modifier.zIndex(2f),
+            )
+        }
+
+        assignVehicleState?.let { state ->
+            AssignVehicleBottomSheet(
+                visible = true,
+                vehicleSummary = state.selectedVehicleSummary,
+                vehicles = state.vehicles,
+                selectedVehicleId = state.selectedVehicleId,
+                selectedDriverByVehicleId = state.selectedDriverByVehicleId,
+                confirmEnabled = state.isConfirmEnabled,
+                onDismiss = appShellViewModel::onAssignVehicleDismiss,
+                onSkipClick = appShellViewModel::onAssignVehicleSkip,
+                onVehicleSelected = appShellViewModel::onAssignVehicleSelected,
+                onDriverSelected = appShellViewModel::onAssignVehicleDriverSelected,
+                onConfirmClick = appShellViewModel::onAssignVehicleConfirm,
                 modifier = Modifier.zIndex(2f),
             )
         }

@@ -4,6 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.l2b.vendor.app.R
 import com.l2b.vendor.core.ui.sheet.OdometerLogSamples
+import com.l2b.vendor.feature.rental.data.mock.FleetOperatorMockData
+import com.l2b.vendor.feature.rental.data.mock.RentalMaterialDeliveryBookingMockData
+import com.l2b.vendor.feature.rental.presentation.state.FleetOperatorSelectionSheetState
 import com.l2b.vendor.feature.rental.presentation.state.ActiveBookingMapOverlay
 import com.l2b.vendor.feature.rental.presentation.state.RentalUpcomingBookingListItem
 import com.l2b.vendor.feature.rental.presentation.state.RentalVendorUpcomingBookingListUiState
@@ -29,6 +32,51 @@ class RentalVendorUpcomingBookingListViewModel @Inject constructor(
         _uiState.update { it.copy(selectedTab = tab) }
     }
 
+    fun onChangeOperatorClick(bookingId: String) {
+        val booking = _uiState.value.bookings.find { it.id == bookingId } ?: return
+        val currentOperator = booking.operatorName?.let { operatorName ->
+            FleetOperatorMockData.vendorOperators().find { operator ->
+                operatorName.equals(operator.name, ignoreCase = true) ||
+                    operatorName.equals(operator.name.substringBefore(" ("), ignoreCase = true)
+            }
+        }
+        _uiState.update {
+            it.copy(
+                operatorSelectionSheet = FleetOperatorSelectionSheetState(
+                    machineId = bookingId,
+                    rowLabel = "operator",
+                    operators = FleetOperatorMockData.vendorOperators(),
+                    selectedOperatorId = currentOperator?.id,
+                ),
+            )
+        }
+    }
+
+    fun onOperatorSheetDismiss() {
+        _uiState.update { it.copy(operatorSelectionSheet = null) }
+    }
+
+    fun onOperatorSelected(operatorId: String) {
+        val sheet = _uiState.value.operatorSelectionSheet ?: return
+        val operator = sheet.operators.find { it.id == operatorId } ?: return
+        _uiState.update { state ->
+            state.copy(
+                bookings = state.bookings.map { booking ->
+                    if (booking.id != sheet.machineId) {
+                        booking
+                    } else {
+                        booking.copy(
+                            operatorName = operator.name,
+                            operatorIsSelf = false,
+                            showChangeOperator = true,
+                        )
+                    }
+                },
+                operatorSelectionSheet = null,
+            )
+        }
+    }
+
     private fun buildMockState(expandedBookingId: String? = null): RentalVendorUpcomingBookingListUiState {
         val address =
             "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094, TS IND"
@@ -37,6 +85,8 @@ class RentalVendorUpcomingBookingListViewModel @Inject constructor(
 
         return RentalVendorUpcomingBookingListUiState(
             bookings = listOf(
+                RentalMaterialDeliveryBookingMockData.upcomingDelivery(id = "md-up-1"),
+                RentalMaterialDeliveryBookingMockData.upcomingDelivery(id = "md-up-2"),
                 RentalUpcomingBookingListItem(
                     id = "up-1",
                     title = "Tipper · 6 wheel",
@@ -66,6 +116,7 @@ class RentalVendorUpcomingBookingListViewModel @Inject constructor(
                     machineImageRes = R.drawable.ic_fleet_machine_excavator,
                     lifecycleTab = UpcomingBookingLifecycleTab.Upcoming,
                     bookingTypeLabel = "Quick Booking",
+                    initiallyExpanded = expandedBookingId == "up-2",
                 ),
                 RentalUpcomingBookingListItem(
                     id = "up-3",
@@ -76,6 +127,27 @@ class RentalVendorUpcomingBookingListViewModel @Inject constructor(
                     dropAddress = dropAddress,
                     machineImageRes = R.drawable.ic_upcoming_machine_bulldozer,
                     lifecycleTab = UpcomingBookingLifecycleTab.Upcoming,
+                ),
+                RentalMaterialDeliveryBookingMockData.activeDelivery(
+                    id = "md-act-1",
+                    orderLabel = "#ORD-877543 · 11 items",
+                    amountLabel = "Amount: Online Mode · ₹2,00,000 · 12 Aug 2026",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
+                ),
+                RentalMaterialDeliveryBookingMockData.activeDelivery(
+                    id = "md-act-2",
+                    orderLabel = "#ORD-987654 · 05 items",
+                    amountLabel = "Amount: Online Mode · ₹2,00,000 · 12 Aug 2026",
+                    vehiclePlate = "TS09 CD 7845",
+                    driverName = "Adesh (Primary)",
+                ),
+                RentalMaterialDeliveryBookingMockData.activeDelivery(
+                    id = "md-act-3",
+                    orderLabel = "#ORD-676586 · 06 items",
+                    amountLabel = "Amount: Online Mode · ₹2,00,000 · 12 Aug 2026",
+                    vehiclePlate = "KA03 MN 2145",
+                    driverName = "Shruti Sheel",
                 ),
                 RentalUpcomingBookingListItem(
                     id = "act-1",
@@ -122,6 +194,35 @@ class RentalVendorUpcomingBookingListViewModel @Inject constructor(
                     operatorIsSelf = true,
                     activeMapOverlay = ActiveBookingMapOverlay.Track,
                     activeProgressFraction = 0.78f,
+                ),
+                RentalMaterialDeliveryBookingMockData.completedDelivery(
+                    id = "md-comp-1",
+                    orderLabel = "#ORD-877543 · 11 items",
+                    amountLabel = "Amount COD · ₹5,000",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
+                    materialDeliveryStatusLabel = "Amount pending",
+                ),
+                RentalMaterialDeliveryBookingMockData.completedDelivery(
+                    id = "md-comp-2",
+                    orderLabel = "#ORD-877543 · 11 items",
+                    amountLabel = "Amount Online Mode · ₹2,00,000 · 12 Aug 2026",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
+                ),
+                RentalMaterialDeliveryBookingMockData.completedDelivery(
+                    id = "md-comp-3",
+                    orderLabel = "#ORD-877543 · 11 items",
+                    amountLabel = "Amount Online Mode · ₹2,00,000 · 12 Aug 2026",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
+                ),
+                RentalMaterialDeliveryBookingMockData.completedDelivery(
+                    id = "md-comp-4",
+                    orderLabel = "#ORD-877543 · 11 items",
+                    amountLabel = "Amount COD · ₹5,000",
+                    vehiclePlate = "KA24A3344",
+                    driverName = "Suresh.K.N",
                 ),
                 RentalUpcomingBookingListItem(
                     id = "comp-1",

@@ -1,0 +1,414 @@
+package com.l2b.showcase.screens.onboarding.presentation.screen.operator
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.l2b.showcase.foundation.components.button.L2BPrimaryButton
+import com.l2b.showcase.foundation.components.control.L2BCheckbox
+import com.l2b.showcase.foundation.components.input.L2BInputFieldGap
+import com.l2b.showcase.foundation.components.input.L2BDocumentUploadField
+import com.l2b.showcase.foundation.components.input.L2BOutlinedTextField
+import com.l2b.showcase.foundation.theme.AppTheme
+import com.l2b.showcase.foundation.theme.ExoFontFamily
+import com.l2b.showcase.foundation.theme.L2BColors
+import com.l2b.showcase.foundation.theme.L2BDimens
+import com.l2b.showcase.foundation.theme.L2BShapes
+import com.l2b.showcase.screens.onboarding.presentation.state.OperatorTellUsAboutYourselfForm
+
+private object OperatorTellUsLayout {
+    val screenPaddingHorizontal = 24.dp
+    val headerPaddingStart = 12.dp
+    val headerIconWidth = 30.dp
+    val headerIconHeight = 30.dp
+    val headerIconToTitle = 12.dp
+    val progressHeight = 4.dp
+    val gapHeaderToProgress = 8.dp
+    val gapProgressToContent = 24.dp
+    val profilePhotoSize = 96.dp
+    val cameraBadgeSize = 32.dp
+    val gapPhotoToFields = 24.dp
+    val gapBetweenFields = L2BInputFieldGap
+    val gapCheckboxToCompanyId = 12.dp
+    val gapCompanyHelperTop = 4.dp
+    val bottomBarPaddingHorizontal = 24.dp
+    val bottomBarPaddingBottom = 24.dp
+    val checkboxToLabelGap = 12.dp
+    /** Step 1 of operator onboarding (FR-DRV-002). */
+    val onboardingProgress = 1f / 3f
+}
+
+private object OperatorTellUsTypography {
+    val screenTitle = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+    )
+    val checkboxLabel = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+    )
+    val helperText = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+    )
+    val errorText = TextStyle(
+        fontFamily = ExoFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+    )
+}
+
+@Composable
+fun OperatorTellUsAboutYourselfScreen(
+    onBack: () -> Unit = {},
+    onContinue: () -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    OperatorTellUsAboutYourselfContent(
+        uiState = OperatorTellUsAboutYourselfForm(
+                name = "Samadhan",
+                email = "samadhan@example.com",
+                hasProfilePhoto = true,
+            ),
+        onBack = onBack,
+        onNameChange = { _ -> },
+        onEmailChange = { _ -> },
+        onProfilePhotoClick = {},
+        onTpiDocumentUploaded = {},
+        onAssociatedWithCompanyChange = { _ -> },
+        onCompanyIdChange = { _ -> },
+        onCompanyIdFocusLost = {},
+        onContinue = {},
+    )
+}
+
+
+@Composable
+private fun OperatorTellUsAboutYourselfContent(
+    uiState: OperatorTellUsAboutYourselfForm,
+    onBack: () -> Unit,
+    onNameChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onProfilePhotoClick: () -> Unit,
+    onTpiDocumentUploaded: () -> Unit,
+    onAssociatedWithCompanyChange: (Boolean) -> Unit,
+    onCompanyIdChange: (String) -> Unit,
+    onCompanyIdFocusLost: () -> Unit,
+    onContinue: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scrollState = rememberScrollState()
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = L2BColors.White,
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(L2BColors.White)
+                    .navigationBarsPadding()
+                    .padding(
+                        start = OperatorTellUsLayout.bottomBarPaddingHorizontal,
+                        end = OperatorTellUsLayout.bottomBarPaddingHorizontal,
+                        bottom = OperatorTellUsLayout.bottomBarPaddingBottom,
+                    ),
+            ) {
+                L2BPrimaryButton(
+                    text = "Continue",
+                    onClick = onContinue,
+                    enabled = uiState.canContinue,
+                    containerColor = L2BColors.Primary2,
+                    contentColor = L2BColors.Neutral2,
+                )
+            }
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .statusBarsPadding()
+                .background(L2BColors.White),
+        ) {
+            OperatorTellUsTopBar(
+                onBack = onBack,
+                modifier = Modifier.padding(start = OperatorTellUsLayout.headerPaddingStart),
+            )
+
+            OperatorTellUsProgressBar(
+                progress = OperatorTellUsLayout.onboardingProgress,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = OperatorTellUsLayout.gapHeaderToProgress),
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(scrollState)
+                    .padding(horizontal = OperatorTellUsLayout.screenPaddingHorizontal)
+                    .padding(top = OperatorTellUsLayout.gapProgressToContent),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                OperatorProfilePhotoSection(
+                    hasPhoto = uiState.hasProfilePhoto,
+                    onClick = onProfilePhotoClick,
+                )
+
+                L2BOutlinedTextField(
+                    value = uiState.name,
+                    onValueChange = onNameChange,
+                    placeholder = "Your name",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = OperatorTellUsLayout.gapPhotoToFields),
+                )
+
+                L2BOutlinedTextField(
+                    value = uiState.email,
+                    onValueChange = onEmailChange,
+                    placeholder = "Your email Id",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = OperatorTellUsLayout.gapBetweenFields),
+                )
+
+                L2BDocumentUploadField(
+                    label = "Upload TPI certificate document *",
+                    uploaded = uiState.hasTpiDocument,
+                    uploadedLabel = if (uiState.hasTpiDocument) "TPI certificate document uploaded" else null,
+                    onClick = onTpiDocumentUploaded,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = OperatorTellUsLayout.gapBetweenFields),
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = OperatorTellUsLayout.gapBetweenFields),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    L2BCheckbox(
+                        checked = uiState.isAssociatedWithCompany,
+                        onCheckedChange = onAssociatedWithCompanyChange,
+                    )
+                    Text(
+                        text = "Are you associated with a company?",
+                        style = OperatorTellUsTypography.checkboxLabel,
+                        color = L2BColors.Neutral3,
+                        modifier = Modifier.padding(start = OperatorTellUsLayout.checkboxToLabelGap),
+                    )
+                }
+
+                if (uiState.isAssociatedWithCompany) {
+                    L2BOutlinedTextField(
+                        value = uiState.companyId,
+                        onValueChange = onCompanyIdChange,
+                        placeholder = "Company ID",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = OperatorTellUsLayout.gapCheckboxToCompanyId)
+                            .onFocusChanged { focusState ->
+                                if (!focusState.isFocused) {
+                                    onCompanyIdFocusLost()
+                                }
+                            },
+                    )
+                    Text(
+                        text = "Please get Company Id from your admin",
+                        style = OperatorTellUsTypography.helperText,
+                        color = L2BColors.Neutral3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = OperatorTellUsLayout.gapCompanyHelperTop),
+                    )
+                    uiState.companyIdError?.let { error ->
+                        Text(
+                            text = error,
+                            style = OperatorTellUsTypography.errorText,
+                            color = L2BColors.Danger1,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = OperatorTellUsLayout.gapCompanyHelperTop),
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(OperatorTellUsLayout.gapBetweenFields))
+            }
+        }
+    }
+}
+
+@Composable
+private fun OperatorTellUsTopBar(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+            contentDescription = "Back",
+            tint = L2BColors.Neutral2,
+            modifier = Modifier
+                .size(
+                    width = OperatorTellUsLayout.headerIconWidth,
+                    height = OperatorTellUsLayout.headerIconHeight,
+                )
+                .clickable(onClick = onBack),
+        )
+        Text(
+            text = "Tell us about yourself ?",
+            style = OperatorTellUsTypography.screenTitle,
+            color = L2BColors.Neutral1,
+            modifier = Modifier.padding(start = OperatorTellUsLayout.headerIconToTitle),
+        )
+    }
+}
+
+@Composable
+private fun OperatorTellUsProgressBar(
+    progress: Float,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.height(OperatorTellUsLayout.progressHeight)) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(L2BColors.Neutral5),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                .background(L2BColors.Success1),
+        )
+    }
+}
+
+@Composable
+private fun OperatorProfilePhotoSection(
+    hasPhoto: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier.size(OperatorTellUsLayout.profilePhotoSize),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(OperatorTellUsLayout.profilePhotoSize)
+                .clip(CircleShape)
+                .border(
+                    width = L2BDimens.inputFieldBorder,
+                    color = if (hasPhoto) L2BColors.Success1 else L2BColors.Neutral5,
+                    shape = CircleShape,
+                )
+                .background(if (hasPhoto) L2BColors.Success4 else L2BColors.Neutral6)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (hasPhoto) {
+                Icon(
+                    imageVector = Icons.Default.CameraAlt,
+                    contentDescription = null,
+                    tint = L2BColors.Success1,
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 4.dp, y = 4.dp)
+                .size(OperatorTellUsLayout.cameraBadgeSize)
+                .clip(CircleShape)
+                .background(L2BColors.White)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Default.CameraAlt,
+                contentDescription = "Add profile photo",
+                tint = L2BColors.Neutral1,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, device = "spec:width=411dp,height=891dp")
+@Composable
+private fun OperatorTellUsAboutYourselfScreenPreview() {
+    AppTheme {
+        OperatorTellUsAboutYourselfContent(
+            uiState = OperatorTellUsAboutYourselfForm(
+                name = "Samadhan",
+                email = "samadhan@example.com",
+                hasProfilePhoto = true,
+            ),
+            onBack = {},
+            onNameChange = {},
+            onEmailChange = {},
+            onProfilePhotoClick = {},
+            onTpiDocumentUploaded = {},
+            onAssociatedWithCompanyChange = {},
+            onCompanyIdChange = {},
+            onCompanyIdFocusLost = {},
+            onContinue = {},
+        )
+    }
+}

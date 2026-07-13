@@ -44,6 +44,7 @@ import com.l2b.vendor.feature.rental.data.mock.OperatorProfileMenuMockData
 import com.l2b.vendor.feature.rental.presentation.screen.earning.RentalVendorEarningIncentiveScreen
 import com.l2b.vendor.feature.rental.presentation.screen.home.HomePersona
 import com.l2b.vendor.feature.rental.presentation.screen.home.HomeShellConfig
+import com.l2b.vendor.feature.rental.presentation.screen.home.RentalMaterialDeliveryCard
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.HomeDashboardHeader
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.HomeKpiGrid
 import com.l2b.vendor.feature.rental.presentation.screen.home.shared.SharedHomeLayout
@@ -53,6 +54,7 @@ import com.l2b.vendor.feature.rental.presentation.screen.schedule.RentalVendorSc
 import com.l2b.vendor.feature.rental.presentation.state.EarningWalletQuickActionsMode
 import com.l2b.vendor.feature.rental.presentation.state.OperatorHomeUiState
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeKpiCard
+import com.l2b.vendor.feature.rental.presentation.state.RentalHomeMaterialDelivery
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomePeriodFilter
 import com.l2b.vendor.feature.rental.presentation.viewmodel.OperatorHomeViewModel
 import kotlinx.coroutines.launch
@@ -67,6 +69,7 @@ private val upcomingCardWidthFraction = 0.85f
 @Composable
 fun OperatorHomeScreen(
     onSeeAllUpcomingOrders: () -> Unit = {},
+    onSeeAllMaterialDeliveries: () -> Unit = {},
     onViewOrderDetails: (orderId: String) -> Unit = {},
     onAccountClick: () -> Unit = {},
     onKycClick: () -> Unit = {},
@@ -96,6 +99,7 @@ fun OperatorHomeScreen(
         onBookingOrderAccept = viewModel::onBookingOrderAccept,
         onBookingOrderDecline = viewModel::onBookingOrderDecline,
         onSeeAllUpcomingOrders = onSeeAllUpcomingOrders,
+        onSeeAllMaterialDeliveries = onSeeAllMaterialDeliveries,
         onViewOrderDetails = onViewOrderDetails,
         onAccountClick = onAccountClick,
         onKycClick = onKycClick,
@@ -125,6 +129,7 @@ private fun OperatorHomeContent(
     onBookingOrderAccept: (String) -> Unit,
     onBookingOrderDecline: (String) -> Unit,
     onSeeAllUpcomingOrders: () -> Unit,
+    onSeeAllMaterialDeliveries: () -> Unit,
     onViewOrderDetails: (orderId: String) -> Unit,
     onAccountClick: () -> Unit,
     onKycClick: () -> Unit,
@@ -198,7 +203,11 @@ private fun OperatorHomeContent(
         ) { innerPadding ->
             when (uiState.selectedBottomNavIndex) {
                 0 -> RentalVendorScheduleScreen(
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier.padding(
+                        start = innerPadding.calculateLeftPadding(layoutDirection),
+                        end = innerPadding.calculateRightPadding(layoutDirection),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
                     onBackClick = { onBottomNavSelected(1) },
                 )
                 1 -> OperatorHomeDashboard(
@@ -208,6 +217,7 @@ private fun OperatorHomeContent(
                     onBookingOrderAccept = onBookingOrderAccept,
                     onBookingOrderDecline = onBookingOrderDecline,
                     onSeeAllUpcomingOrders = onSeeAllUpcomingOrders,
+                    onSeeAllMaterialDeliveries = onSeeAllMaterialDeliveries,
                     onViewOrderDetails = onViewOrderDetails,
                     onProfileClick = { scope.launch { drawerState.open() } },
                     onNotificationClick = onNotificationClick,
@@ -223,16 +233,28 @@ private fun OperatorHomeContent(
                         onHelpClick = onHelpClick,
                         onWithdrawClick = onWithdrawClick,
                         walletQuickActionsMode = EarningWalletQuickActionsMode.OperatorWithdrawOnly,
-                        modifier = Modifier.padding(innerPadding),
+                        modifier = Modifier.padding(
+                            start = innerPadding.calculateLeftPadding(layoutDirection),
+                            end = innerPadding.calculateRightPadding(layoutDirection),
+                            bottom = innerPadding.calculateBottomPadding(),
+                        ),
                     )
                     else -> OperatorAssignedMachineScreen(
                         onBackClick = { onBottomNavSelected(1) },
-                        modifier = Modifier.padding(innerPadding),
+                        modifier = Modifier.padding(
+                            start = innerPadding.calculateLeftPadding(layoutDirection),
+                            end = innerPadding.calculateRightPadding(layoutDirection),
+                            bottom = innerPadding.calculateBottomPadding(),
+                        ),
                     )
                 }
                 3 -> RentalVendorNotificationScreen(
                     onBackClick = { onBottomNavSelected(1) },
-                    modifier = Modifier.padding(innerPadding),
+                    modifier = Modifier.padding(
+                        start = innerPadding.calculateLeftPadding(layoutDirection),
+                        end = innerPadding.calculateRightPadding(layoutDirection),
+                        bottom = innerPadding.calculateBottomPadding(),
+                    ),
                 )
             }
         }
@@ -258,6 +280,7 @@ private fun OperatorHomeDashboard(
     onBookingOrderAccept: (String) -> Unit,
     onBookingOrderDecline: (String) -> Unit,
     onSeeAllUpcomingOrders: () -> Unit,
+    onSeeAllMaterialDeliveries: () -> Unit,
     onViewOrderDetails: (orderId: String) -> Unit,
     onProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
@@ -282,6 +305,7 @@ private fun OperatorHomeDashboard(
             shellConfig = shellConfig,
             onPeriodFilterSelected = onPeriodFilterSelected,
             onSeeAllUpcomingOrders = onSeeAllUpcomingOrders,
+            onSeeAllMaterialDeliveries = onSeeAllMaterialDeliveries,
             onViewOrderDetails = onViewOrderDetails,
             onNotificationClick = onNotificationClick,
             onProfileClick = onProfileClick,
@@ -296,6 +320,7 @@ private fun OperatorUnderVendorHomeDashboard(
     shellConfig: HomeShellConfig,
     onPeriodFilterSelected: (RentalHomePeriodFilter) -> Unit,
     onSeeAllUpcomingOrders: () -> Unit,
+    onSeeAllMaterialDeliveries: () -> Unit,
     onViewOrderDetails: (orderId: String) -> Unit,
     onNotificationClick: () -> Unit,
     onProfileClick: () -> Unit,
@@ -326,12 +351,42 @@ private fun OperatorUnderVendorHomeDashboard(
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
+        if (uiState.materialDeliveries.isNotEmpty()) {
+            item {
+                SectionHeader(
+                    title = "Material Delivery",
+                    actionLabel = "See all",
+                    onActionClick = onSeeAllMaterialDeliveries,
+                    modifier = Modifier.padding(horizontal = SharedHomeLayout.screenPadding),
+                )
+            }
+            item {
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    contentPadding = PaddingValues(horizontal = SharedHomeLayout.screenPadding),
+                    horizontalArrangement = Arrangement.spacedBy(SharedHomeLayout.kpiGridGap),
+                ) {
+                    items(uiState.materialDeliveries, key = { it.id }) { delivery ->
+                        RentalMaterialDeliveryCard(
+                            delivery = delivery,
+                            modifier = Modifier.fillParentMaxWidth(upcomingCardWidthFraction),
+                        )
+                    }
+                }
+            }
+        }
         item {
             SectionHeader(
                 title = shellConfig.upcomingSectionTitle,
                 actionLabel = "See all",
                 onActionClick = onSeeAllUpcomingOrders,
-                modifier = Modifier.padding(horizontal = SharedHomeLayout.screenPadding),
+                modifier = Modifier
+                    .padding(horizontal = SharedHomeLayout.screenPadding)
+                    .padding(
+                        top = if (uiState.materialDeliveries.isNotEmpty()) sectionGap else 0.dp,
+                    ),
             )
         }
         items(uiState.upcomingOrders, key = { it.id }) { order ->
@@ -443,6 +498,15 @@ private fun OperatorHomeUnderVendorPreview() {
                 greeting = "Good Morning!",
                 operatorName = "Samadhan",
                 l2bId = "10298",
+                materialDeliveries = listOf(
+                    RentalHomeMaterialDelivery(
+                        id = "md-1",
+                        title = "14 Ft Truck · 10 Items",
+                        dateTimeLabel = "12 Aug 2026 · 10:30 AM",
+                        pickupAddress = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
+                        dropAddress = "9th Cross Road MG, Secunderabad 500094, TS IND",
+                    ),
+                ),
             ),
             shellConfig = HomeShellConfig.OperatorUnderVendor,
             onBottomNavSelected = {},
@@ -450,6 +514,7 @@ private fun OperatorHomeUnderVendorPreview() {
             onBookingOrderAccept = {},
             onBookingOrderDecline = {},
             onSeeAllUpcomingOrders = {},
+            onSeeAllMaterialDeliveries = {},
             onViewOrderDetails = {},
             onAccountClick = {},
             onKycClick = {},

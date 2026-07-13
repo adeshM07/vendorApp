@@ -27,11 +27,14 @@ import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
 import com.l2b.vendor.core.ui.importcsv.L2BMaterialsImportCsvCard
 import com.l2b.vendor.feature.materials.data.mock.MaterialsInventoryMockData
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventoryAddProductButton
+import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventoryCatalogHeader
 import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventoryDeleteConfirmationDialog
 import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventoryItemLayout
 import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventorySearchRow
 import com.l2b.vendor.feature.materials.presentation.screen.inventory.MaterialsInventorySwipeableItem
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryDeletePrompt
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsInventoryStockFilter
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsVendorInventoryUiState
 import com.l2b.vendor.feature.materials.presentation.viewmodel.MaterialsVendorInventoryViewModel
 
@@ -59,6 +62,8 @@ private object MaterialsInventoryTypography {
 fun MaterialsVendorInventoryScreen(
     onBack: () -> Unit,
     onSaveChanges: () -> Unit,
+    onAddProductClick: () -> Unit = {},
+    onProductClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MaterialsVendorInventoryViewModel = hiltViewModel(),
 ) {
@@ -71,12 +76,10 @@ fun MaterialsVendorInventoryScreen(
         onImportCsvClick = viewModel::onImportCsvClick,
         onDownloadSampleCsvClick = viewModel::onDownloadSampleCsvClick,
         onSearchQueryChange = viewModel::onSearchQueryChange,
-        onFilterClick = viewModel::onFilterClick,
+        onFilterSelected = viewModel::onStockFilterSelected,
         onRevealItemRequest = viewModel::onRevealItemRequest,
         onHideRevealedItemRequest = viewModel::onHideRevealedItemRequest,
         onItemDeleteClick = viewModel::onItemDeleteClick,
-        onIncrementQuantity = viewModel::onIncrementQuantity,
-        onDecrementQuantity = viewModel::onDecrementQuantity,
         onBottomActionClick = {
             if (uiState.isDeleteInteractionActive) {
                 viewModel.onDeleteInventoryClick()
@@ -86,6 +89,8 @@ fun MaterialsVendorInventoryScreen(
         },
         onDismissDeletePrompt = viewModel::onDismissDeletePrompt,
         onConfirmDelete = viewModel::onConfirmDelete,
+        onAddProductClick = onAddProductClick,
+        onProductClick = onProductClick,
         modifier = modifier,
     )
 }
@@ -98,12 +103,13 @@ private fun MaterialsVendorInventoryContent(
     onImportCsvClick: () -> Unit,
     onDownloadSampleCsvClick: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
-    onFilterClick: () -> Unit,
+    onFilterSelected: (MaterialsInventoryStockFilter) -> Unit,
     onRevealItemRequest: (String) -> Unit,
     onHideRevealedItemRequest: () -> Unit,
     onItemDeleteClick: (String) -> Unit,
-    onIncrementQuantity: (String) -> Unit,
-    onDecrementQuantity: (String) -> Unit,
+    onSeeAllInventoryClick: () -> Unit = {},
+    onAddProductClick: () -> Unit = {},
+    onProductClick: (String) -> Unit = {},
     onBottomActionClick: () -> Unit,
     onDismissDeletePrompt: () -> Unit,
     onConfirmDelete: () -> Unit,
@@ -134,6 +140,7 @@ private fun MaterialsVendorInventoryContent(
                     color = L2BColors.Neutral1,
                     modifier = Modifier.weight(1f),
                 )
+                MaterialsInventoryAddProductButton(onClick = onAddProductClick)
             }
         },
         bottomBar = {
@@ -179,8 +186,14 @@ private fun MaterialsVendorInventoryContent(
                 MaterialsInventorySearchRow(
                     searchQuery = uiState.searchQuery,
                     onSearchQueryChange = onSearchQueryChange,
-                    onFilterClick = onFilterClick,
+                    selectedFilter = uiState.stockFilter,
+                    onFilterSelected = onFilterSelected,
                     modifier = Modifier.padding(top = MaterialsInventoryItemLayout.searchToListGap),
+                )
+
+                MaterialsInventoryCatalogHeader(
+                    onSeeAllClick = onSeeAllInventoryClick,
+                    modifier = Modifier.padding(top = MaterialsInventoryItemLayout.sectionHeaderTopGap),
                 )
 
                 Column(
@@ -198,8 +211,7 @@ private fun MaterialsVendorInventoryContent(
                             onRevealRequest = { onRevealItemRequest(item.id) },
                             onHideRequest = onHideRevealedItemRequest,
                             onDeleteClick = { onItemDeleteClick(item.id) },
-                            onIncrementQuantity = { onIncrementQuantity(item.id) },
-                            onDecrementQuantity = { onDecrementQuantity(item.id) },
+                            onItemClick = { onProductClick(item.id) },
                         )
                     }
                 }
@@ -222,12 +234,10 @@ private fun MaterialsVendorInventoryEmptyPreview() {
             onImportCsvClick = {},
             onDownloadSampleCsvClick = {},
             onSearchQueryChange = {},
-            onFilterClick = {},
+            onFilterSelected = {},
             onRevealItemRequest = {},
             onHideRevealedItemRequest = {},
             onItemDeleteClick = {},
-            onIncrementQuantity = {},
-            onDecrementQuantity = {},
             onBottomActionClick = {},
             onDismissDeletePrompt = {},
             onConfirmDelete = {},
@@ -250,12 +260,10 @@ private fun MaterialsVendorInventoryLoadedPreview() {
             onImportCsvClick = {},
             onDownloadSampleCsvClick = {},
             onSearchQueryChange = {},
-            onFilterClick = {},
+            onFilterSelected = {},
             onRevealItemRequest = {},
             onHideRevealedItemRequest = {},
             onItemDeleteClick = {},
-            onIncrementQuantity = {},
-            onDecrementQuantity = {},
             onBottomActionClick = {},
             onDismissDeletePrompt = {},
             onConfirmDelete = {},

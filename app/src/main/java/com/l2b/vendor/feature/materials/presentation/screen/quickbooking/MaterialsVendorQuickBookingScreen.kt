@@ -16,7 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,6 +29,9 @@ import com.l2b.vendor.core.designsystem.theme.L2BColors
 import com.l2b.vendor.core.designsystem.theme.L2BDimens
 import com.l2b.vendor.core.designsystem.theme.L2BTheme
 import com.l2b.vendor.core.ui.components.navigation.L2BTopBarLayout
+import com.l2b.vendor.core.ui.dialog.DeclineBookingDialogHost
+import com.l2b.vendor.core.ui.dialog.MATERIALS_DECLINE_BOOKING_OTHER_REASON
+import com.l2b.vendor.core.ui.dialog.MATERIALS_DECLINE_BOOKING_REASONS
 import com.l2b.vendor.feature.materials.data.mock.MaterialsQuickOrderMockData
 import com.l2b.vendor.feature.materials.presentation.screen.home.MaterialsOrderPlacedCard
 import com.l2b.vendor.feature.materials.presentation.state.MaterialsHomeOrderPlaced
@@ -36,11 +41,12 @@ import com.l2b.vendor.feature.materials.presentation.state.MaterialsOrderCardDis
 fun MaterialsVendorQuickBookingScreen(
     orders: List<MaterialsHomeOrderPlaced>,
     onCloseClick: () -> Unit,
-    onDecline: (String) -> Unit,
+    onDeclineConfirmed: (orderId: String, reason: String) -> Unit = { _, _ -> },
     onAccept: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val expandedOrderIds = remember { mutableStateMapOf<String, Boolean>() }
+    var decliningOrderId by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -67,13 +73,24 @@ fun MaterialsVendorQuickBookingScreen(
                     onToggleDetails = {
                         expandedOrderIds[order.id] = !expanded
                     },
-                    onDecline = { onDecline(order.id) },
+                    onDecline = { decliningOrderId = order.id },
                     onAccept = { onAccept(order.id) },
                     displayMode = MaterialsOrderCardDisplayMode.QuickBookingTakeover,
                 )
             }
         }
     }
+
+    DeclineBookingDialogHost(
+        requestId = decliningOrderId,
+        onDismiss = { decliningOrderId = null },
+        onDeclineConfirmed = { orderId, reason ->
+            onDeclineConfirmed(orderId, reason)
+            decliningOrderId = null
+        },
+        reasons = MATERIALS_DECLINE_BOOKING_REASONS,
+        otherReasonLabel = MATERIALS_DECLINE_BOOKING_OTHER_REASON,
+    )
 }
 
 @Composable
@@ -104,7 +121,7 @@ private fun MaterialsVendorQuickBookingScreenPreview() {
         MaterialsVendorQuickBookingScreen(
             orders = MaterialsQuickOrderMockData.pendingOrders(),
             onCloseClick = {},
-            onDecline = {},
+            onDeclineConfirmed = { _, _ -> },
             onAccept = {},
         )
     }

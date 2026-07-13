@@ -9,6 +9,7 @@ data class MaterialsInventoryItem(
     @DrawableRes val imageRes: Int,
     val quantity: Int,
     val minQuantity: Int? = null,
+    val isHidden: Boolean = false,
 ) {
     val hasQuantityWarning: Boolean
         get() = minQuantity != null && quantity < minQuantity

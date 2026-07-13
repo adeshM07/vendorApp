@@ -9,6 +9,7 @@ import com.l2b.vendor.feature.rental.domain.model.InviteTeamStep
 import com.l2b.vendor.feature.rental.domain.model.TeamMachinePriority
 import com.l2b.vendor.feature.rental.domain.model.TeamMember
 import com.l2b.vendor.feature.rental.domain.model.TeamMemberMachineAssignment
+import com.l2b.vendor.feature.rental.domain.model.TeamMemberStatus
 
 object ManageTeamMockData {
     const val INVITE_CODE = "L2B-74829"
@@ -38,41 +39,65 @@ object ManageTeamMockData {
             phone = "+91 9898989898",
             completedOrderCount = 10,
             photoRes = R.drawable.ic_vendor_profile_photo,
+            status = TeamMemberStatus.TemporarilyDisabled,
             machines = listOf(
                 TeamMemberMachineAssignment(
                     name = "Bulldozer",
                     capacity = "10 tone",
+                    priority = TeamMachinePriority.Primary,
+                ),
+                TeamMemberMachineAssignment(
+                    name = "Bulldozer",
+                    capacity = "30 tone",
                     priority = TeamMachinePriority.Secondary,
                 ),
                 TeamMemberMachineAssignment(
-                    name = "Low Bed Trailers",
-                    capacity = "30 tone",
+                    name = "Bulldozer",
+                    capacity = "45 tone",
+                    priority = TeamMachinePriority.Tertiary,
                 ),
                 TeamMemberMachineAssignment(
-                    name = "Mobile Crane",
+                    name = "Low Bed Trailers",
                     capacity = "20 Ft",
                 ),
                 TeamMemberMachineAssignment(
                     name = "Mobile Crane",
                     capacity = "Up to 12 Tones",
-                    priority = TeamMachinePriority.Primary,
                 ),
             ),
         ),
         TeamMember(
             id = "tm-2",
-            name = "Adesh klk",
-            phone = "+91 9876543210",
+            name = "Samadhan K",
+            phone = "+91 9898989898",
             completedOrderCount = 6,
             photoRes = R.drawable.ic_vendor_profile_photo,
-            machines = emptyList(),
+            status = TeamMemberStatus.Active,
+            machines = listOf(
+                TeamMemberMachineAssignment(
+                    name = "Excavator",
+                    capacity = "15-45 tons",
+                    priority = TeamMachinePriority.Primary,
+                ),
+                TeamMemberMachineAssignment(
+                    name = "Tipper",
+                    capacity = "6 wheel",
+                    priority = TeamMachinePriority.Secondary,
+                ),
+                TeamMemberMachineAssignment(
+                    name = "Truck",
+                    capacity = "6-10 ft",
+                    priority = TeamMachinePriority.Tertiary,
+                ),
+            ),
         ),
         TeamMember(
             id = "tm-3",
-            name = "Shruti Sheel",
-            phone = "+91 9123456789",
+            name = "Samadhan K",
+            phone = "+91 9898989898",
             completedOrderCount = 14,
             photoRes = R.drawable.ic_vendor_profile_photo,
+            status = TeamMemberStatus.Suspended,
             machines = listOf(
                 TeamMemberMachineAssignment(
                     name = "Excavator",

@@ -9,7 +9,9 @@ data class ManageTeamUiState(
     val teamMembers: List<TeamMember> = emptyList(),
     val copiedMessage: String? = null,
     val selectMachineSheet: SelectTeamMachineSheetState? = null,
-    val revealedActionMemberId: String? = null,
+    val memberActionsSheetMemberId: String? = null,
+    val disableMemberConfirmationMemberId: String? = null,
+    val pendingDisableReason: String? = null,
     val removeMemberConfirmationMemberId: String? = null,
 ) {
     val isEmpty: Boolean

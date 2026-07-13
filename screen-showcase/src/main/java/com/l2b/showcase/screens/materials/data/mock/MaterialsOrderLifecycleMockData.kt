@@ -1,0 +1,138 @@
+package com.l2b.showcase.screens.materials.data.mock
+
+import com.l2b.showcase.R
+import com.l2b.showcase.foundation.theme.L2BColors
+import com.l2b.showcase.ui.details.BillLineItem
+import com.l2b.showcase.screens.materials.presentation.state.MaterialsOrderLifecycleItem
+import com.l2b.showcase.screens.materials.presentation.state.MaterialsOrderLifecycleTab
+import com.l2b.showcase.screens.materials.presentation.state.MaterialsOrderLifecycleForm
+import com.l2b.showcase.screens.materials.presentation.state.MaterialsOrderLineItem
+
+object MaterialsOrderLifecycleMockData {
+
+    private val materialProductThumbnails = listOf(
+        R.drawable.ic_material_cement,
+        R.drawable.ic_material_wire_coil,
+        R.drawable.ic_material_rebar,
+        R.drawable.ic_material_cement,
+        R.drawable.ic_material_wire_coil,
+    )
+
+    private val deliveryAddress =
+        "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094, TS IND"
+
+    private val lineItems = listOf(
+        MaterialsOrderLineItem(
+            name = "GVD PVC & FR Insulated 3 Core Flexible Copper Wires",
+            quantityLabel = "Units :- 100 bags",
+        ),
+        MaterialsOrderLineItem(
+            name = "Ambuja Cement",
+            quantityLabel = "Units :- 100 bags",
+        ),
+        MaterialsOrderLineItem(
+            name = "Birla Cement",
+            quantityLabel = "Units :- 100 bags",
+        ),
+    )
+
+    private val billSummary = listOf(
+        BillLineItem("Materials Item Total", "₹ 6,600"),
+        BillLineItem("Delivery Fee", "₹ 100"),
+        BillLineItem("Applied Offer", "- ₹ 500", amountColor = L2BColors.Success1),
+    )
+
+    private const val totalBill = "₹ 7,200"
+
+    fun uiState(expandedOrderId: String? = null): MaterialsOrderLifecycleForm =
+        MaterialsOrderLifecycleForm(
+            orders = listOf(
+                MaterialsOrderLifecycleItem(
+                    id = "up-1",
+                    statusLabel = "Confirmed · 10 items",
+                    pickupScheduledLabel = "Picked up scheduled : 10 Jan 2026",
+                    deliveryAddress = deliveryAddress,
+                    thumbnailRes = materialProductThumbnails,
+                    overflowCount = 7,
+                    lineItems = lineItems,
+                    billSummary = billSummary,
+                    totalBill = totalBill,
+                    lifecycleTab = MaterialsOrderLifecycleTab.Upcoming,
+                    initiallyExpanded = expandedOrderId == "up-1",
+                    showEnterOtp = true,
+                ),
+                MaterialsOrderLifecycleItem(
+                    id = "up-2",
+                    statusLabel = "Confirmed · 6 items",
+                    pickupScheduledLabel = "Picked up scheduled : 12 Jan 2026",
+                    deliveryAddress = deliveryAddress,
+                    thumbnailRes = listOf(
+                        R.drawable.ic_material_cement,
+                        R.drawable.ic_material_rebar,
+                        R.drawable.ic_material_wire_coil,
+                    ),
+                    overflowCount = 4,
+                    lineItems = lineItems.take(2),
+                    billSummary = billSummary,
+                    totalBill = totalBill,
+                    lifecycleTab = MaterialsOrderLifecycleTab.Upcoming,
+                    showEnterOtp = true,
+                ),
+                MaterialsOrderLifecycleItem(
+                    id = "act-1",
+                    statusLabel = "Picked Up · 10 items",
+                    pickupScheduledLabel = "Picked up scheduled : 10 Jan 2026",
+                    deliveryAddress = deliveryAddress,
+                    thumbnailRes = materialProductThumbnails,
+                    overflowCount = 7,
+                    lineItems = lineItems,
+                    billSummary = billSummary,
+                    totalBill = totalBill,
+                    lifecycleTab = MaterialsOrderLifecycleTab.Active,
+                    showEnterOtp = true,
+                    secondaryLabel = "EST arrival : 10 Jan 2026, 4:00 PM",
+                ),
+                MaterialsOrderLifecycleItem(
+                    id = "act-2",
+                    statusLabel = "Arrived at location · 8 items",
+                    pickupScheduledLabel = "Picked up scheduled : 11 Jan 2026",
+                    deliveryAddress = "Plot 22 HITEC City Madhapur Hyderabad 500081 TS IND",
+                    thumbnailRes = listOf(
+                        R.drawable.ic_material_cement,
+                        R.drawable.ic_material_wire_coil,
+                    ),
+                    overflowCount = 6,
+                    lineItems = lineItems.take(2),
+                    billSummary = billSummary,
+                    totalBill = totalBill,
+                    lifecycleTab = MaterialsOrderLifecycleTab.Active,
+                    showEnterOtp = true,
+                    secondaryLabel = "Amount · Online Mode ₹2,00,000",
+                ),
+                MaterialsOrderLifecycleItem(
+                    id = "cmp-1",
+                    statusLabel = "Completed · 10 items",
+                    pickupScheduledLabel = "Picked up scheduled : 8 Jan 2026",
+                    deliveryAddress = deliveryAddress,
+                    thumbnailRes = materialProductThumbnails,
+                    overflowCount = 7,
+                    lifecycleTab = MaterialsOrderLifecycleTab.Completed,
+                    amountLabel = "Amount · Online Mode ₹2,00,000",
+                ),
+                MaterialsOrderLifecycleItem(
+                    id = "cmp-2",
+                    statusLabel = "Completed · 5 items",
+                    pickupScheduledLabel = "Picked up scheduled : 5 Jan 2026",
+                    deliveryAddress = deliveryAddress,
+                    thumbnailRes = listOf(
+                        R.drawable.ic_material_cement,
+                        R.drawable.ic_material_rebar,
+                    ),
+                    overflowCount = 3,
+                    lifecycleTab = MaterialsOrderLifecycleTab.Completed,
+                    amountLabel = "Amount · Online Mode ₹2,00,000",
+                    disputeOpen = true,
+                ),
+            ),
+        )
+}

@@ -1,5 +1,6 @@
 package com.l2b.vendor.feature.materials.presentation.state
 
+import androidx.annotation.DrawableRes
 import com.l2b.vendor.core.ui.details.BillLineItem
 
 data class MaterialsOrderTicketConcern(
@@ -15,5 +16,6 @@ data class MaterialsCompletedOrderDetailUiState(
     val totalAmount: String = "",
     val rating: Float = 0f,
     val reviewText: String = "",
+    @DrawableRes val deliveryProofImageRes: Int? = null,
     val ticketConcern: MaterialsOrderTicketConcern? = null,
 )

@@ -2,9 +2,11 @@ package com.l2b.vendor.feature.rental.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.l2b.vendor.app.R
+import com.l2b.vendor.feature.onboarding.data.session.RentalVendorOnboardingSession
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeBookingOrder
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeFleetItem
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeKpiCard
+import com.l2b.vendor.feature.rental.presentation.state.RentalHomeMaterialDelivery
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomeUpcomingBooking
 import com.l2b.vendor.feature.rental.presentation.state.RentalHomePeriodFilter
 import com.l2b.vendor.feature.rental.presentation.state.RentalVendorHomeUiState
@@ -16,7 +18,9 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
-class RentalVendorHomeViewModel @Inject constructor() : ViewModel() {
+class RentalVendorHomeViewModel @Inject constructor(
+    private val rentalVendorOnboardingSession: RentalVendorOnboardingSession,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(buildMockState())
     val uiState: StateFlow<RentalVendorHomeUiState> = _uiState.asStateFlow()
@@ -29,10 +33,13 @@ class RentalVendorHomeViewModel @Inject constructor() : ViewModel() {
         _uiState.update { it.copy(periodFilter = filter) }
     }
 
-    private fun buildMockState(): RentalVendorHomeUiState = RentalVendorHomeUiState(
+    private fun buildMockState(): RentalVendorHomeUiState {
+        val isRentalCompany = rentalVendorOnboardingSession.isRentalCompany ?: true
+        return RentalVendorHomeUiState(
         greeting = "Good Morning!",
-        vendorName = "Ramesh Reddy",
+        vendorName = if (isRentalCompany) "Ramesh Reddy" else "Adesh Kumar",
         companyId = "10298",
+        isRentalCompany = isRentalCompany,
         periodFilter = RentalHomePeriodFilter.Monthly,
         notificationCount = 6,
         currentEarning = "₹ 6,00,000",
@@ -66,6 +73,7 @@ class RentalVendorHomeViewModel @Inject constructor() : ViewModel() {
                 trendPositive = false,
             ),
         ),
+        materialDeliveries = materialDeliveryMockItems(),
         upcomingBookings = listOf(
             RentalHomeUpcomingBooking(
                 id = "1",
@@ -154,5 +162,31 @@ class RentalVendorHomeViewModel @Inject constructor() : ViewModel() {
             ),
         ),
         selectedBottomNavIndex = 1,
+        )
+    }
+
+    /** Material Delivery cards are shown for company and individual rental vendors. */
+    private fun materialDeliveryMockItems(): List<RentalHomeMaterialDelivery> = listOf(
+        RentalHomeMaterialDelivery(
+            id = "md-1",
+            title = "14 Ft Truck · 10 Items",
+            dateTimeLabel = "12 Aug 2026 · 10:30 AM",
+            pickupAddress = "4-158/9 5th Cross Road Sainikpuri Secunderabad 500094 TS IND",
+            dropAddress = "9th Cross Road MG Road Bengaluru 560001 KA IND",
+        ),
+        RentalHomeMaterialDelivery(
+            id = "md-2",
+            title = "Tata Ace · 6 Items",
+            dateTimeLabel = "14 Aug 2026 · 2:00 PM",
+            pickupAddress = "Plot 22 HITEC City Madhapur Hyderabad 500081 TS IND",
+            dropAddress = "Whitefield Main Road Bengaluru 560066 KA IND",
+        ),
+        RentalHomeMaterialDelivery(
+            id = "md-3",
+            title = "17 Ft Truck · 18 Items",
+            dateTimeLabel = "16 Aug 2026 · 9:15 AM",
+            pickupAddress = "DLF Cyber City Phase 2 Gurugram 122002 HR IND",
+            dropAddress = "Sector 62 Noida Gautam Buddha Nagar 201309 UP IND",
+        ),
     )
 }

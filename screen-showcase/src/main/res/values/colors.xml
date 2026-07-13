@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- L2B Primary1 from Colors.pdf — splash & launch theme -->
+    <color name="l2b_primary">#FFFEA405</color>
+</resources>

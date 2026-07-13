@@ -1,16 +1,27 @@
 package com.l2b.vendor.core.navigation.routes
 
+import com.l2b.vendor.feature.materials.presentation.state.MaterialsEarningTransactionFilter
+
 object AppRoutes {
     const val ROOT = "root"
     const val RENTAL_VENDOR_HOME = "rental/home"
     const val MATERIALS_VENDOR_HOME = "materials/home"
     const val MATERIALS_VENDOR_INVENTORY = "materials/inventory"
+    const val MATERIALS_VENDOR_ADD_PRODUCT = "materials/inventory/add-product?edit={edit}"
+    const val MATERIALS_VENDOR_PRODUCT_DETAIL = "materials/inventory/product/{productId}"
     const val MATERIALS_VENDOR_TAXATION = "materials/taxation"
+    const val MATERIALS_EARNING_HISTORY = "materials/earning-history/{filter}"
     const val MATERIALS_ORDER_LIFECYCLE = "materials/order-lifecycle?orderId={orderId}"
     const val MATERIALS_COMPLETED_ORDER_DETAIL = "materials/completed-order/{orderId}"
+    const val MATERIALS_ACTIVE_ORDER_DETAIL = "materials/active-order/{orderId}"
+    const val MATERIALS_SELECT_VEHICLE = "materials/select-vehicle/{orderId}"
+    const val MATERIALS_ACTIVE_ORDER_TRACK = "materials/active-order/{orderId}/track"
     const val OPERATOR_HOME = "operator/home"
     const val OPERATOR_BOOKING_LIFECYCLE = "operator/booking-lifecycle?bookingId={bookingId}"
+    const val OPERATOR_START_TASK_GPS = "operator/start-task-gps/{bookingId}"
     const val OPERATOR_START_TASK = "operator/start-task/{bookingId}"
+    const val OPERATOR_END_TASK_GPS = "operator/end-task-gps/{bookingId}"
+    const val OPERATOR_END_TASK = "operator/end-task/{bookingId}"
     const val OPERATOR_PAUSE_TASK = "operator/pause-task/{bookingId}"
     const val OPERATOR_RESUME_TASK = "operator/resume-task/{bookingId}"
     const val OPERATOR_YOUR_SKILLS = "operator/your-skills"
@@ -38,6 +49,12 @@ object AppRoutes {
     const val RENTAL_TEAM_MEMBER_DETAIL = "rental/team-member/{memberId}"
     const val RENTAL_SETTINGS = "rental/settings"
     const val RENTAL_COMPLETED_BOOKING_DETAIL = "rental/completed-booking/{bookingId}"
+    const val RENTAL_MATERIAL_DELIVERY_ACTIVE_ORDER_DETAIL =
+        "rental/material-delivery-active-order/{orderId}"
+    const val RENTAL_MATERIAL_DELIVERY_COMPLETED_ORDER_DETAIL =
+        "rental/material-delivery-completed-order/{orderId}"
+    const val RENTAL_ADD_MACHINE =
+        "rental/add-machine/{machineCount}/{isCompany}?fromOnboarding={fromOnboarding}"
     const val DESIGN_COLORS = "design/colors"
     const val DESIGN_TYPOGRAPHY = "design/typography"
     const val DESIGN_COMPONENTS = "design/components"
@@ -46,6 +63,12 @@ object AppRoutes {
 
     fun completedBookingDetail(bookingId: String): String =
         "rental/completed-booking/$bookingId"
+
+    fun rentalMaterialDeliveryActiveOrderDetail(orderId: String): String =
+        "rental/material-delivery-active-order/$orderId"
+
+    fun rentalMaterialDeliveryCompletedOrderDetail(orderId: String): String =
+        "rental/material-delivery-completed-order/$orderId"
 
     fun teamMemberDetail(memberId: String): String =
         "rental/team-member/$memberId"
@@ -64,8 +87,17 @@ object AppRoutes {
             "operator/booking-lifecycle?bookingId=$expandedBookingId"
         }
 
+    fun operatorStartTaskGps(bookingId: String): String =
+        "operator/start-task-gps/$bookingId"
+
     fun operatorStartTask(bookingId: String): String =
         "operator/start-task/$bookingId"
+
+    fun operatorEndTaskGps(bookingId: String): String =
+        "operator/end-task-gps/$bookingId"
+
+    fun operatorEndTask(bookingId: String): String =
+        "operator/end-task/$bookingId"
 
     fun operatorPauseTask(bookingId: String): String =
         "operator/pause-task/$bookingId"
@@ -85,4 +117,25 @@ object AppRoutes {
 
     fun materialsCompletedOrderDetail(orderId: String): String =
         "materials/completed-order/$orderId"
+
+    fun materialsActiveOrderDetail(orderId: String): String =
+        "materials/active-order/$orderId"
+
+    fun materialsSelectVehicle(orderId: String): String =
+        "materials/select-vehicle/$orderId"
+
+    fun materialsActiveOrderTrack(orderId: String): String =
+        "materials/active-order/$orderId/track"
+
+    fun materialsAddProduct(edit: Boolean = false): String =
+        "materials/inventory/add-product?edit=$edit"
+
+    fun materialsProductDetail(productId: String): String =
+        "materials/inventory/product/$productId"
+
+    fun materialsEarningHistory(filter: MaterialsEarningTransactionFilter): String =
+        "materials/earning-history/${filter.name}"
+
+    fun rentalAddMachine(machineCount: Int = 1, isCompany: Boolean = true): String =
+        "rental/add-machine/$machineCount/$isCompany?fromOnboarding=false"
 }

@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "L2BVendorApp"
 include(":app")
+include(":screen-showcase")

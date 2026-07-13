@@ -41,19 +41,28 @@ data class RentalUpcomingBookingListItem(
     val activeProgressFraction: Float? = null,
     val odometerLogGroups: List<OdometerLogDateGroup> = emptyList(),
     val isTaskPaused: Boolean = false,
+    val isMaterialDelivery: Boolean = false,
+    val vehiclePlateNumber: String? = null,
+    val selectedVehicleLabel: String? = null,
+    val estimatedEarningsLabel: String? = null,
+    val estimatedDurationLabel: String? = null,
+    val mapDistanceLabel: String? = null,
+    val materialDeliveryStatusLabel: String? = null,
 )
 
 fun UpcomingBookingLifecycleTab.screenTitle(): String = when (this) {
     UpcomingBookingLifecycleTab.Upcoming -> "Upcoming Booking"
-    UpcomingBookingLifecycleTab.Active -> "Active Booking"
-    UpcomingBookingLifecycleTab.Completed -> "Completed Booking"
+    UpcomingBookingLifecycleTab.Active -> "Active Order"
+    UpcomingBookingLifecycleTab.Completed -> "Completed Order"
 }
 
 data class RentalVendorUpcomingBookingListUiState(
     val selectedTab: UpcomingBookingLifecycleTab = UpcomingBookingLifecycleTab.Upcoming,
     val bookings: List<RentalUpcomingBookingListItem> = emptyList(),
+    val operatorSelectionSheet: FleetOperatorSelectionSheetState? = null,
     val showStartTaskSuccessDialog: Boolean = false,
     val showResumeTaskSuccessDialog: Boolean = false,
+    val showEndTaskSuccessDialog: Boolean = false,
 ) {
     val filteredBookings: List<RentalUpcomingBookingListItem>
         get() = bookings.filter { it.lifecycleTab == selectedTab }

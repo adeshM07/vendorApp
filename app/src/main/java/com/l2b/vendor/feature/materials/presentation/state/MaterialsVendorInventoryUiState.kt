@@ -10,6 +10,7 @@ data class MaterialsVendorInventoryUiState(
     val selectedFileName: String? = null,
     val items: List<MaterialsInventoryItem> = emptyList(),
     val searchQuery: String = "",
+    val stockFilter: MaterialsInventoryStockFilter = MaterialsInventoryStockFilter.All,
     val revealedItemId: String? = null,
     val deletePrompt: MaterialsInventoryDeletePrompt? = null,
     val pendingDeleteItemId: String? = null,
@@ -20,9 +21,10 @@ data class MaterialsVendorInventoryUiState(
 
     val visibleItems: List<MaterialsInventoryItem>
         get() {
+            val filtered = items.filter { it.matchesStockFilter(stockFilter) }
             val query = searchQuery.trim()
-            if (query.isBlank()) return items
-            return items.filter { item ->
+            if (query.isBlank()) return filtered
+            return filtered.filter { item ->
                 item.name.contains(query, ignoreCase = true) ||
                     item.spec.contains(query, ignoreCase = true)
             }
